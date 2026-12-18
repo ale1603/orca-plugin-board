@@ -1,0 +1,282 @@
+/* Text fields, the search above the board, quick add, the ghost column and the card's menu
+   button. */
+
+.field {
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--orca-input);
+  border-radius: var(--radius-control);
+  background: var(--orca-background);
+  color: var(--orca-foreground);
+  font: inherit;
+  font-size: 13px;
+  transition:
+    border-color 120ms var(--ease),
+    box-shadow 120ms var(--ease);
+}
+
+.field::placeholder {
+  color: var(--orca-muted-foreground);
+}
+
+/* The ring is a shadow, which forced colors drop: the transparent outline shows there instead. */
+.field:focus-visible {
+  outline: 2px solid transparent;
+  border-color: var(--orca-ring);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--orca-ring) 22%, transparent);
+}
+
+.field[aria-invalid='true'] {
+  border-color: var(--orca-destructive);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--orca-destructive) 18%, transparent);
+}
+
+.field[aria-busy='true'] {
+  color: var(--orca-muted-foreground);
+}
+
+.field:disabled {
+  opacity: 0.55;
+}
+
+.char-count {
+  margin-left: auto;
+  color: var(--orca-muted-foreground);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.char-count.is-over {
+  color: var(--orca-destructive);
+  font-weight: 600;
+}
+
+/* Search */
+
+.toolbar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 8px 0;
+}
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 320px;
+  color: var(--orca-muted-foreground);
+}
+
+.search > .icon {
+  position: absolute;
+  left: 8px;
+  pointer-events: none;
+}
+
+.search-field {
+  width: 100%;
+  height: 28px;
+  padding: 0 28px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--surface-column);
+  color: var(--orca-foreground);
+  font: inherit;
+  font-size: 12px;
+  transition:
+    border-color 120ms var(--ease),
+    background-color 120ms var(--ease);
+}
+
+.search-field::placeholder {
+  color: var(--orca-muted-foreground);
+}
+
+.search-field::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.search-field:hover {
+  border-color: var(--orca-border);
+}
+
+.search-field:focus-visible {
+  outline: 2px solid transparent;
+  border-color: var(--orca-ring);
+  background: var(--orca-background);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--orca-ring) 22%, transparent);
+}
+
+.search-clear {
+  position: absolute;
+  right: 3px;
+}
+
+.search-nothing {
+  overflow-wrap: anywhere;
+  color: var(--orca-muted-foreground);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.search-term {
+  color: var(--orca-foreground);
+}
+
+/* Column header rename */
+
+.column-name-field {
+  flex: 1;
+  height: 24px;
+  margin-left: -5px;
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.column-header .char-count {
+  flex: none;
+}
+
+/* Quick add at the foot of a column */
+
+.quick-add {
+  flex: none;
+  padding: 0 6px 6px;
+}
+
+.quick-add-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 28px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--orca-muted-foreground);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 120ms var(--ease),
+    color 120ms var(--ease);
+}
+
+.quick-add-button:hover {
+  background: var(--fill-hover);
+  color: var(--orca-foreground);
+}
+
+.quick-add-button[aria-disabled='true'],
+.add-column-button[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.quick-add-button[aria-disabled='true']:hover {
+  background: transparent;
+  color: var(--orca-muted-foreground);
+}
+
+.quick-add-field {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+}
+
+.quick-add-hint {
+  display: flex;
+  gap: 8px;
+  margin-top: 5px;
+  padding: 0 2px;
+  color: var(--orca-muted-foreground);
+  font-size: 11px;
+  line-height: 14px;
+}
+
+/* The ghost column that adds a column */
+
+.add-column {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+}
+
+.add-column-button {
+  width: 32px;
+  height: 32px;
+  border: 1px dashed var(--orca-border);
+  border-radius: var(--radius-column);
+}
+
+.add-column-button:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-column);
+}
+
+.add-column.is-open {
+  width: var(--column-width);
+  padding: 6px;
+  border-radius: var(--radius-column);
+  background: var(--surface-column);
+  align-self: flex-start;
+}
+
+/* A card's menu button shows on hover and while the card has the focus. */
+
+.card-menu {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background: var(--surface-card);
+  box-shadow: -6px 0 6px -2px var(--surface-card);
+  opacity: 0;
+  transition:
+    opacity 120ms var(--ease),
+    background-color 120ms var(--ease);
+}
+
+.card:hover .card-menu,
+.card:focus-within .card-menu,
+.card-menu[aria-expanded='true'] {
+  opacity: 1;
+}
+
+.card .card-menu:hover {
+  background: color-mix(in srgb, var(--orca-foreground) 8%, var(--surface-card));
+}
+
+.board.is-dragging .card-menu,
+.card.is-lifted .card-menu {
+  opacity: 0;
+}
+
+/* A card's title edited in place wraps as it does on the card. */
+.card-title-field {
+  display: block;
+  width: calc(100% + 10px);
+  height: auto;
+  min-height: 26px;
+  margin: -4px -5px;
+  padding: 3px 4px;
+  font-size: 13px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+  resize: none;
+  field-sizing: content;
+  user-select: text;
+  cursor: text;
+}
+
+.card .char-count {
+  display: block;
+  margin-top: 6px;
+  text-align: right;
+}

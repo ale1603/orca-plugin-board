@@ -1,0 +1,68 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react"],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "typescript/no-explicit-any": "error",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }],
+    "typescript/consistent-type-definitions": ["error", "type"],
+    "typescript/consistent-type-imports": "error",
+    "max-lines": ["error", { "max": 300, "skipBlankLines": true }]
+  },
+  "overrides": [
+    {
+      "files": ["**/*.tsx"],
+      "rules": {
+        "max-lines": ["error", { "max": 400, "skipBlankLines": true }]
+      }
+    },
+    {
+      "files": ["src/**"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          { "name": "fetch", "message": "The plugin makes no network calls." },
+          { "name": "XMLHttpRequest", "message": "The plugin makes no network calls." },
+          { "name": "WebSocket", "message": "The plugin makes no network calls." },
+          { "name": "EventSource", "message": "The plugin makes no network calls." }
+        ],
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "http",
+                  "https",
+                  "http2",
+                  "net",
+                  "tls",
+                  "dgram",
+                  "dns",
+                  "node:http",
+                  "node:https",
+                  "node:http2",
+                  "node:net",
+                  "node:tls",
+                  "node:dgram",
+                  "node:dns"
+                ],
+                "message": "The plugin makes no network calls."
+              },
+              {
+                "group": ["child_process", "node:child_process"],
+                "message": "The plugin starts no processes: it asks Orca to."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "ignorePatterns": ["dist", "node_modules", "scripts/orca-plugin.v2.schema.json", ".fixture-out"]
+}

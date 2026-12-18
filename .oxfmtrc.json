@@ -1,0 +1,13 @@
+{
+  "singleQuote": true,
+  "semi": false,
+  "printWidth": 100,
+  "trailingComma": "none",
+  "ignorePatterns": [
+    "docs/design.md",
+    "scripts/orca-plugin.v2.schema.json",
+    "scripts/orca-catalog.v2.schema.json",
+    "dist/**",
+    ".fixture-out/**"
+  ]
+}

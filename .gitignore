@@ -1,0 +1,6 @@
+node_modules/
+.orca/
+coverage/
+.fixture-out/
+.vitest/
+*.log

@@ -1,0 +1,2 @@
+# Orca hashes the plugin's files; no line-ending conversion keeps the hash the same on every OS.
+* -text

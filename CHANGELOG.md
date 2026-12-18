@@ -1,0 +1,21 @@
+# Changelog
+
+## 0.1.0 (unreleased)
+
+First release. Not yet run in a real Orca.
+
+- A board of columns and cards in Orca's right sidebar: add, rename, reorder and delete columns;
+  add, rename, move and delete cards, with the pointer or the keyboard; search by title.
+- A card drawer with the title, the column, a Markdown description saved as you type, and the
+  card's runs.
+- Column rules: moving a card into a column starts an agent with the rule's prompt, in an existing
+  workspace or in a new workspace for the card. One run per rule at a time, at most once per move,
+  with retry and dismiss.
+- Run states: queued, launching, running, needs you, done, failed and unknown, following Orca's
+  agent status. Live runs are checked against Orca's lists when the plugin starts and when the
+  panel loads; a missing terminal closes its run only once Orca has named that terminal.
+- A card whose run is launching, running or needs you cannot be deleted, alone or with its column,
+  until that run is dismissed under Runs in the card.
+- A saved board that cannot be read shows as an error with Try again, not as an empty board, and
+  a board that looked empty at start is read again before the first write.
+- Follows Orca's light and dark themes. Needs Orca 1.4.291 or later.

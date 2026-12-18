@@ -1,0 +1,298 @@
+.app {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* The row of columns scrolls sideways; each column scrolls its own cards. */
+.board {
+  flex: 1;
+  min-height: 0;
+  overflow: auto hidden;
+  padding: 8px;
+  overscroll-behavior-x: contain;
+}
+
+/* The columns, then the ghost column that adds one. */
+.board-row {
+  display: flex;
+  gap: 8px;
+  width: max-content;
+  min-width: 100%;
+  height: 100%;
+}
+
+.board-columns {
+  display: flex;
+  flex: 1 0 auto;
+  gap: 8px;
+  height: 100%;
+}
+
+/* A fixed width, so a column with long titles is no wider than one without. In a narrow sidebar
+   the next column always peeks in; in a wide one the columns share the room, up to 320px. */
+.column {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  width: var(--column-width);
+  max-width: 320px;
+  min-height: 0;
+  border-radius: var(--radius-column);
+  background: var(--surface-column);
+}
+
+.column-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 6px 4px 10px;
+}
+
+.column-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.column-count {
+  flex: none;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--fill-quiet);
+  color: var(--orca-muted-foreground);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.column-menu {
+  margin-left: auto;
+}
+
+/* As tall as its cards, so "Add card" sits right below the last one; it scrolls when the column
+   is full. */
+.card-list {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  margin: 0;
+  padding: 2px 6px 6px;
+  overflow: hidden auto;
+  list-style: none;
+}
+
+.column-empty {
+  margin: 2px 6px 6px;
+  padding: 14px 8px;
+  border: 1px dashed var(--orca-border);
+  border-radius: var(--radius-card);
+  color: var(--orca-muted-foreground);
+  font-size: 12px;
+  text-align: center;
+}
+
+.card {
+  position: relative;
+  flex: none;
+  padding: 8px 10px;
+  border: 1px solid var(--orca-border);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  color: var(--orca-card-foreground);
+  box-shadow: 0 1px 1px color-mix(in srgb, var(--orca-foreground) 4%, transparent);
+  cursor: grab;
+  user-select: none;
+  transition: border-color 120ms var(--ease);
+}
+
+.card:hover {
+  border-color: var(--line-strong);
+}
+
+.card:focus-visible {
+  outline-offset: 0;
+  border-color: transparent;
+}
+
+/* Cards cannot be picked up on a read-only board, nor while a change is being saved. */
+.board.is-read-only .card {
+  cursor: default;
+}
+
+.board.is-busy .card {
+  cursor: progress;
+}
+
+/* While the pointer carries a card the whole board shows it, and nothing gets selected. */
+.board.is-dragging,
+.board.is-dragging * {
+  cursor: grabbing;
+  user-select: none;
+}
+
+/* Where the carried card will land: a quiet dashed slot of the card's own size. */
+.card.is-placeholder {
+  border-style: dashed;
+  border-color: var(--line-strong);
+  background: var(--fill-quiet);
+  box-shadow: none;
+}
+
+.card.is-placeholder > * {
+  visibility: hidden;
+}
+
+/* A card carried with the keyboard moves in the list itself, lifted. */
+.card.is-lifted {
+  background: var(--surface-lifted);
+  box-shadow: var(--shadow-lifted);
+}
+
+/* The card under the pointer, above the card drawer too. Placed by script; it never takes
+   pointer events. */
+.card-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 11;
+  padding: 8px 10px;
+  border: 1px solid var(--orca-ring);
+  border-radius: var(--radius-card);
+  background: var(--surface-lifted);
+  color: var(--orca-card-foreground);
+  box-shadow: var(--shadow-lifted);
+  scale: 1.02;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Long titles stop after four lines; the full title is in the card's drawer. */
+.card-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+/* Where the card's runs stand. No warning or success colors exist among Orca's frame variables,
+   so states differ by fill and dot shape too: hollow while waiting, solid once started, inverted
+   when the agent needs the person. */
+.card-meta {
+  display: flex;
+  margin-top: 6px;
+}
+
+.run-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  height: 18px;
+  padding: 0 7px 0 6px;
+  border-radius: 999px;
+  background: var(--fill-quiet);
+  color: var(--orca-muted-foreground);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.run-chip.is-running,
+.run-chip.is-launching {
+  background: color-mix(in srgb, var(--orca-ring) 14%, transparent);
+  color: var(--orca-foreground);
+}
+
+.run-chip.is-needs-you {
+  background: var(--orca-primary);
+  color: var(--orca-primary-foreground);
+  font-weight: 600;
+}
+
+.run-chip.is-failed {
+  background: color-mix(in srgb, var(--orca-destructive) 12%, transparent);
+  color: var(--orca-destructive);
+}
+
+.run-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--orca-muted-foreground);
+}
+
+.run-running {
+  background: var(--orca-ring);
+}
+
+.run-launching {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--orca-ring);
+}
+
+.run-needs-you {
+  background: currentcolor;
+}
+
+.run-failed {
+  background: var(--orca-destructive);
+}
+
+.run-queued,
+.run-dismissed {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--orca-muted-foreground);
+}
+
+.run-unknown {
+  background: transparent;
+  border: 1px dashed var(--orca-muted-foreground);
+}
+
+/* The rules badge in a column header opens the column's rules. */
+.column-rules {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--orca-muted-foreground);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.column-rules:hover {
+  background: var(--fill-hover);
+  color: var(--orca-foreground);
+}
+
+.column-rules.is-off {
+  opacity: 0.6;
+}

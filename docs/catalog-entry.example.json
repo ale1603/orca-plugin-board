@@ -1,0 +1,54 @@
+{
+  "id": "ale1603.board",
+  "source": {
+    "kind": "git",
+    "url": "https://github.com/ale1603/orca-plugin-board.git",
+    "ref": "main"
+  },
+  "description": "A task board for the right sidebar. Moving a card into a column starts that column's rules, which launch an agent in a workspace you pick or in a new one.",
+  "releases": [
+    {
+      "version": "0.1.0",
+      "commit": "0000000000000000000000000000000000000000",
+      "contentHash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "execution": "trusted-worker",
+      "minimumOrca": "1.4.291",
+      "name": "Board",
+      "license": "MIT",
+      "repository": "https://github.com/ale1603/orca-plugin-board",
+      "changelog": "First release: a board of columns and cards in the right sidebar, with rules that start an agent when a card is moved into their column.",
+      "capabilities": [
+        "storage:own",
+        "workspace:read",
+        "workspace:create",
+        "agent:launch",
+        "agent:read"
+      ],
+      "images": {
+        "icon": {
+          "path": "assets/ale1603.board/icon.png",
+          "alt": "Three columns of cards, one card on its way to the next column.",
+          "sha256": "b7cb100fcbc2e19769587f8c2201088374d5dc120143fd1e93780ca5e945e54a",
+          "width": 128,
+          "height": 128
+        },
+        "screenshots": [
+          {
+            "path": "assets/ale1603.board/board.png",
+            "alt": "The board in a light theme: Todo, Doing and Review columns of cards, with run states such as Running, Queued, Needs you, Done and Failed.",
+            "sha256": "b5b1bf8efac54d28fe8b1f1073f93235f036a6d9af17b21e49110bb0eea2746e",
+            "width": 2080,
+            "height": 1300
+          },
+          {
+            "path": "assets/ale1603.board/card.png",
+            "alt": "A card open in a dark theme: its title, its Markdown description shown as a preview, and its runs, one done and one running.",
+            "sha256": "9ec493ac3e4f54176c9be83beebbb6f8b17f028fa24d468192cb9694cba36d38",
+            "width": 2080,
+            "height": 1300
+          }
+        ]
+      }
+    }
+  ]
+}

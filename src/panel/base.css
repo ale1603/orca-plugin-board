@@ -1,0 +1,165 @@
+/* Orca bakes its --orca-* variables and a `light` or `dark` class into <html> before the first
+   paint, and updates both in place when the theme changes. Colors come only from those
+   variables; tints are mixed from them. */
+
+:root {
+  color-scheme: light;
+  /* Orca's radius is the large one; the board's own surfaces stay a step smaller. */
+  --radius-column: min(var(--orca-radius), 8px);
+  --radius-card: max(calc(var(--radius-column) - 2px), 4px);
+  --radius-control: max(calc(var(--radius-column) - 3px), 3px);
+  /* Four columns and the ghost column that adds one fit a 1100px sidebar. */
+  --column-width: clamp(232px, calc(100vw - 72px), 252px);
+  /* Background, then the column a step up, then the card above it, in both themes. */
+  --surface-column: color-mix(in srgb, var(--orca-foreground) 3%, var(--orca-background));
+  --surface-card: var(--orca-card);
+  --line-strong: color-mix(in srgb, var(--orca-foreground) 24%, var(--orca-background));
+  --fill-hover: color-mix(in srgb, var(--orca-foreground) 7%, transparent);
+  --fill-quiet: color-mix(in srgb, var(--orca-foreground) 6%, transparent);
+  --scrollbar: color-mix(in srgb, var(--orca-foreground) 22%, transparent);
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  /* A carried card floats above the board. */
+  --surface-lifted: var(--orca-card);
+  --shadow-lifted:
+    0 1px 2px color-mix(in srgb, var(--orca-foreground) 10%, transparent),
+    0 8px 20px -4px color-mix(in srgb, var(--orca-foreground) 18%, transparent);
+}
+
+:root.dark {
+  color-scheme: dark;
+  --surface-card: color-mix(in srgb, var(--orca-foreground) 3.5%, var(--orca-card));
+  /* A shadow alone hardly shows on a dark board, so the lifted card is lighter too. */
+  --surface-lifted: color-mix(in srgb, var(--orca-foreground) 9%, var(--orca-card));
+  --shadow-lifted:
+    0 1px 2px color-mix(in srgb, var(--orca-background) 70%, transparent),
+    0 10px 24px -4px color-mix(in srgb, var(--orca-background) 90%, transparent);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--orca-font-sans, system-ui, sans-serif);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--orca-foreground);
+  background: var(--orca-background);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--orca-ring);
+  outline-offset: 1px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar) transparent;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.icon {
+  flex: none;
+  display: block;
+}
+
+/* 24px: the smallest target WCAG 2.5.8 asks for without counting on the space around it. */
+.icon-button {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--orca-muted-foreground);
+  cursor: pointer;
+  transition:
+    background-color 120ms var(--ease),
+    color 120ms var(--ease);
+}
+
+.icon-button:hover {
+  background: var(--fill-hover);
+  color: var(--orca-foreground);
+}
+
+.icon-button[aria-disabled='true'] {
+  cursor: default;
+  background: transparent;
+  color: var(--orca-muted-foreground);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--orca-border);
+  border-radius: var(--radius-control);
+  background: var(--orca-secondary);
+  color: var(--orca-secondary-foreground);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 120ms var(--ease),
+    border-color 120ms var(--ease);
+}
+
+.button:hover {
+  background: color-mix(in srgb, var(--orca-foreground) 8%, var(--orca-secondary));
+  border-color: var(--line-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

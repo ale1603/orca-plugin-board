@@ -1,0 +1,145 @@
+/* Notices above the board */
+
+.notices {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 40%;
+  padding: 8px 8px 0;
+  overflow-y: auto;
+}
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 6px 7px 10px;
+  border: 1px solid var(--orca-border);
+  border-radius: var(--radius-card);
+  background: var(--surface-column);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.notice-icon {
+  padding-top: 2px;
+  color: var(--orca-muted-foreground);
+}
+
+.notice-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.notice-title {
+  font-weight: 600;
+}
+
+.notice-dismiss {
+  margin: -2px 0;
+}
+
+.notice-error {
+  border-color: color-mix(in srgb, var(--orca-destructive) 30%, var(--orca-border));
+  background: color-mix(in srgb, var(--orca-destructive) 7%, var(--orca-background));
+}
+
+.notice-error .notice-icon {
+  color: var(--orca-destructive);
+}
+
+/* First load */
+
+.loading {
+  animation: appear 200ms var(--ease) 250ms both;
+}
+
+.skeleton-header {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 10px 4px;
+}
+
+.skeleton-bar {
+  width: 64px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--fill-quiet);
+}
+
+.skeleton-card {
+  flex: none;
+  height: 44px;
+  border: 1px solid color-mix(in srgb, var(--orca-border) 70%, transparent);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--surface-card) 70%, transparent);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* First load failed */
+
+.board-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 14px;
+  padding: 24px 20px;
+  text-align: center;
+}
+
+.board-error-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: 300px;
+}
+
+.board-error-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--orca-destructive) 10%, transparent);
+  color: var(--orca-destructive);
+}
+
+/* Saved by a newer version: nothing failed, so no alarm color. */
+.board-error-icon.is-info {
+  background: var(--fill-hover);
+  color: var(--orca-muted-foreground);
+}
+
+.board-error-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.board-error-message {
+  color: var(--orca-muted-foreground);
+  font-size: 12px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}

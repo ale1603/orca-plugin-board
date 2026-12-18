@@ -1,0 +1,318 @@
+/* The rules dialog (its list and form) and a card's run history. */
+
+.button.is-primary {
+  border-color: transparent;
+  background: var(--orca-primary);
+  color: var(--orca-primary-foreground);
+}
+
+.button.is-primary:hover {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--orca-primary) 88%, var(--orca-background));
+}
+
+.button[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.button.is-small {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+.icon-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.icon-button.is-danger:hover {
+  background: color-mix(in srgb, var(--orca-destructive) 12%, transparent);
+  color: var(--orca-destructive);
+}
+
+/* Refusals inside a dialog. Empty, it stays there as a live region but takes no room. */
+.dialog-status {
+  color: var(--orca-destructive);
+  font-size: 12px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.dialog-status:empty {
+  position: absolute;
+}
+
+/* An on/off switch drawn over a checkbox. */
+.switch {
+  position: relative;
+  flex: none;
+  width: 26px;
+  height: 16px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--line-strong);
+  appearance: none;
+  cursor: pointer;
+  transition: background-color 120ms var(--ease);
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--orca-background);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--orca-foreground) 20%, transparent);
+  transition: translate 120ms var(--ease);
+}
+
+.switch:checked {
+  background: var(--orca-primary);
+}
+
+.switch:checked::after {
+  translate: 10px 0;
+}
+
+.switch:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* The rule list */
+
+.rules-empty,
+.runs-empty {
+  padding: 12px;
+  border: 1px dashed var(--orca-border);
+  border-radius: var(--radius-card);
+  color: var(--orca-muted-foreground);
+  font-size: 12px;
+  text-align: center;
+}
+
+.rule-list,
+.run-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rule-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 4px 10px;
+  padding: 8px 6px 8px 10px;
+  border: 1px solid var(--orca-border);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+}
+
+.rule-row > .switch {
+  margin-top: 1px;
+}
+
+.rule-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rule-name {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rule-summary,
+.rule-prompt {
+  color: var(--orca-muted-foreground);
+  font-size: 11px;
+  line-height: 15px;
+  overflow-wrap: anywhere;
+}
+
+.rule-prompt {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.rule-row.is-off .rule-text {
+  opacity: 0.6;
+}
+
+.rule-buttons {
+  display: flex;
+  gap: 2px;
+}
+
+.rule-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  grid-column: 1 / -1;
+  padding-top: 8px;
+  border-top: 1px solid var(--orca-border);
+}
+
+.rule-confirm > p {
+  flex: 1 1 140px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+/* The rule form */
+
+.form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.form-label-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.form-label {
+  padding: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.form-prompt {
+  height: auto;
+  min-height: 96px;
+  padding: 6px 8px;
+  line-height: 18px;
+  resize: vertical;
+}
+
+.form-hint,
+.form-problem,
+.form-note {
+  font-size: 11px;
+  line-height: 15px;
+  overflow-wrap: anywhere;
+}
+
+.form-hint {
+  color: var(--orca-muted-foreground);
+}
+
+.form-problem {
+  color: var(--orca-destructive);
+}
+
+.form-note {
+  padding: 6px 8px;
+  border-radius: var(--radius-control);
+  background: var(--fill-quiet);
+  color: var(--orca-foreground);
+}
+
+.form-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.form-switch {
+  gap: 10px;
+}
+
+/* A card's run history */
+
+.run-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--orca-border);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+}
+
+.run-row > .run-dot {
+  margin-top: 6px;
+  color: var(--orca-foreground);
+}
+
+.run-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.run-head {
+  font-size: 12px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.run-rule {
+  font-weight: 600;
+}
+
+.run-state {
+  color: var(--orca-muted-foreground);
+}
+
+.run-state.is-needs-you {
+  color: var(--orca-foreground);
+  font-weight: 600;
+}
+
+.run-state.is-failed {
+  color: var(--orca-destructive);
+}
+
+.run-note,
+.run-when {
+  color: var(--orca-muted-foreground);
+  font-size: 11px;
+  line-height: 15px;
+  overflow-wrap: anywhere;
+}
+
+.run-note {
+  color: var(--orca-foreground);
+}
+
+.run-buttons {
+  display: flex;
+  gap: 6px;
+  grid-column: 2;
+}

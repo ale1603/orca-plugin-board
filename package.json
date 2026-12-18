@@ -1,0 +1,40 @@
+{
+  "name": "orca-plugin-board",
+  "private": true,
+  "description": "A task board for Orca's right sidebar: moving a card into a column starts that column's agent rules.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --deny-warnings",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
+    "test": "vitest run",
+    "build": "node scripts/build.mjs",
+    "validate": "node scripts/validate-manifest.mjs",
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build && pnpm validate",
+    "fixtures": "node scripts/fixtures.mjs",
+    "images": "node scripts/fixtures.mjs --images"
+  },
+  "dependencies": {
+    "markdown-it": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/react": "~19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "ajv": "^8.20.0",
+    "esbuild": "^0.28.2",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "playwright-core": "^1.66.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.18.0"
+}

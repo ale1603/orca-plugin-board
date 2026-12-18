@@ -1,0 +1,50 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "board",
+  "name": "Board",
+  "version": "0.1.0",
+  "description": "A task board for the right sidebar. Moving a card into a column starts that column's rules, which launch an agent in a workspace you pick or in a new one.",
+  "author": { "name": "ale1603", "url": "https://github.com/ale1603" },
+  "repository": "https://github.com/ale1603/orca-plugin-board",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "engines": {
+    "orca": ">=1.4.291"
+  },
+  "pluginApi": 1,
+  "main": "dist/worker.mjs",
+  "contributes": {
+    "panels": [
+      {
+        "id": "board",
+        "title": "Board",
+        "icon": "layers",
+        "entry": "dist/panel.html",
+        "ui": "html",
+        "whenHidden": "keep"
+      }
+    ],
+    "events": [{ "on": "agent.status.changed" }, { "on": "workspace.removed" }]
+  },
+  "capabilities": [
+    { "kind": "storage:own" },
+    { "kind": "workspace:read" },
+    { "kind": "workspace:create" },
+    { "kind": "agent:launch" },
+    { "kind": "agent:read" }
+  ],
+  "screenshots": [
+    {
+      "path": "images/board.png",
+      "alt": "The board in a light theme: Todo, Doing and Review columns of cards, with run states such as Running, Queued, Needs you, Done and Failed.",
+      "caption": "Cards moved into Review started its two rules."
+    },
+    {
+      "path": "images/card.png",
+      "alt": "A card open in a dark theme: its title, its Markdown description shown as a preview, and its runs, one done and one running.",
+      "caption": "A card's description and runs."
+    }
+  ]
+}

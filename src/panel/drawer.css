@@ -1,0 +1,334 @@
+/* The card drawer: over the right of the board, under the messages and menus. */
+
+.board-area {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.board-area > .board {
+  min-width: 0;
+}
+
+.drawer {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 440px);
+  border-left: 1px solid var(--orca-border);
+  background: var(--orca-background);
+  box-shadow: var(--shadow-popup);
+  animation: drawer-in 160ms var(--ease);
+}
+
+/* It holds the focus only while it opens; its controls show their own ring. Forced colors show
+   the transparent outline. */
+.drawer:focus {
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
+
+.drawer-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 8px 8px 16px;
+  border-bottom: 1px solid var(--orca-border);
+}
+
+.drawer-label {
+  flex: none;
+  color: var(--orca-muted-foreground);
+  font-size: 12px;
+}
+
+.drawer-column {
+  gap: 6px;
+  min-width: 0;
+  max-width: 200px;
+  font-size: 12px;
+}
+
+.drawer-column-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drawer-close {
+  margin-left: auto;
+}
+
+.drawer-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 0;
+  padding: 14px 16px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The title reads as a heading and wraps; it shows it is a field on hover and focus. */
+.drawer-title {
+  display: block;
+  width: calc(100% + 12px);
+  height: auto;
+  min-height: 32px;
+  margin: -4px -6px;
+  padding: 4px 6px;
+  border-color: transparent;
+  background: transparent;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+  resize: none;
+  field-sizing: content;
+}
+
+.drawer-title:hover {
+  border-color: var(--orca-border);
+}
+
+.drawer-title-row .char-count {
+  display: block;
+  margin-top: 8px;
+  text-align: right;
+}
+
+.drawer-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.drawer-heading {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.drawer-section > .char-count {
+  align-self: flex-end;
+}
+
+/* Description */
+
+.description-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-height: 26px;
+}
+
+.save-state {
+  color: var(--orca-muted-foreground);
+  font-size: 11px;
+  line-height: 15px;
+}
+
+.save-state.is-failed {
+  color: var(--orca-destructive);
+  font-weight: 500;
+}
+
+.segmented {
+  display: inline-flex;
+  margin-left: auto;
+  padding: 2px;
+  border-radius: var(--radius-control);
+  background: var(--fill-quiet);
+}
+
+.segment {
+  height: 22px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: max(calc(var(--radius-control) - 1px), 2px);
+  background: transparent;
+  color: var(--orca-muted-foreground);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 120ms var(--ease),
+    color 120ms var(--ease);
+}
+
+.segment:hover {
+  color: var(--orca-foreground);
+}
+
+.segment[aria-pressed='true'] {
+  background: var(--orca-background);
+  color: var(--orca-foreground);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--orca-foreground) 14%, transparent);
+}
+
+/* Grows with its text up to most of the panel, then scrolls, so the runs below stay near. */
+.description-field {
+  height: auto;
+  min-height: 180px;
+  max-height: 70vh;
+  padding: 8px 10px;
+  line-height: 19px;
+  overflow-wrap: anywhere;
+  resize: none;
+  field-sizing: content;
+}
+
+.description-loading,
+.markdown-empty {
+  padding: 16px;
+  border: 1px dashed var(--orca-border);
+  border-radius: var(--radius-control);
+  color: var(--orca-muted-foreground);
+  font-size: 12px;
+  text-align: center;
+}
+
+.description-failed {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--orca-destructive) 8%, transparent);
+  font-size: 12px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+/* The rendered description. Long lines wrap; what cannot (a wide table, deep lists) scrolls here
+   and never widens the panel. */
+.markdown {
+  min-height: 64px;
+  padding: 10px 12px;
+  border: 1px solid var(--orca-border);
+  border-radius: var(--radius-control);
+  overflow-x: auto;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+
+.markdown > :first-child {
+  margin-top: 0;
+}
+
+.markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown :is(p, ul, ol, blockquote, pre, table) {
+  margin: 0 0 10px;
+}
+
+.markdown :is(h1, h2, h3, h4, h5, h6) {
+  margin: 16px 0 6px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.markdown h1 {
+  font-size: 17px;
+}
+
+.markdown h2 {
+  font-size: 15px;
+}
+
+.markdown h3 {
+  font-size: 14px;
+}
+
+.markdown :is(ul, ol) {
+  padding-left: 20px;
+}
+
+.markdown li > :is(ul, ol) {
+  margin: 2px 0 0;
+}
+
+.markdown blockquote {
+  padding-left: 10px;
+  border-left: 3px solid var(--orca-border);
+  color: var(--orca-muted-foreground);
+}
+
+.markdown code {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--fill-quiet);
+  font-family: var(--orca-font-mono);
+  font-size: 12px;
+}
+
+.markdown pre {
+  padding: 8px 10px;
+  border-radius: var(--radius-control);
+  background: var(--fill-quiet);
+  white-space: pre-wrap;
+}
+
+.markdown pre code {
+  padding: 0;
+  background: transparent;
+}
+
+.markdown table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.markdown :is(th, td) {
+  padding: 4px 8px;
+  border: 1px solid var(--orca-border);
+}
+
+.markdown hr {
+  margin: 12px 0;
+  border: 0;
+  border-top: 1px solid var(--orca-border);
+}
+
+/* Links and images are text: nothing here is followed or loaded. */
+.md-link {
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+
+.md-url {
+  color: var(--orca-muted-foreground);
+  font-size: 11px;
+  /* One click selects the whole address, to copy it. */
+  user-select: all;
+}
+
+.md-image {
+  padding: 0 5px;
+  border: 1px dashed var(--orca-border);
+  border-radius: 3px;
+  color: var(--orca-muted-foreground);
+  font-size: 12px;
+}
+
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    translate: 12px 0;
+  }
+}
