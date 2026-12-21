@@ -53,6 +53,12 @@ tagged (`orca plugin release-entry .` prints the real ones).
   delete columns; add cards at the foot of a column (`N` goes to the first column's); drag cards
   with the pointer or the keyboard (Space to pick up, arrows to move, Space to drop, Escape to
   cancel). The search box filters cards by title.
+- **GitLab issues.** **Import issues** finds open issues with the GitLab CLI (`glab`, which you
+  sign in to yourself) and adds the ones you tick as cards at the foot of a column, with the issue's
+  text as the card's description and its short name (such as `group/project#12`) under the title.
+  Search by words, or paste an issue address; tick **Only issues assigned to me** to list your own.
+  Importing starts no rules: moving a card into a column does. The board only reads from GitLab;
+  it never writes to it.
 - **Card.** Click a card to open it: title, column, a Markdown description (saved as you type)
   and the card's runs.
 - **Rules.** A column can have up to 10 rules. A rule has a name, an on/off switch, an agent (an
@@ -62,15 +68,18 @@ tagged (`orca plugin release-entry .` prints the real ones).
   - **a new workspace for each card**: Orca creates a workspace (a new branch and worktree) in the
     project you pick and starts the agent there. The workspace is named after the card title, or
     after a name template with `{title}`.
+  - **a bot**: if you have Orca bots, the rule editor offers them under **Bot**. Picking one fills in
+    the bot's agent and its home workspace, so the agent starts with the bot's own files
+    (`AGENTS.md`, `SOUL.md`, memory).
 - **Runs.** Moving a card into a column, or creating it there, queues one run per rule that is on.
   Reordering cards inside a column starts nothing. A rule runs one card at a time; the others wait
   in order. The card shows the run's state: queued, launching (Orca is being asked to start the
   agent), running, needs you (the agent is blocked or waiting for you), done, failed, or unknown
   (the board could not tell how it ended, for example after a restart). A failed or unknown run can
   be retried while its rule is on, and any run can be dismissed.
-- **What the agent gets.** The rule's prompt, then the card's title, its column and as much of its
-  description as fits in Orca's 4,096-character limit for a prompt: at least about 1,600
-  characters, more when the prompt is short. Longer text stays in the card.
+- **What the agent gets.** The rule's prompt, then the card's title, the issue address if it came from GitLab, its
+  column and as much of its description as fits in Orca's 4,096-character limit for a prompt: at
+  least about 1,300 characters, more when the prompt is short. Longer text stays in the card.
 - A run is started at most once. If Orca or the plugin restarts in the middle of a start, the run
   shows as unknown with a retry button; it is never started again on its own.
 
@@ -89,6 +98,13 @@ It asks for these capabilities and uses each one only as described:
 | `agent:read`       | Following each run's agent status (working, blocked, waiting, done), suggesting agent ids, and checking which agents are still running after a restart. |
 
 It asks for nothing else: no terminal input or output, no automations, no secrets, no settings.
+
+Being a trusted worker, it also does two things that need no capability:
+
+- It runs `glab api …` (the GitLab CLI, with arguments passed as a list, never through a shell) when
+  you search or import GitLab issues, and nothing else.
+- It reads `bot.json` in each Orca bot's home folder (`~/.orca/bots/<name>/`), only to learn which
+  agent that bot uses.
 
 ## Limits
 
@@ -117,14 +133,17 @@ It asks for nothing else: no terminal input or output, no automations, no secret
 
 ## Privacy
 
-- The plugin makes no network requests and sends no telemetry. The worker imports no Node.js
-  modules and talks only to Orca's plugin API; the panel runs in Orca's plugin frame, which has no
-  network.
+- The plugin sends no telemetry and opens no connection of its own. The only thing it runs is the
+  GitLab CLI, and only when you search or import; `glab` talks to the GitLab host you give it with
+  your own sign-in. Otherwise the worker talks only to Orca's plugin API; the panel runs in Orca's
+  plugin frame, which has no network.
 - The board, the descriptions and the run history stay in the plugin's storage in Orca, on your
   machine. The plugin reads nothing else, apart from the workspace, project and agent lists Orca
-  gives it.
+  gives it, each bot's `bot.json`, and the issues you ask `glab` for.
 - When a rule runs, its prompt and the card's title, column and description are sent to the agent
-  as its prompt, and the agent may send them to its own provider. A new workspace is named after
+  as its prompt, and the agent may send them to its own provider. For an imported card that text
+  comes from GitLab, so anyone who can edit the issue can write instructions your agent will read:
+  review imported cards before moving them into a column whose rules act on their own. A new workspace is named after
   the card title.
 
 ## Turn it off or remove it

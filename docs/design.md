@@ -13,8 +13,9 @@ review agent starts on it, instead of a schedule polling for work.
 
 Non-goals for v1:
 
-- Importing tasks from any tracker (GitHub, GitLab, Jira, Linear). Cards are typed in by hand.
-- Writing anything to a tracker. The board is local.
+- Importing tasks from any tracker but GitLab (not GitHub, Jira, Linear). GitLab issues are imported
+  through the GitLab CLI (section 3.5); other cards are typed in by hand.
+- Writing anything to a tracker, or refreshing an imported card from its issue. Import reads once.
 - Images pasted into card descriptions.
 - Orca's browser client and the mobile app. Desktop only.
 - A full-page view. Orca plugins contribute sidebar panels only.
@@ -26,9 +27,11 @@ This repository is public and installable by anyone, so:
 - No private data of any project, company or person: no names, hosts, repositories, labels, tokens, e-mail
   addresses or screenshots from real work. Fixtures, tests, docs and screenshots use invented data only
   (columns such as "Todo", "Doing", "Review", "Done"; cards such as "Write the release notes").
-- No network access of its own and no telemetry. Orca denies network to panel frames anyway; the worker must
-  not open connections either.
-- Nothing is read from outside the plugin's own `storage` and the host API methods the manifest declares.
+- No network access of its own and no telemetry. Orca denies network to panel frames anyway; the worker opens
+  no connection itself. The one exception is the GitLab CLI, run on request (`src/worker/system-port.ts` is the
+  only file that starts a program, with `execFile` and a list of arguments, never a shell).
+- Nothing is read from outside the plugin's own `storage` and the host API methods the manifest declares, apart
+  from each bot's `bot.json` (to learn its agent) and what `glab` returns.
 - All user-visible text and code comments are in English. Translations may ship later as a language pack.
 - The author, repository and license fields in the manifest are public. Git commits use a public identity.
 
@@ -113,8 +116,23 @@ Each queued run goes through: `queued` → `launching` → `running` → `done` 
 The prompt the agent receives is the rule's prompt followed by a short card block (title, column, then the
 description up to a fixed cap with a truncation note). Card text is data typed by the user; it is not
 escaped further. The whole prompt stays within the host's 4,096-character limit: the agent receives the
-card title and as much of the description as fits (at least about 1,600 characters, more when the prompt is
-short); longer text stays in the card.
+card title, the card's link when it has one (at most 300 characters) and as much of the description as fits (at
+least about 1,300 characters, more when the prompt is short); longer text stays in the card.
+
+### 3.5 Bots and GitLab issues
+
+**Bots.** An Orca bot's home is a folder workspace under `~/.orca/bots/<folder>/` with a `bot.json` (`id`, `name`,
+`agent`, `avatar`, `members`). The plugin has no bot concept of its own: `board.pickTargets` lists the workspaces
+whose path is such a home, with the agent read from `bot.json`, and the rule editor's **Bot** menu sets the rule's
+agent and an `existing` workspace target to that home. The agent then loads the bot's own files natively.
+
+**GitLab issues.** `board.gitlab.search` runs `glab api [--hostname <host>] <endpoint>` (open issues, assigned to
+the person or matching a text; a pasted issue address names its own host and project) and keeps what it found in
+the worker, keyed by issue address. The panel gets titles, short names and labels only. `board.gitlab.import`
+sends the addresses ticked; the worker adds one card per issue at the foot of the column (`link` = address and short
+name), skips an address that is already a card, and stores each description, all inside the serial chain, so no
+agent can start before its text exists. Importing queues no run, in any column: a card starts rules when it is moved.
+Text from GitLab has control and direction characters stripped before it is stored or shown.
 
 ## 4. Architecture
 
@@ -193,9 +211,12 @@ from another epoch is not applied but followed by a load.
   `session` is an id the page makes when it loads and `seq` counts its saves; a save is ignored
   (`applied: false`) only when a save of the same page with the same or a higher `seq` has already been
   applied to that card, so a reloaded page's first save is never lost.
-- `board.pickTargets` → workspaces, git projects (with their host) and the agent ids Orca lists, for the rule
-  editor, and `failed`: the sources that could not be read. A source that fails is empty and named there;
+- `board.pickTargets` → workspaces, git projects (with their host), the agent ids Orca lists and the bots (name, home workspace id,
+  agent), for the rule editor, and `failed`: the sources that could not be read. A source that fails is empty and named there;
   the others still answer.
+- `board.gitlab.settings` → `{ host }`: the host of the last search that worked. `board.gitlab.search` `{ host, query,
+  mine }` → `{ items, truncated }` (at most 20 issues) or a failure with `glab`'s own reason. `board.gitlab.import`
+  `{ columnId, urls }` → `{ added, skipped, notice }`; it refuses an address the last search did not list.
 - `board.notices.dismiss` `{ notice }` → `null`: the person dismissed that notice, so later loads leave it
   out (until the worker starts again). The reason a board is read-only is never dropped. The panel sends it
   once and ignores a failure: the notice then shows again on the next load.
@@ -213,7 +234,8 @@ commands, retry, dismiss. They are validated for sizes, ids and characters and r
 
 - `board`: `{ version, revision, columns, cards, runs }`. Columns hold their rules; a rule that creates
   workspaces holds the project's `hostId`. Cards hold title, column, `moveSeq` (incremented on every move into
-  a column, part of the run key), timestamps. Their order in the list is their order in the column.
+  a column, part of the run key), timestamps and, for an imported issue, `link` (`url`, `ref`). Their order in the list is their order in the column.
+- `settings`: `{ host }`, the GitLab host of the last search that worked.
 - `desc:<cardId>`: `{ text }`, kept out of `board` so a drag never rewrites text.
 - `board.corrupt-<time>`: at most one, the last damaged board, kept aside.
 
@@ -222,7 +244,7 @@ Limits: title 300 characters, description 20,000 characters, rule prompt 2,000 c
 cut to 200 characters. The version number is bumped whenever the stored shape changes, with a migration;
 unknown future versions are left untouched, nothing is written, and the panel shows no board, only a notice
 to update the plugin (an empty board would look like lost cards).
-(`hostId` in a rule target and `reported` in a run, the mark that Orca has named the run's terminal, were
+(`hostId` in a rule target, `link` in a card and `reported` in a run, the mark that Orca has named the run's terminal, were
 added to version 1 before any release; boards without them still load.)
 
 ### 5.1 Storage budget

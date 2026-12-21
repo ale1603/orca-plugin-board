@@ -1,3 +1,4 @@
+import type { GitlabHit } from './gitlab'
 import type { BoardData } from './types'
 
 // The panel <-> worker contract. Type-only apart from the size limit: the panel and the worker
@@ -44,6 +45,9 @@ export type PickTargets = {
   // Agent ids Orca lists in the focused workspace, to suggest in the rule editor; any id can
   // still be typed.
   agents: string[]
+  // Orca bots: their home workspace (where a rule runs the bot) and the agent their `bot.json`
+  // names, when it says one.
+  bots: { name: string; workspaceId: string; agent: string | null }[]
   // The lists Orca could not give (each is empty then), so the editor can tell "could not list"
   // from "lists none".
   failed: PickSource[]
@@ -63,6 +67,20 @@ export type BoardRequests = {
   'board.pickTargets': { input: undefined; output: PickTargets }
   // The person dismissed this notice: later loads leave it out. A read-only reason stays.
   'board.notices.dismiss': { input: { notice: string }; output: null }
+  // The host of the last GitLab search that worked, to open the import dialog with.
+  'board.gitlab.settings': { input: undefined; output: { host: string } }
+  // Open issues through the GitLab CLI: the person's own (`mine`), or a text, or a pasted issue
+  // address. At most 20 come back; the panel never sees their text.
+  'board.gitlab.search': {
+    input: { host: string; query: string; mine: boolean }
+    output: { items: GitlabHit[]; truncated: boolean }
+  }
+  // Adds a card for each issue of the last search, by address, at the foot of a column. The cards
+  // start no rules. `notice` says what could not be saved with them.
+  'board.gitlab.import': {
+    input: { columnId: string; urls: string[] }
+    output: { added: number; skipped: number; notice: string | null }
+  }
 }
 
 export type BoardPushes = {

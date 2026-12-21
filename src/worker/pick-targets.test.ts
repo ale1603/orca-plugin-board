@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createFakeHost } from '../../test/fake-host'
+import { createFakeSystem } from '../../test/fake-system'
 import { HostError, type HostPort } from './host-port'
 import { pickTargets } from './pick-targets'
 
@@ -24,6 +25,7 @@ describe('what the rule editor can pick', () => {
       workspaces: [{ id: 'ws-main', name: 'main', projectId: 'proj-app', hostId: 'local' }],
       projects: [{ id: 'proj-app', name: 'app', hostId: 'local' }],
       agents: ['claude', 'codex'],
+      bots: [],
       failed: []
     })
   })
@@ -81,8 +83,36 @@ describe('what the rule editor can pick', () => {
       workspaces: [],
       projects: [],
       agents: [],
+      bots: [],
       failed: ['workspaces', 'projects', 'agents']
     })
     expect(logs).toHaveLength(3)
+  })
+})
+
+describe('the bots the rule editor offers', () => {
+  it('are the workspaces under .orca/bots, with the agent their bot.json names', async () => {
+    const host = createFakeHost()
+    host.setWorkspaces([
+      { id: 'ws-main', name: 'main', projectId: 'proj-app', hostId: 'local', path: '/h/code/app' },
+      {
+        id: 'folder:7',
+        name: 'reviewer',
+        projectId: null,
+        hostId: null,
+        path: '/h/.orca/bots/reviewer'
+      }
+    ])
+    const system = createFakeSystem()
+    system.file('/h/.orca/bots/reviewer/bot.json', '{ "agent": "claude" }')
+
+    const picked = await pickTargets(host.port, () => {}, system.port.readText)
+
+    expect(picked.bots).toEqual([{ name: 'reviewer', workspaceId: 'folder:7', agent: 'claude' }])
+    // The workspaces keep the shape of the protocol: no path goes to the panel.
+    expect(picked.workspaces).toEqual([
+      { id: 'ws-main', name: 'main', projectId: 'proj-app', hostId: 'local' },
+      { id: 'folder:7', name: 'reviewer', projectId: null, hostId: null }
+    ])
   })
 })

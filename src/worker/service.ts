@@ -1,5 +1,6 @@
 import { applyCommand } from '../shared/commands'
 import type { CommandReply, CommandRequest, LoadReply, PickTargets } from '../shared/protocol'
+import type { GitlabItem } from '../shared/gitlab'
 import type { BoardData } from '../shared/types'
 import type { SaveKind } from './board-budget'
 import { BoardState } from './board-state'
@@ -7,16 +8,19 @@ import { NOT_LOADED, type BoardStore } from './board-store'
 import type { DescriptionOrder } from './description-store'
 import { errorText } from './error-text'
 import type { HostPort } from './host-port'
+import { IssueImport, type ImportReply } from './issue-import'
 import { CARD_NOT_FOUND, describeNotice, STOPPING, UNEXPECTED } from './notices'
 import type { AgentStatusEvent, WorkspaceRemovedEvent } from './orca-worker'
 import { pickTargets } from './pick-targets'
 import { RequestError } from './request-input'
 import { RunQueue } from './run-queue'
 import { failure, type Failure } from './storage-port'
+import type { SystemPort } from './system-port'
 
 export type ServiceDeps = {
   store: BoardStore
   host: HostPort
+  system: SystemPort
   // Called with the new revision after every change that reached storage.
   changed: (revision: number) => void
   log: (message: string) => void
@@ -45,11 +49,13 @@ function saveKind(before: BoardData, after: BoardData, queued: number): SaveKind
 export class BoardService {
   readonly #store: BoardStore
   readonly #host: HostPort
+  readonly #system: SystemPort
   readonly #log: (message: string) => void
   readonly #now: () => number
   readonly #newId: () => string
   readonly #state: BoardState
   readonly #runs: RunQueue
+  readonly #imports: IssueImport
   readonly #epoch: string
   #starting: Promise<boolean> | undefined
   #loaded = false
@@ -58,12 +64,20 @@ export class BoardService {
   constructor(deps: ServiceDeps) {
     this.#store = deps.store
     this.#host = deps.host
+    this.#system = deps.system
     this.#log = deps.log
     this.#now = deps.now ?? Date.now
     this.#newId = deps.newId ?? (() => crypto.randomUUID())
     this.#epoch = deps.epoch ?? crypto.randomUUID()
     this.#state = new BoardState(deps.store, deps.changed, deps.log)
     this.#runs = new RunQueue(this.#state, { ...deps, now: this.#now })
+    this.#imports = new IssueImport({
+      state: this.#state,
+      store: deps.store,
+      now: this.#now,
+      newId: this.#newId,
+      log: deps.log
+    })
   }
 
   // Loads the board, checks the runs against what Orca lists, then starts what is queued. Every
@@ -231,8 +245,22 @@ export class BoardService {
     }
   }
 
+  // Cards for issues, at the foot of a column; they start no rules (see `importCards`).
+  async importIssues(
+    columnId: string,
+    items: readonly GitlabItem[]
+  ): Promise<({ ok: true } & ImportReply) | Failure> {
+    await this.start()
+    try {
+      return await this.#imports.run(columnId, items)
+    } catch (error) {
+      this.#log(`An import failed: ${errorText(error)}`)
+      return failure(UNEXPECTED)
+    }
+  }
+
   pickTargets(): Promise<PickTargets> {
-    return pickTargets(this.#host, this.#log)
+    return pickTargets(this.#host, this.#log, (path) => this.#system.readText(path))
   }
 
   onAgentStatus(event: AgentStatusEvent): Promise<void> {

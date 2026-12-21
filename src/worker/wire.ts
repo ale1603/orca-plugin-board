@@ -5,16 +5,20 @@ import { errorText } from './error-text'
 import type { HostPort } from './host-port'
 import { UNEXPECTED } from './notices'
 import type { OrcaWorker } from './orca-worker'
+import { GitlabSource } from './gitlab-source'
 import {
   checkSize,
   commandRequest,
   descriptionGetRequest,
   descriptionSetRequest,
+  gitlabImportRequest,
+  gitlabSearchRequest,
   noInput,
   noticeDismissRequest,
   RequestError
 } from './request-input'
 import { BoardService } from './service'
+import type { SystemPort } from './system-port'
 
 // Answers one panel request: the input is size-checked and parsed first; a refusal reaches the
 // panel as it is, anything unexpected as a plain message (the stack goes to the plugin's log).
@@ -40,7 +44,11 @@ function answer<K extends keyof BoardRequests>(
 
 // Connects the service to Orca: the panel's requests, the host's events and the storage. Requests
 // and events that arrive before the board has loaded wait for it.
-export function wire(orca: OrcaWorker, host: HostPort): { stop(): Promise<void> } {
+export function wire(
+  orca: OrcaWorker,
+  host: HostPort,
+  system: SystemPort
+): { stop(): Promise<void> } {
   const epoch = crypto.randomUUID()
   const changes = coalescePosts((revision) =>
     orca.panels.post('board.changed', { epoch, revision })
@@ -48,10 +56,12 @@ export function wire(orca: OrcaWorker, host: HostPort): { stop(): Promise<void> 
   const service = new BoardService({
     store: new BoardStore(orca.storage),
     host,
+    system,
     changed: (revision) => changes.push(revision),
     log: (message) => orca.log(message),
     epoch
   })
+  const gitlab = new GitlabSource(system, orca.storage, (message) => orca.log(message))
   const subscriptions = [
     answer(orca, 'board.load', noInput, () => service.load()),
     answer(orca, 'board.command', commandRequest, (request) => service.command(request)),
@@ -73,6 +83,25 @@ export function wire(orca: OrcaWorker, host: HostPort): { stop(): Promise<void> 
     answer(orca, 'board.notices.dismiss', noticeDismissRequest, async ({ notice }) => {
       await service.dismissNotice(notice)
       return null
+    }),
+    answer(orca, 'board.gitlab.settings', noInput, async () => ({ host: await gitlab.host() })),
+    answer(orca, 'board.gitlab.search', gitlabSearchRequest, async (request) => {
+      const found = await gitlab.search(request)
+      if (!found.ok) {
+        throw new RequestError('action_failed', found.error)
+      }
+      return { items: found.items, truncated: found.truncated }
+    }),
+    answer(orca, 'board.gitlab.import', gitlabImportRequest, async ({ columnId, urls }) => {
+      const items = gitlab.take(urls)
+      if (items === undefined) {
+        throw new RequestError('action_failed', 'Those issues are no longer listed. Search again.')
+      }
+      const imported = await service.importIssues(columnId, items)
+      if (!imported.ok) {
+        throw new RequestError('action_failed', imported.error)
+      }
+      return { added: imported.added, skipped: imported.skipped, notice: imported.notice }
     }),
     orca.events.on('agent.status.changed', (event) => service.onAgentStatus(event)),
     orca.events.on('workspace.removed', (event) => service.onWorkspaceRemoved(event))

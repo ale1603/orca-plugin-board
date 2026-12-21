@@ -6,12 +6,14 @@ import { BoardStore } from '../src/worker/board-store'
 import type { HostPort } from '../src/worker/host-port'
 import { BoardService } from '../src/worker/service'
 import { createFakeHost, type FakeHost } from './fake-host'
+import { createFakeSystem, type FakeSystem } from './fake-system'
 import { FakeStorage } from './fake-storage'
 
 type Options = {
   data?: BoardData
   storage?: FakeStorage
   host?: FakeHost
+  system?: FakeSystem
   // How long Orca gets to answer the checks of live runs.
   snapshotMs?: number
   // Puts something between the service and the fake host's port.
@@ -24,6 +26,7 @@ type Options = {
 export function createServiceHarness(options: Options = {}) {
   const storage = options.storage ?? new FakeStorage()
   const host = options.host ?? createFakeHost()
+  const system = options.system ?? createFakeSystem()
   if (options.data) {
     storage.seed('board', options.data)
   }
@@ -34,6 +37,7 @@ export function createServiceHarness(options: Options = {}) {
   const service = new BoardService({
     store: new BoardStore(storage, { now: () => time }),
     host: options.through ? options.through(host.port) : host.port,
+    system: system.port,
     changed: (revision) => pushed.push(revision),
     log: (message) => logs.push(message),
     now: () => (time += 1),
@@ -45,6 +49,7 @@ export function createServiceHarness(options: Options = {}) {
     service,
     storage,
     host,
+    system,
     pushed,
     logs,
     send: (command: BoardCommand): Promise<CommandReply> => service.command({ command }),

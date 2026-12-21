@@ -4,6 +4,7 @@ import { App } from './app'
 import './base.css'
 import './board.css'
 import './edit.css'
+import './import.css'
 // After edit.css: its fields are `.field`s drawn differently.
 import './drawer.css'
 import './rules.css'

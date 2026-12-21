@@ -14,6 +14,7 @@ import { BoardView } from './board-view'
 import { CardDrawer } from './card-drawer'
 import { createDescriptionSavers } from './description-saver'
 import { notSavedText, sendDescription } from './descriptions'
+import { ImportDialog } from './import-dialog'
 import { isPreviewId, previewOf } from './drop-target'
 import { NoticeBanner } from './notice-banner'
 import { ErrorState, LoadingState, NewerVersionState } from './panel-states'
@@ -78,6 +79,7 @@ function useDrawerCovers(): boolean {
 export function App() {
   const { model, board, send, tell, retry, dismissError, dismissNotice } = useBoard()
   const [dragging, setDragging] = useState(false)
+  const [importing, setImporting] = useState(false)
   const [query, setQuery] = useSearchQuery()
   const search = useRef<HTMLInputElement>(null)
   useShortcuts(search)
@@ -151,6 +153,7 @@ export function App() {
         inputRef={search}
         result={result}
         nothing={filtering && shown.every((column) => column.cardIds.length === 0)}
+        onImport={model.readOnly ? undefined : () => setImporting(true)}
       />
       <div className="board-area">
         <BoardView
@@ -176,6 +179,7 @@ export function App() {
           />
         ) : null}
       </div>
+      {importing ? <ImportDialog actions={actions} onClose={() => setImporting(false)} /> : null}
       <Toast message={model.message} />
       <p className="visually-hidden" aria-live="polite" aria-atomic="true">
         <span key={news.id}>{news.text}</span>

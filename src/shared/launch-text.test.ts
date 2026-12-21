@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { LINK_URL_MAX } from './card-link'
 import { buildLaunchPrompt, TRUNCATION_NOTE } from './launch-text'
 import { LIMITS } from './limits'
 
@@ -23,6 +24,33 @@ describe('buildLaunchPrompt', () => {
         'Cover the new export option.'
       ].join('\n')
     )
+  })
+
+  it('names the issue a card came from, after the card and before the column', () => {
+    const link = { url: 'https://gitlab.example.com/team/tools/-/issues/12', ref: 'team/tools#12' }
+    expect(build('Notes', { card: { ...card, link } })).toBe(
+      [
+        'Review the card and list risks',
+        '',
+        'Card: Write the release notes',
+        'Link: https://gitlab.example.com/team/tools/-/issues/12',
+        'Column: Review',
+        '',
+        'Description:',
+        'Notes'
+      ].join('\n')
+    )
+  })
+
+  it('stays within the cap with a long link, the longest prompt and title, and leaves room for text', () => {
+    const link = { url: `https://a.example/${'x'.repeat(LINK_URL_MAX - 19)}`, ref: 'a#1' }
+    const text = build('d'.repeat(10_000), {
+      rule: { prompt: 'p'.repeat(LIMITS.prompt) },
+      card: { title: 't'.repeat(LIMITS.title), link },
+      column: { name: 'c'.repeat(LIMITS.columnName) }
+    })
+    expect(text.length).toBeLessThanOrEqual(LIMITS.launchPromptCap)
+    expect(text.split('Description:\n')[1]?.length).toBeGreaterThan(1_200)
   })
 
   it('leaves out the description block when there is none', () => {

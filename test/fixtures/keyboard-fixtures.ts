@@ -34,12 +34,13 @@ export const keyboardFixture: Fixture = {
     await check('each column with cards is one Tab stop, in column order', async () => {
       await page.locator('body').click({ position: { x: 1, y: 1 } })
       const stops: unknown[] = []
-      for (let n = 0; n < 13; n += 1) {
+      for (let n = 0; n < 14; n += 1) {
         await page.keyboard.press('Tab')
         stops.push(await focused(page))
       }
       assert.deepEqual(stops, [
         'Search cards',
+        'Import issues',
         'Todo column actions',
         'card-notes',
         'Add card to Todo',

@@ -84,7 +84,8 @@ function createHostPort(host) {
           id: text(row.id, "workspace id"),
           name: label(row.name, "workspace name"),
           projectId: textOrNull(row.projectId, "workspace projectId"),
-          hostId: textOrNull(row.hostId, "workspace hostId")
+          hostId: textOrNull(row.hostId, "workspace hostId"),
+          ...typeof row.path === "string" ? { path: row.path } : {}
         };
       });
       return { workspaces, truncated: reply.truncated !== false };
@@ -127,6 +128,35 @@ function createHostPort(host) {
   };
 }
 
+// src/worker/system-port.ts
+import { execFile } from "node:child_process";
+import { readFile } from "node:fs/promises";
+var GLAB_MS = 2e4;
+var GLAB_MAX_BYTES = 8 * 1024 * 1024;
+function glabFailure(error, stderr) {
+  if (error.code === "ENOENT") {
+    return "glab was not found. Install the GitLab CLI and sign in with it, then try again.";
+  }
+  if (error.killed === true || error.signal) {
+    return `GitLab did not answer within ${GLAB_MS / 1e3} seconds. Check the connection and try again.`;
+  }
+  const line = stderr.split("\n").map((entry) => entry.replace(/[^\P{C}\t]/gu, " ").trim()).find((entry) => entry !== "");
+  return line ? `GitLab refused the request: ${line.slice(0, 300)}` : "glab failed. Try again.";
+}
+function createSystemPort() {
+  return {
+    readText: (path) => readFile(path, "utf8"),
+    glab: (args) => new Promise((resolve, reject) => {
+      execFile(
+        "glab",
+        args,
+        { timeout: GLAB_MS, maxBuffer: GLAB_MAX_BYTES, windowsHide: true, encoding: "utf8" },
+        (error, stdout, stderr) => error ? reject(new Error(glabFailure(error, stderr))) : resolve(stdout)
+      );
+    })
+  };
+}
+
 // src/shared/limits.ts
 var LIMITS = {
   title: 300,
@@ -160,6 +190,90 @@ var BUDGETS = {
   descriptions: 4 * 1024 * 1024
 };
 
+// src/shared/context.ts
+var Refusal = class extends Error {
+};
+var refuse = (message) => {
+  throw new Refusal(message);
+};
+function required(value, message) {
+  return value === void 0 ? refuse(message) : value;
+}
+
+// src/shared/fields.ts
+var ENTITY_ID = /^[A-Za-z0-9_-]{1,64}$/;
+var isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+function record2(value, what) {
+  return isRecord(value) ? value : refuse(`${what} must be an object.`);
+}
+function onlyKeys(value, allowed) {
+  const extra = Object.keys(value).find((key) => value[key] !== void 0 && !allowed.includes(key));
+  if (extra !== void 0) {
+    refuse("The command has a field that is not allowed.");
+  }
+}
+function entityId(value, what) {
+  return typeof value === "string" && ENTITY_ID.test(value) ? value : refuse(`${what} is not a valid id.`);
+}
+function hasControl(text4, keep = "") {
+  for (const char of text4) {
+    const code = char.codePointAt(0) ?? 0;
+    const control = code < 32 || code >= 127 && code <= 159 || code === 1564 || code === 8206 || code === 8207 || code >= 8234 && code <= 8238 || code >= 8294 && code <= 8297;
+    if (control && !keep.includes(char)) {
+      return true;
+    }
+  }
+  return false;
+}
+var CONTROL_REFUSAL = "cannot contain control characters or text-direction marks.";
+function textOf(value, what, max, normalize, keep = "") {
+  if (typeof value !== "string") {
+    return refuse(`${what} must be text.`);
+  }
+  const text4 = normalize(value);
+  if (!text4) {
+    return refuse(`${what} cannot be empty.`);
+  }
+  if (hasControl(text4, keep)) {
+    return refuse(`${what} ${CONTROL_REFUSAL}`);
+  }
+  return text4.length > max ? refuse(`${what} is too long (at most ${max} characters).`) : text4;
+}
+var oneLine = (value, what, max) => textOf(value, what, max, (text4) => text4.replace(/\s+/g, " ").trim());
+var multiLine = (value, what, max) => textOf(value, what, max, (text4) => text4.trim(), "\n	");
+var externalId = (value, what, max = LIMITS.externalId) => textOf(value, what, max, (raw) => raw.trim());
+var agentId = (value, what) => externalId(value, what, LIMITS.agentId);
+function position(value) {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : refuse("The position must be a whole number, zero or more.");
+}
+var flag = (value, what) => typeof value === "boolean" ? value : refuse(`${what} must be true or false.`);
+var optional = (value, parse2) => value === void 0 ? void 0 : parse2(value);
+
+// src/shared/card-link.ts
+var LINK_URL_MAX = 300;
+var LINK_REF_MAX = 200;
+function httpUrl(value, what) {
+  if (typeof value !== "string" || value === "" || value.length > LINK_URL_MAX) {
+    return refuse(`${what} must be a web address of at most ${LINK_URL_MAX} characters.`);
+  }
+  try {
+    const { protocol } = new URL(value);
+    if ((protocol === "http:" || protocol === "https:") && !hasControl(value) && !/\s/.test(value)) {
+      return value;
+    }
+  } catch {
+  }
+  return refuse(`${what} must be an http or https address.`);
+}
+function cardLink(value) {
+  const raw = record2(value, "The card link");
+  onlyKeys(raw, ["url", "ref"]);
+  return {
+    url: httpUrl(raw.url, "The card link"),
+    ref: oneLine(raw.ref, "The card link name", LINK_REF_MAX)
+  };
+}
+
 // src/shared/launch-text.ts
 var TRUNCATION_NOTE = "[Description shortened to fit the prompt limit.]";
 function cut(value, length) {
@@ -172,6 +286,7 @@ function buildLaunchPrompt(input) {
     cut(input.rule.prompt.trim(), LIMITS.prompt),
     "",
     `Card: ${cutToLine(input.card.title, LIMITS.title)}`,
+    ...input.card.link ? [`Link: ${cut(input.card.link.url, LINK_URL_MAX)}`] : [],
     `Column: ${cutToLine(input.column.name, LIMITS.columnName)}`
   ].join("\n");
   const body = input.description.trim();
@@ -261,65 +376,6 @@ function fitBoard(data, kind) {
   }
   return { ok: true, data: fitted };
 }
-
-// src/shared/context.ts
-var Refusal = class extends Error {
-};
-var refuse = (message) => {
-  throw new Refusal(message);
-};
-function required(value, message) {
-  return value === void 0 ? refuse(message) : value;
-}
-
-// src/shared/fields.ts
-var ENTITY_ID = /^[A-Za-z0-9_-]{1,64}$/;
-var isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
-function record2(value, what) {
-  return isRecord(value) ? value : refuse(`${what} must be an object.`);
-}
-function onlyKeys(value, allowed) {
-  const extra = Object.keys(value).find((key) => value[key] !== void 0 && !allowed.includes(key));
-  if (extra !== void 0) {
-    refuse("The command has a field that is not allowed.");
-  }
-}
-function entityId(value, what) {
-  return typeof value === "string" && ENTITY_ID.test(value) ? value : refuse(`${what} is not a valid id.`);
-}
-function hasControl(text2, keep = "") {
-  for (const char of text2) {
-    const code = char.codePointAt(0) ?? 0;
-    const control = code < 32 || code >= 127 && code <= 159 || code === 1564 || code === 8206 || code === 8207 || code >= 8234 && code <= 8238 || code >= 8294 && code <= 8297;
-    if (control && !keep.includes(char)) {
-      return true;
-    }
-  }
-  return false;
-}
-var CONTROL_REFUSAL = "cannot contain control characters or text-direction marks.";
-function textOf(value, what, max, normalize, keep = "") {
-  if (typeof value !== "string") {
-    return refuse(`${what} must be text.`);
-  }
-  const text2 = normalize(value);
-  if (!text2) {
-    return refuse(`${what} cannot be empty.`);
-  }
-  if (hasControl(text2, keep)) {
-    return refuse(`${what} ${CONTROL_REFUSAL}`);
-  }
-  return text2.length > max ? refuse(`${what} is too long (at most ${max} characters).`) : text2;
-}
-var oneLine = (value, what, max) => textOf(value, what, max, (text2) => text2.replace(/\s+/g, " ").trim());
-var multiLine = (value, what, max) => textOf(value, what, max, (text2) => text2.trim(), "\n	");
-var externalId = (value, what, max = LIMITS.externalId) => textOf(value, what, max, (raw) => raw.trim());
-var agentId = (value, what) => externalId(value, what, LIMITS.agentId);
-function position(value) {
-  return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : refuse("The position must be a whole number, zero or more.");
-}
-var flag = (value, what) => typeof value === "boolean" ? value : refuse(`${what} must be true or false.`);
-var optional = (value, parse2) => value === void 0 ? void 0 : parse2(value);
 
 // src/worker/board-migrate.ts
 var CURRENT_VERSION = 1;
@@ -632,7 +688,7 @@ function parseColumn(value) {
 }
 function parseCard(value, columnIds) {
   const raw = record2(value, "The card");
-  exactKeys(raw, ["id", "title", "columnId", "moveSeq", "createdAt", "updatedAt"]);
+  exactKeys(raw, ["id", "title", "link", "columnId", "moveSeq", "createdAt", "updatedAt"]);
   const columnId2 = entityId(raw.columnId, "The card column");
   if (!columnIds.has(columnId2)) {
     refuse("The card is in a column that does not exist.");
@@ -640,6 +696,7 @@ function parseCard(value, columnIds) {
   return {
     id: entityId(raw.id, "The card"),
     title: oneLine(raw.title, "The card title", LIMITS.title),
+    ...raw.link === void 0 ? {} : { link: cardLink(raw.link) },
     columnId: columnId2,
     moveSeq: whole(raw.moveSeq, "The move number"),
     createdAt: whole(raw.createdAt, "The creation time"),
@@ -684,7 +741,7 @@ function parseRun(value) {
   );
   const message = optional(
     raw.message,
-    (text2) => typeof text2 === "string" ? cut(text2, LIMITS.runMessage) : refuse("The run message must be text.")
+    (text4) => typeof text4 === "string" ? cut(text4, LIMITS.runMessage) : refuse("The run message must be text.")
   );
   return {
     id: entityId(raw.id, "The run"),
@@ -765,8 +822,8 @@ function readText(value) {
   if (!isRecord(value)) {
     return void 0;
   }
-  const { text: text2 } = value;
-  return typeof text2 === "string" && text2.length <= LIMITS.description ? text2 : void 0;
+  const { text: text4 } = value;
+  return typeof text4 === "string" && text4.length <= LIMITS.description ? text4 : void 0;
 }
 function keyFor(cardId2) {
   try {
@@ -823,12 +880,12 @@ var DescriptionStore = class {
       const listed = await attempt("read the description", () => this.#storage.keys());
       return !listed.ok || listed.value.length === 0 || listed.value.includes(named.key) ? failure(UNREAD) : { ok: true, text: "" };
     }
-    const text2 = readText(read2.value);
-    return text2 === void 0 ? failure("The saved description is damaged.") : { ok: true, text: text2 };
+    const text4 = readText(read2.value);
+    return text4 === void 0 ? failure("The saved description is damaged.") : { ok: true, text: text4 };
   }
   // `applied` is false when a newer save of the same page got there first. A save that makes the
   // descriptions bigger than the budget is refused; one that makes them smaller never is.
-  set(cardId2, text2, order) {
+  set(cardId2, text4, order) {
     return this.#serial(async () => {
       const named = keyFor(cardId2);
       if (!named.ok) {
@@ -838,10 +895,10 @@ var DescriptionStore = class {
       if (reason !== void 0) {
         return failure(reason);
       }
-      if (hasControl(text2, "\n	")) {
+      if (hasControl(text4, "\n	")) {
         return failure(`The description ${CONTROL_REFUSAL}`);
       }
-      if (text2.length > LIMITS.description) {
+      if (text4.length > LIMITS.description) {
         return failure(`The description is too long (at most ${LIMITS.description} characters).`);
       }
       if (!isSeq(order.seq) || order.session === "") {
@@ -851,7 +908,7 @@ var DescriptionStore = class {
       if (last?.session === order.session && order.seq <= last.seq) {
         return { ok: true, applied: false };
       }
-      const value = { text: text2 };
+      const value = { text: text4 };
       const bytes = bytesOf(value);
       const before = this.#sizes.get(named.key) ?? 0;
       if (bytes > before && this.#total - before + bytes > this.#budget) {
@@ -1083,8 +1140,8 @@ var BoardStore = class {
   getDescription(cardId2) {
     return this.#descriptions.get(cardId2);
   }
-  setDescription(cardId2, text2, order) {
-    return this.#descriptions.set(cardId2, text2, order);
+  setDescription(cardId2, text4, order) {
+    return this.#descriptions.set(cardId2, text4, order);
   }
   deleteDescription(cardId2) {
     return this.#descriptions.delete(cardId2);
@@ -1152,6 +1209,156 @@ var STOPPING = "The plugin is shutting down.";
 var CARD_NOT_FOUND = "Card not found.";
 var UNEXPECTED = "The board hit an unexpected error. Try again.";
 
+// src/shared/gitlab.ts
+var SEARCH_MAX = 20;
+var QUERY_MAX = 300;
+var HOST_MAX = 255;
+var UNSAFE = /[\p{Cc}\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu;
+var cleanLine = (value, max) => cut(value.replace(UNSAFE, " ").replace(/\s+/g, " ").trim(), max);
+var cleanText = (value, max) => cut(
+  value.replace(/\r\n?/g, "\n").replace(UNSAFE, (char) => char === "\n" || char === "	" ? char : " ").trim(),
+  max
+);
+var isHostName = (value) => value.length <= HOST_MAX && /^[A-Za-z0-9][A-Za-z0-9.-]*(:\d{1,5})?$/.test(value);
+var ISSUE_URL = /^https?:\/\/([^/\s]+)\/(\S+?)\/-\/(?:issues|work_items)\/(\d+)(?:[?#]\S*)?$/;
+function issueTarget(text4) {
+  const found = ISSUE_URL.exec(text4.trim());
+  const iid = Number(found?.[3]);
+  return found?.[1] && found[2] && Number.isSafeInteger(iid) ? { host: found[1], project: decodeURIComponent(found[2]), iid } : void 0;
+}
+var issueEndpoint = (target) => `projects/${encodeURIComponent(target.project)}/issues/${target.iid}`;
+function searchEndpoint(query, mine) {
+  const params = [
+    mine ? "scope=assigned_to_me" : "scope=all",
+    "state=opened",
+    "order_by=updated_at",
+    `per_page=${SEARCH_MAX}`,
+    ...query === "" ? [] : [`search=${encodeURIComponent(query)}`]
+  ];
+  return `issues?${params.join("&")}`;
+}
+var text2 = (value) => typeof value === "string" ? value : "";
+function webAddress(value) {
+  const url = text2(value);
+  try {
+    const { protocol } = new URL(url);
+    return url.length <= LINK_URL_MAX && (protocol === "https:" || protocol === "http:") ? url : void 0;
+  } catch {
+    return void 0;
+  }
+}
+function parseIssue(raw) {
+  if (!isRecord(raw)) {
+    return void 0;
+  }
+  const url = webAddress(raw.web_url);
+  const full = isRecord(raw.references) ? text2(raw.references.full) : "";
+  const ref = cleanLine(full || (typeof raw.iid === "number" ? `#${raw.iid}` : ""), LINK_REF_MAX);
+  if (url === void 0 || ref === "") {
+    return void 0;
+  }
+  const labels = Array.isArray(raw.labels) ? raw.labels.map((label2) => cleanLine(text2(label2), 60)).filter((label2) => label2 !== "") : [];
+  return {
+    url,
+    ref,
+    title: cleanLine(text2(raw.title), LIMITS.title) || ref,
+    labels: labels.slice(0, 20),
+    description: cleanText(text2(raw.description), LIMITS.description)
+  };
+}
+function parseIssues(json) {
+  const parsed = JSON.parse(json);
+  return (Array.isArray(parsed) ? parsed : [parsed]).flatMap((entry) => {
+    const item = parseIssue(entry);
+    return item === void 0 ? [] : [item];
+  });
+}
+var hitOf = ({ url, ref, title, labels }) => ({
+  url,
+  ref,
+  title,
+  labels
+});
+
+// src/worker/gitlab-source.ts
+var SETTINGS_KEY = "settings";
+var GitlabSource = class {
+  #system;
+  #storage;
+  #log;
+  #found = /* @__PURE__ */ new Map();
+  constructor(system, storage, log) {
+    this.#system = system;
+    this.#storage = storage;
+    this.#log = log;
+  }
+  // The host of the last search that worked, so the dialog opens with it; empty when none.
+  async host() {
+    try {
+      const saved = await this.#storage.get(SETTINGS_KEY);
+      return isRecord(saved) && typeof saved.host === "string" && isHostName(saved.host) ? saved.host : "";
+    } catch {
+      return "";
+    }
+  }
+  async search(input) {
+    const query = cleanLine(input.query, QUERY_MAX);
+    const target = issueTarget(query);
+    const host = target?.host ?? input.host.trim();
+    if (host !== "" && !isHostName(host)) {
+      return failure("The GitLab host is not a valid host name.");
+    }
+    if (target === void 0 && query === "" && !input.mine) {
+      return failure("Type a search, paste an issue address, or choose Assigned to me.");
+    }
+    const endpoint = target ? issueEndpoint(target) : searchEndpoint(query, input.mine);
+    let items2;
+    try {
+      const answer2 = await this.#system.glab([
+        "api",
+        ...host === "" ? [] : ["--hostname", host],
+        endpoint
+      ]);
+      items2 = parseIssues(answer2);
+    } catch (error) {
+      if (error instanceof SyntaxError) {
+        return failure("GitLab answered with something that is not JSON.");
+      }
+      this.#log(`The GitLab search failed: ${errorText(error)}`);
+      return failure(error instanceof Error ? error.message : UNEXPECTED);
+    }
+    this.#found.clear();
+    for (const item of items2) {
+      this.#found.set(item.url, item);
+    }
+    if (host !== "") {
+      await this.#remember(host);
+    }
+    return { ok: true, items: items2.map(hitOf), truncated: items2.length >= SEARCH_MAX };
+  }
+  // The issues of the last search, in the order asked; undefined when one is not among them.
+  take(urls) {
+    const items2 = [];
+    for (const url of urls) {
+      const item = this.#found.get(url);
+      if (item === void 0) {
+        return void 0;
+      }
+      items2.push(item);
+    }
+    return items2;
+  }
+  async #remember(host) {
+    try {
+      if (await this.host() !== host) {
+        await this.#storage.set(SETTINGS_KEY, { host });
+      }
+    } catch (error) {
+      this.#log(`The GitLab host was not saved: ${errorText(error)}`);
+    }
+  }
+};
+
 // src/shared/protocol.ts
 var MAX_INPUT_BYTES = 64 * 1024;
 
@@ -1185,6 +1392,28 @@ function invalid2(read2) {
   }
 }
 var wholeNumber = (value, what) => typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : refuse(`${what} must be a whole number, zero or more.`);
+var text3 = (value, what, max) => typeof value === "string" && value.length <= max ? value : refuse(`${what} must be text of at most ${max} characters.`);
+var gitlabSearchRequest = (raw) => invalid2(() => {
+  const input = record2(raw, "The request");
+  onlyKeys(input, ["host", "query", "mine"]);
+  return {
+    host: text3(input.host, "The host", HOST_MAX),
+    query: text3(input.query, "The search", 2e3),
+    mine: flag(input.mine, "Assigned to me")
+  };
+});
+var gitlabImportRequest = (raw) => invalid2(() => {
+  const input = record2(raw, "The request");
+  onlyKeys(input, ["columnId", "urls"]);
+  const urls = Array.isArray(input.urls) ? input.urls : refuse("The issues must be a list.");
+  if (urls.length === 0 || urls.length > SEARCH_MAX) {
+    refuse(`Choose between one and ${SEARCH_MAX} issues.`);
+  }
+  return {
+    columnId: entityId(input.columnId, "The column"),
+    urls: urls.map((url) => text3(url, "An issue address", LINK_URL_MAX))
+  };
+});
 var noInput = (raw) => raw === void 0 || raw === null || isRecord(raw) && Object.keys(raw).length === 0 ? void 0 : invalid2(() => refuse("This request takes no input."));
 var commandRequest = (raw) => invalid2(() => {
   const input = record2(raw, "The request");
@@ -1530,9 +1759,122 @@ var BoardState = class {
   }
 };
 
+// src/shared/import-cards.ts
+function importCards(data, columnId2, entries, ctx) {
+  const column = findColumn(data, columnId2);
+  const known = new Set(data.cards.flatMap((card) => card.link ? [card.link.url] : []));
+  const fresh = entries.filter((entry) => {
+    const isNew = !known.has(entry.link.url);
+    known.add(entry.link.url);
+    return isNew;
+  });
+  const room = LIMITS.cards - data.cards.length;
+  if (fresh.length > room) {
+    refuse(`The board has room for ${Math.max(room, 0)} more cards (at most ${LIMITS.cards}).`);
+  }
+  const made = fresh.map((entry) => ({
+    entry,
+    card: {
+      id: ctx.newId(),
+      title: entry.title,
+      link: entry.link,
+      columnId: column.id,
+      moveSeq: 1,
+      createdAt: ctx.now,
+      updatedAt: ctx.now
+    }
+  }));
+  return {
+    data: { ...data, cards: [...data.cards, ...made.map(({ card }) => card)] },
+    added: made.map(({ card, entry }) => ({ cardId: card.id, url: entry.link.url })),
+    skipped: entries.length - fresh.length
+  };
+}
+
+// src/worker/issue-import.ts
+var IssueImport = class {
+  #deps;
+  constructor(deps) {
+    this.#deps = deps;
+  }
+  run(columnId2, items2) {
+    const { state, store, log } = this.#deps;
+    return state.serial(async () => {
+      if (state.stopped) {
+        return failure(STOPPING);
+      }
+      if (state.readOnly !== void 0) {
+        return failure(state.readOnly);
+      }
+      let applied;
+      try {
+        applied = importCards(
+          state.data,
+          columnId2,
+          items2.map((item) => ({ title: item.title, link: { url: item.url, ref: item.ref } })),
+          { now: this.#deps.now(), newId: this.#deps.newId }
+        );
+      } catch (error) {
+        if (error instanceof Refusal) {
+          return failure(error.message);
+        }
+        throw error;
+      }
+      const saved = await state.commit(applied.data, "add");
+      if (!saved.ok) {
+        return saved;
+      }
+      const textOf2 = new Map(items2.map((item) => [item.url, item.description]));
+      const unsaved = [];
+      for (const { cardId: cardId2, url } of applied.added) {
+        const text4 = textOf2.get(url) ?? "";
+        if (text4 === "") {
+          continue;
+        }
+        const written = await store.setDescription(cardId2, text4, { session: "import", seq: 1 });
+        if (!written.ok) {
+          log(written.detail ?? written.error);
+          unsaved.push(written.error);
+        }
+      }
+      return {
+        ok: true,
+        added: applied.added.length,
+        skipped: applied.skipped,
+        notice: unsaved.length === 0 ? null : `${unsaved.length} of the cards were added without their text. ${unsaved[0]}`
+      };
+    });
+  }
+};
+
+// src/worker/bot-homes.ts
+var MAX_BOTS = 50;
+var BOT_HOME = /[\\/]\.orca[\\/]bots[\\/][^\\/]+$/;
+async function botAgent(home, readText2) {
+  try {
+    const parsed = JSON.parse(await readText2(`${home}/bot.json`));
+    const agent2 = typeof parsed === "object" && parsed !== null ? Reflect.get(parsed, "agent") : null;
+    return typeof agent2 === "string" ? agentId(agent2, "The agent") : null;
+  } catch {
+    return null;
+  }
+}
+async function listBots(workspaces, readText2) {
+  const homes = workspaces.flatMap(
+    (workspace) => workspace.path !== void 0 && BOT_HOME.test(workspace.path) ? [{ name: workspace.name, id: workspace.id, path: workspace.path }] : []
+  ).slice(0, MAX_BOTS);
+  return Promise.all(
+    homes.map(async (home) => ({
+      name: home.name,
+      workspaceId: home.id,
+      agent: await botAgent(home.path, readText2)
+    }))
+  );
+}
+
 // src/worker/pick-targets.ts
 var read = async (call) => call();
-async function pickTargets(host, log) {
+async function pickTargets(host, log, readText2 = () => Promise.reject(new Error("No file reads here."))) {
   const [workspaces, projects, agents] = await Promise.allSettled([
     read(() => host.workspaceList()),
     read(() => host.projectList()),
@@ -1550,8 +1892,10 @@ async function pickTargets(host, log) {
   check("workspaces", workspaces);
   check("projects", projects);
   check("agents", agents);
+  const listed = workspaces.status === "fulfilled" ? workspaces.value.workspaces : [];
   return {
-    workspaces: workspaces.status === "fulfilled" ? workspaces.value.workspaces : [],
+    workspaces: listed.map(({ id, name, projectId: projectId2, hostId: hostId2 }) => ({ id, name, projectId: projectId2, hostId: hostId2 })),
+    bots: await listBots(listed, readText2),
     // A folder cannot host a new workspace, a project with no host cannot be named to Orca, and
     // a project the person hid is not one they want offered.
     projects: projects.status === "fulfilled" ? projects.value.projects.flatMap(
@@ -2091,11 +2435,13 @@ function saveKind(before, after, queued) {
 var BoardService = class {
   #store;
   #host;
+  #system;
   #log;
   #now;
   #newId;
   #state;
   #runs;
+  #imports;
   #epoch;
   #starting;
   #loaded = false;
@@ -2103,12 +2449,20 @@ var BoardService = class {
   constructor(deps) {
     this.#store = deps.store;
     this.#host = deps.host;
+    this.#system = deps.system;
     this.#log = deps.log;
     this.#now = deps.now ?? Date.now;
     this.#newId = deps.newId ?? (() => crypto.randomUUID());
     this.#epoch = deps.epoch ?? crypto.randomUUID();
     this.#state = new BoardState(deps.store, deps.changed, deps.log);
     this.#runs = new RunQueue(this.#state, { ...deps, now: this.#now });
+    this.#imports = new IssueImport({
+      state: this.#state,
+      store: deps.store,
+      now: this.#now,
+      newId: this.#newId,
+      log: deps.log
+    });
   }
   // Loads the board, checks the runs against what Orca lists, then starts what is queued. Every
   // other method waits for it. It never rejects; while the board cannot be read nothing is
@@ -2239,7 +2593,7 @@ var BoardService = class {
   }
   // Checked and written inside the chain, so a card deleted a moment earlier is not given a
   // description again. Ordering the saves of one page is the store's.
-  async setDescription(cardId2, text2, order) {
+  async setDescription(cardId2, text4, order) {
     await this.start();
     try {
       return await this.#state.serial(async () => {
@@ -2250,15 +2604,25 @@ var BoardService = class {
         if (!state.data.cards.some((card) => card.id === cardId2)) {
           return failure(CARD_NOT_FOUND);
         }
-        return await this.#store.setDescription(cardId2, text2, order);
+        return await this.#store.setDescription(cardId2, text4, order);
       });
     } catch (error) {
       this.#log(`A description was not saved: ${errorText(error)}`);
       return failure(UNEXPECTED);
     }
   }
+  // Cards for issues, at the foot of a column; they start no rules (see `importCards`).
+  async importIssues(columnId2, items2) {
+    await this.start();
+    try {
+      return await this.#imports.run(columnId2, items2);
+    } catch (error) {
+      this.#log(`An import failed: ${errorText(error)}`);
+      return failure(UNEXPECTED);
+    }
+  }
   pickTargets() {
-    return pickTargets(this.#host, this.#log);
+    return pickTargets(this.#host, this.#log, (path) => this.#system.readText(path));
   }
   onAgentStatus(event) {
     return this.#afterStart(() => this.#runs.onAgentStatus(event));
@@ -2304,7 +2668,7 @@ function answer(orca, name, parse2, run) {
     }
   });
 }
-function wire(orca, host) {
+function wire(orca, host, system) {
   const epoch = crypto.randomUUID();
   const changes = coalescePosts(
     (revision) => orca.panels.post("board.changed", { epoch, revision })
@@ -2312,10 +2676,12 @@ function wire(orca, host) {
   const service = new BoardService({
     store: new BoardStore(orca.storage),
     host,
+    system,
     changed: (revision) => changes.push(revision),
     log: (message) => orca.log(message),
     epoch
   });
+  const gitlab = new GitlabSource(system, orca.storage, (message) => orca.log(message));
   const subscriptions = [
     answer(orca, "board.load", noInput, () => service.load()),
     answer(orca, "board.command", commandRequest, (request) => service.command(request)),
@@ -2327,14 +2693,33 @@ function wire(orca, host) {
       return { text: read2.text };
     }),
     answer(orca, "board.description.set", descriptionSetRequest, async (request) => {
-      const { cardId: cardId2, text: text2, session, seq } = request;
-      const written = await service.setDescription(cardId2, text2, { session, seq });
+      const { cardId: cardId2, text: text4, session, seq } = request;
+      const written = await service.setDescription(cardId2, text4, { session, seq });
       return written.ok ? { ok: true, applied: written.applied } : { ok: false, error: written.error };
     }),
     answer(orca, "board.pickTargets", noInput, () => service.pickTargets()),
     answer(orca, "board.notices.dismiss", noticeDismissRequest, async ({ notice }) => {
       await service.dismissNotice(notice);
       return null;
+    }),
+    answer(orca, "board.gitlab.settings", noInput, async () => ({ host: await gitlab.host() })),
+    answer(orca, "board.gitlab.search", gitlabSearchRequest, async (request) => {
+      const found = await gitlab.search(request);
+      if (!found.ok) {
+        throw new RequestError("action_failed", found.error);
+      }
+      return { items: found.items, truncated: found.truncated };
+    }),
+    answer(orca, "board.gitlab.import", gitlabImportRequest, async ({ columnId: columnId2, urls }) => {
+      const items2 = gitlab.take(urls);
+      if (items2 === void 0) {
+        throw new RequestError("action_failed", "Those issues are no longer listed. Search again.");
+      }
+      const imported = await service.importIssues(columnId2, items2);
+      if (!imported.ok) {
+        throw new RequestError("action_failed", imported.error);
+      }
+      return { added: imported.added, skipped: imported.skipped, notice: imported.notice };
     }),
     orca.events.on("agent.status.changed", (event) => service.onAgentStatus(event)),
     orca.events.on("workspace.removed", (event) => service.onWorkspaceRemoved(event))
@@ -2354,7 +2739,7 @@ function wire(orca, host) {
 // src/worker/main.ts
 var running;
 function activate(orca) {
-  running = wire(orca, createHostPort(orca.host));
+  running = wire(orca, createHostPort(orca.host), createSystemPort());
 }
 async function deactivate() {
   await running?.stop();

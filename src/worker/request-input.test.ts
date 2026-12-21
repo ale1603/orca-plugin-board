@@ -5,6 +5,8 @@ import {
   commandRequest,
   descriptionGetRequest,
   descriptionSetRequest,
+  gitlabImportRequest,
+  gitlabSearchRequest,
   noInput,
   RequestError
 } from './request-input'
@@ -74,6 +76,48 @@ describe('the shape of a request', () => {
       { cardId: 'card-1', text: 'x', session: 'page-1', seq: 1, more: 1 }
     ]) {
       expect(refusal(() => descriptionSetRequest(bad))).toMatchObject({ code: 'invalid_params' })
+    }
+  })
+})
+
+describe('the GitLab requests', () => {
+  it('take a host, a search and the own-issues switch, and refuse anything else', () => {
+    expect(
+      gitlabSearchRequest({ host: 'gitlab.example.com', query: 'export', mine: false })
+    ).toEqual({
+      host: 'gitlab.example.com',
+      query: 'export',
+      mine: false
+    })
+    for (const bad of [
+      { host: 'h', query: 'x' },
+      { host: 'h', query: 'x', mine: 'yes' },
+      { host: 1, query: 'x', mine: true },
+      { host: 'h'.repeat(256), query: 'x', mine: true },
+      { host: 'h', query: 'x'.repeat(2001), mine: true },
+      { host: 'h', query: 'x', mine: true, more: 1 },
+      'text'
+    ]) {
+      expect(refusal(() => gitlabSearchRequest(bad))).toMatchObject({ code: 'invalid_params' })
+    }
+  })
+
+  it('take a column and one to twenty issue addresses', () => {
+    const url = 'https://gitlab.example.com/a/b/-/issues/1'
+    expect(gitlabImportRequest({ columnId: 'col-todo', urls: [url] })).toEqual({
+      columnId: 'col-todo',
+      urls: [url]
+    })
+    for (const bad of [
+      { columnId: 'col-todo', urls: [] },
+      { columnId: 'col-todo', urls: Array.from({ length: 21 }, () => url) },
+      { columnId: 'col-todo', urls: [1] },
+      { columnId: 'col-todo', urls: [`https://a.example/${'x'.repeat(300)}`] },
+      { columnId: 'a:b', urls: [url] },
+      { columnId: 'col-todo', urls: url },
+      { columnId: 'col-todo' }
+    ]) {
+      expect(refusal(() => gitlabImportRequest(bad))).toMatchObject({ code: 'invalid_params' })
     }
   })
 })

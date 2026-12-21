@@ -63,6 +63,7 @@ describe('panel stylesheets', () => {
       'board.css',
       'drawer.css',
       'edit.css',
+      'import.css',
       'rules.css',
       'states.css',
       'ui/ui.css'

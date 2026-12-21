@@ -1,5 +1,7 @@
 import { refuse, Refusal } from '../shared/context'
-import { entityId, isRecord, onlyKeys, record } from '../shared/fields'
+import { LINK_URL_MAX } from '../shared/card-link'
+import { entityId, flag, isRecord, onlyKeys, record } from '../shared/fields'
+import { HOST_MAX, SEARCH_MAX } from '../shared/gitlab'
 import { MAX_INPUT_BYTES, type BoardRequests, type CommandRequest } from '../shared/protocol'
 
 // What a panel request rejects with: Orca forwards `code` and `message` and nothing else, so the
@@ -42,6 +44,37 @@ const wholeNumber = (value: unknown, what: string): number =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
     ? value
     : refuse(`${what} must be a whole number, zero or more.`)
+
+const text = (value: unknown, what: string, max: number): string =>
+  typeof value === 'string' && value.length <= max
+    ? value
+    : refuse(`${what} must be text of at most ${max} characters.`)
+
+// The search text may be longer than the search keeps: the source cuts it.
+export const gitlabSearchRequest = (raw: unknown): BoardRequests['board.gitlab.search']['input'] =>
+  invalid(() => {
+    const input = record(raw, 'The request')
+    onlyKeys(input, ['host', 'query', 'mine'])
+    return {
+      host: text(input.host, 'The host', HOST_MAX),
+      query: text(input.query, 'The search', 2000),
+      mine: flag(input.mine, 'Assigned to me')
+    }
+  })
+
+export const gitlabImportRequest = (raw: unknown): BoardRequests['board.gitlab.import']['input'] =>
+  invalid(() => {
+    const input = record(raw, 'The request')
+    onlyKeys(input, ['columnId', 'urls'])
+    const urls = Array.isArray(input.urls) ? input.urls : refuse('The issues must be a list.')
+    if (urls.length === 0 || urls.length > SEARCH_MAX) {
+      refuse(`Choose between one and ${SEARCH_MAX} issues.`)
+    }
+    return {
+      columnId: entityId(input.columnId, 'The column'),
+      urls: urls.map((url) => text(url, 'An issue address', LINK_URL_MAX))
+    }
+  })
 
 export const noInput = (raw: unknown): undefined =>
   raw === undefined || raw === null || (isRecord(raw) && Object.keys(raw).length === 0)

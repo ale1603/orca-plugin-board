@@ -14579,11 +14579,11 @@
   });
 
   // src/panel/main.tsx
-  var import_react27 = __toESM(require_react(), 1);
+  var import_react28 = __toESM(require_react(), 1);
   var import_client = __toESM(require_client(), 1);
 
   // src/panel/app.tsx
-  var import_react26 = __toESM(require_react(), 1);
+  var import_react27 = __toESM(require_react(), 1);
 
   // src/panel/actions.ts
   var import_react = __toESM(require_react(), 1);
@@ -15987,6 +15987,7 @@
   function CardBody({ card, chip }) {
     return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "card-title", dir: "auto", children: card.title }),
+      card.link ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "card-link", dir: "auto", title: card.link.url, children: card.link.ref }) : null,
       chip.state === "none" ? null : /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "card-meta", title: chip.text, children: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: `run-chip is-${chip.state}`, children: [
         /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: `run-dot run-${chip.state}`, "aria-hidden": "true" }),
         RUN_LABEL[chip.state]
@@ -16666,9 +16667,19 @@
     };
     return ruleId2 === void 0 ? { type: "rule.add", columnId: columnId2, ...fields, enabled: draft.enabled } : { type: "rule.update", ruleId: ruleId2, ...fields };
   }
+  var botPatch = (bot) => ({
+    mode: "existing",
+    workspaceId: bot.workspaceId,
+    ...bot.agent === null ? {} : { agent: bot.agent }
+  });
+  var botOf = (draft, lists) => draft.mode === "existing" && draft.workspaceId !== "" ? lists?.bots.find((bot) => bot.workspaceId === draft.workspaceId) : void 0;
   var projectKey = (id, host) => JSON.stringify([host, id]);
   function targetText(target, lists) {
     if (target.mode === "existing") {
+      const bot = lists?.bots.find((entry) => entry.workspaceId === target.workspaceId);
+      if (bot) {
+        return `As the bot ${bot.name}`;
+      }
       const found2 = lists?.workspaces.find((entry) => entry.id === target.workspaceId);
       return `In the workspace ${found2?.name ?? target.workspaceId}`;
     }
@@ -16766,6 +16777,9 @@
     );
     const projectValue = draft.projectId === "" ? "" : projectKey(draft.projectId, picked?.hostId ?? draft.hostId);
     const agentsId = `${idOf("agent")}-list`;
+    const botId = `${idOf("agent")}-bot`;
+    const bots = lists?.bots ?? [];
+    const bot = botOf(draft, lists);
     let agentHint = "The agent id, as Orca names it.";
     if (lists?.failed.includes("agents")) {
       agentHint = "Orca could not list its agents; type the agent id as Orca names it.";
@@ -16798,6 +16812,31 @@
           )
         }
       ),
+      bots.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+        Field,
+        {
+          id: botId,
+          problem: void 0,
+          label: "Bot (optional)",
+          hint: "The rule runs in the bot\u2019s own folder, so it works from its own files. Picking a bot sets the agent and the workspace below.",
+          children: /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
+            "select",
+            {
+              ...aria(botId, void 0, true),
+              className: "field",
+              value: bot?.workspaceId ?? "",
+              onChange: (event) => {
+                const picked2 = bots.find((entry) => entry.workspaceId === event.target.value);
+                onChange(picked2 ? botPatch(picked2) : bot ? { workspaceId: "" } : {});
+              },
+              children: [
+                /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("option", { value: "", children: "No bot" }),
+                bots.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("option", { value: entry.workspaceId, children: entry.name }, entry.workspaceId))
+              ]
+            }
+          )
+        }
+      ) : null,
       /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(Field, { ...fieldOf("agent"), label: "Agent", hint: agentHint, children: [
         /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
           "input",
@@ -23522,6 +23561,10 @@
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "drawer-body", children: [
             /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(TitleField, { card, actions }),
+            card.link ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("p", { className: "drawer-link", dir: "auto", children: [
+              card.link.ref,
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: "drawer-link-url", children: card.link.url })
+            ] }) : null,
             /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(DescriptionEditor, { cardId: card.id, savers, readOnly: actions.readOnly }),
             /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("section", { ref: runs, className: "drawer-section", tabIndex: -1, "aria-labelledby": runsId, children: [
               /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("h3", { id: runsId, className: "drawer-heading", children: "Runs" }),
@@ -23755,26 +23798,204 @@
   }
   var notSavedText = (error2) => `The description was not saved. ${errorText(error2)}`;
 
-  // src/panel/notice-banner.tsx
+  // src/panel/import-dialog.tsx
   var import_react21 = __toESM(require_react(), 1);
   var import_jsx_runtime19 = __toESM(require_jsx_runtime(), 1);
-  function Notice(props) {
+  function importedText(done) {
+    const added = `Added ${done.added} ${done.added === 1 ? "card" : "cards"}.`;
+    const skipped = done.skipped > 0 ? ` ${done.skipped} already on the board.` : "";
+    return `${added}${skipped}${done.notice ? ` ${done.notice}` : ""}`;
+  }
+  function ImportDialog({ actions, onClose }) {
+    const formId = (0, import_react21.useId)();
+    const [host, setHost] = (0, import_react21.useState)("");
+    const [query, setQuery] = (0, import_react21.useState)("");
+    const [mine, setMine] = (0, import_react21.useState)(true);
+    const [found, setFound] = (0, import_react21.useState)();
+    const [picked, setPicked] = (0, import_react21.useState)(/* @__PURE__ */ new Set());
+    const [columnId2, setColumnId] = (0, import_react21.useState)(actions.board.columns[0]?.id ?? "");
+    const [busy, setBusy] = (0, import_react21.useState)();
+    const [problem2, setProblem] = (0, import_react21.useState)();
+    const onBoard = new Set(actions.board.cards.flatMap((card) => card.link ? [card.link.url] : []));
+    (0, import_react21.useEffect)(() => {
+      let open2 = true;
+      request("board.gitlab.settings", void 0).then(
+        (saved) => open2 && setHost((typed) => typed || saved.host),
+        () => void 0
+      );
+      return () => {
+        open2 = false;
+      };
+    }, []);
+    async function search() {
+      setBusy("search");
+      setProblem(void 0);
+      try {
+        setFound(await request("board.gitlab.search", { host, query, mine }));
+        setPicked(/* @__PURE__ */ new Set());
+      } catch (error2) {
+        setProblem(errorText(error2));
+      } finally {
+        setBusy(void 0);
+      }
+    }
+    async function add() {
+      setBusy("import");
+      setProblem(void 0);
+      try {
+        const done = await request("board.gitlab.import", { columnId: columnId2, urls: [...picked] });
+        actions.tell(importedText(done));
+        onClose();
+      } catch (error2) {
+        setProblem(errorText(error2));
+        setBusy(void 0);
+      }
+    }
+    function toggle(url, on) {
+      setPicked((now) => new Set([...now].filter((each) => each !== url).concat(on ? [url] : [])));
+    }
     return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(
+      Dialog,
+      {
+        title: "Import GitLab issues",
+        description: "Finds open issues with the GitLab CLI (glab). The cards you pick are added at the foot of a column and start none of its rules: move a card to start them.",
+        onClose,
+        actions: /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(import_jsx_runtime19.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("button", { type: "button", className: "button", onClick: onClose, children: "Close" }),
+          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
+            "button",
+            {
+              type: "button",
+              className: "button is-primary",
+              "aria-disabled": picked.size === 0 || busy !== void 0 ? "true" : void 0,
+              onClick: () => picked.size > 0 && busy === void 0 && void add(),
+              children: picked.size > 0 ? `Import ${picked.size}` : "Import"
+            },
+            "import"
+          )
+        ] }),
+        children: [
+          /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(
+            "form",
+            {
+              id: formId,
+              className: "form-fields",
+              noValidate: true,
+              "aria-busy": busy === "search" || void 0,
+              onSubmit: (event) => {
+                event.preventDefault();
+                if (busy === void 0) {
+                  void search();
+                }
+              },
+              children: [
+                /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: "form-field", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("label", { className: "form-label", htmlFor: `${formId}-host`, children: "GitLab host (optional)" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
+                    "input",
+                    {
+                      id: `${formId}-host`,
+                      className: "field",
+                      value: host,
+                      placeholder: "gitlab.example.com",
+                      spellCheck: false,
+                      autoComplete: "off",
+                      onChange: (event) => setHost(event.target.value)
+                    }
+                  )
+                ] }),
+                /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: "form-field", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("label", { className: "form-label", htmlFor: `${formId}-query`, children: "Search, or paste an issue address" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
+                    "input",
+                    {
+                      id: `${formId}-query`,
+                      className: "field",
+                      value: query,
+                      "data-autofocus": "",
+                      spellCheck: false,
+                      autoComplete: "off",
+                      onChange: (event) => setQuery(event.target.value)
+                    }
+                  )
+                ] }),
+                /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("label", { className: "choice", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
+                    "input",
+                    {
+                      type: "checkbox",
+                      checked: mine,
+                      onChange: (event) => setMine(event.target.checked)
+                    }
+                  ),
+                  /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { children: "Only issues assigned to me" })
+                ] }),
+                /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("button", { type: "submit", className: "button", "aria-disabled": busy ? "true" : void 0, children: busy === "search" ? "Searching\u2026" : "Search" }) })
+              ]
+            }
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("p", { className: "form-problem", role: "alert", children: problem2 }),
+          found ? /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: "import-results", children: [
+            found.items.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("p", { className: "form-hint", children: "No open issues found." }) : /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("ul", { className: "import-list", "aria-label": "Issues found", children: found.items.map((item) => {
+              const already = onBoard.has(item.url);
+              return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("li", { className: "import-row", children: /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("label", { className: "choice", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
+                  "input",
+                  {
+                    type: "checkbox",
+                    checked: already || picked.has(item.url),
+                    disabled: already,
+                    onChange: (event) => toggle(item.url, event.target.checked)
+                  }
+                ),
+                /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("span", { className: "import-text", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: "import-title", dir: "auto", children: item.title }),
+                  /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: "import-meta", dir: "auto", children: [item.ref, ...item.labels, ...already ? ["On the board"] : []].join(
+                    " \xB7 "
+                  ) })
+                ] })
+              ] }) }, item.url);
+            }) }),
+            found.truncated ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("p", { className: "form-hint", children: "Only the first 20 are shown. Narrow the search to see others." }) : null,
+            /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: "form-field", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("label", { className: "form-label", htmlFor: `${formId}-column`, children: "Add to column" }),
+              /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
+                "select",
+                {
+                  id: `${formId}-column`,
+                  className: "field",
+                  value: columnId2,
+                  onChange: (event) => setColumnId(event.target.value),
+                  children: actions.board.columns.map((column) => /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("option", { value: column.id, children: column.name }, column.id))
+                }
+              )
+            ] })
+          ] }) : null
+        ]
+      }
+    );
+  }
+
+  // src/panel/notice-banner.tsx
+  var import_react22 = __toESM(require_react(), 1);
+  var import_jsx_runtime20 = __toESM(require_jsx_runtime(), 1);
+  function Notice(props) {
+    return /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)(
       "div",
       {
         className: `notice notice-${props.tone}`,
         role: props.tone === "error" ? "alert" : "status",
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: "notice-icon", children: props.icon }),
-          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { className: "notice-text", children: props.children }),
-          props.onDismiss ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: "notice-icon", children: props.icon }),
+          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("div", { className: "notice-text", children: props.children }),
+          props.onDismiss ? /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(
             "button",
             {
               type: "button",
               className: "icon-button notice-dismiss",
               "aria-label": props.tone === "error" ? "Dismiss error" : "Dismiss notice",
               onClick: props.onDismiss,
-              children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(CloseIcon, {})
+              children: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(CloseIcon, {})
             }
           ) : null
         ]
@@ -23782,8 +24003,8 @@
     );
   }
   function NoticeBanner({ hold, onDismissError, onDismissNotice, ...live }) {
-    const [dismissed, setDismissed] = (0, import_react21.useState)(/* @__PURE__ */ new Set());
-    const [held, setHeld] = (0, import_react21.useState)(live);
+    const [dismissed, setDismissed] = (0, import_react22.useState)(/* @__PURE__ */ new Set());
+    const [held, setHeld] = (0, import_react22.useState)(live);
     const changed = held.readOnly !== live.readOnly || held.notices !== live.notices || held.error !== live.error;
     if (!hold && changed) {
       setHeld(live);
@@ -23793,17 +24014,17 @@
     if (!readOnly && open2.length === 0 && error2 === void 0) {
       return null;
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("section", { className: "notices", "aria-label": "Notices", children: [
-      error2 === void 0 ? null : /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(Notice, { tone: "error", icon: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(AlertIcon, {}), onDismiss: onDismissError, children: error2 }),
-      readOnly ? /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(Notice, { tone: "info", icon: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(LockIcon, {}), children: [
-        /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("p", { className: "notice-title", children: "Read-only: changes are turned off." }),
-        notices.map((notice) => /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("p", { children: notice }, notice))
+    return /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("section", { className: "notices", "aria-label": "Notices", children: [
+      error2 === void 0 ? null : /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(Notice, { tone: "error", icon: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(AlertIcon, {}), onDismiss: onDismissError, children: error2 }),
+      readOnly ? /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)(Notice, { tone: "info", icon: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(LockIcon, {}), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("p", { className: "notice-title", children: "Read-only: changes are turned off." }),
+        notices.map((notice) => /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("p", { children: notice }, notice))
       ] }) : null,
-      open2.map((notice) => /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
+      open2.map((notice) => /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(
         Notice,
         {
           tone: "info",
-          icon: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(InfoIcon, {}),
+          icon: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(InfoIcon, {}),
           onDismiss: () => {
             setDismissed((before) => new Set(before).add(notice));
             onDismissNotice(notice);
@@ -23816,32 +24037,32 @@
   }
 
   // src/panel/panel-states.tsx
-  var import_jsx_runtime20 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime21 = __toESM(require_jsx_runtime(), 1);
   var SKELETON_COLUMNS = [3, 2, 1];
   function LoadingState() {
-    return /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("main", { className: "board loading", "aria-label": "Board", "aria-busy": "true", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("p", { className: "visually-hidden", role: "status", children: "Loading the board\u2026" }),
-      /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("div", { className: "board-columns", "aria-hidden": "true", children: SKELETON_COLUMNS.map((cards, column) => /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { className: "column skeleton-column", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("div", { className: "skeleton-header", children: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: "skeleton-bar" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("div", { className: "card-list", children: Array.from({ length: cards }, (_, card) => /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: "skeleton-card" }, card)) })
+    return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("main", { className: "board loading", "aria-label": "Board", "aria-busy": "true", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "visually-hidden", role: "status", children: "Loading the board\u2026" }),
+      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "board-columns", "aria-hidden": "true", children: SKELETON_COLUMNS.map((cards, column) => /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "column skeleton-column", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "skeleton-header", children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "skeleton-bar" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "card-list", children: Array.from({ length: cards }, (_, card) => /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "skeleton-card" }, card)) })
       ] }, column)) })
     ] });
   }
   function ErrorState({ message, onRetry }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("main", { className: "board-error", "aria-label": "Board", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { className: "board-error-body", role: "alert", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: "board-error-icon", children: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(AlertIcon, {}) }),
-        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("h1", { className: "board-error-title", children: "The board could not be loaded" }),
-        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("p", { className: "board-error-message", children: message })
+    return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("main", { className: "board-error", "aria-label": "Board", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "board-error-body", role: "alert", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "board-error-icon", children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(AlertIcon, {}) }),
+        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("h1", { className: "board-error-title", children: "The board could not be loaded" }),
+        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "board-error-message", children: message })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("button", { type: "button", className: "button", onClick: onRetry, children: "Try again" })
+      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("button", { type: "button", className: "button", onClick: onRetry, children: "Try again" })
     ] });
   }
   function NewerVersionState({ notices }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("main", { className: "board-error", "aria-label": "Board", children: /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { className: "board-error-body", role: "status", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: "board-error-icon is-info", children: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(LockIcon, {}) }),
-      /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("h1", { className: "board-error-title", children: "Update the plugin to open this board" }),
-      notices.map((notice) => /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("p", { className: "board-error-message", children: notice }, notice))
+    return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("main", { className: "board-error", "aria-label": "Board", children: /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "board-error-body", role: "status", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "board-error-icon is-info", children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(LockIcon, {}) }),
+      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("h1", { className: "board-error-title", children: "Update the plugin to open this board" }),
+      notices.map((notice) => /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "board-error-message", children: notice }, notice))
     ] }) });
   }
 
@@ -23875,18 +24096,18 @@
   }
 
   // src/panel/search-bar.tsx
-  var import_react22 = __toESM(require_react(), 1);
-  var import_jsx_runtime21 = __toESM(require_jsx_runtime(), 1);
+  var import_react23 = __toESM(require_react(), 1);
+  var import_jsx_runtime22 = __toESM(require_jsx_runtime(), 1);
   var KEY = "board.search";
   function useSearchQuery() {
-    const [query, setQuery] = (0, import_react22.useState)(() => {
+    const [query, setQuery] = (0, import_react23.useState)(() => {
       try {
         return sessionStorage.getItem(KEY) ?? "";
       } catch {
         return "";
       }
     });
-    const set = (0, import_react22.useCallback)((next) => {
+    const set = (0, import_react23.useCallback)((next) => {
       setQuery(next);
       try {
         if (next) {
@@ -23899,59 +24120,71 @@
     }, []);
     return [query, set];
   }
-  function SearchBar({ query, onQuery, inputRef, result, nothing }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "toolbar", role: "search", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "search", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(SearchIcon, {}),
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(
-          "input",
-          {
-            ref: inputRef,
-            type: "search",
-            className: "search-field",
-            value: query,
-            placeholder: "Search cards",
-            "aria-label": "Search cards",
-            "aria-keyshortcuts": "Control+F Meta+F",
-            spellCheck: false,
-            onChange: (event) => onQuery(event.target.value),
-            onKeyDown: (event) => {
-              if (event.key === "Escape" && !event.nativeEvent.isComposing) {
-                event.preventDefault();
-                onQuery("");
+  function SearchBar({ query, onQuery, inputRef, result, nothing, onImport }) {
+    return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: "toolbar", role: "search", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: "toolbar-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: "search", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(SearchIcon, {}),
+          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
+            "input",
+            {
+              ref: inputRef,
+              type: "search",
+              className: "search-field",
+              value: query,
+              placeholder: "Search cards",
+              "aria-label": "Search cards",
+              "aria-keyshortcuts": "Control+F Meta+F",
+              spellCheck: false,
+              onChange: (event) => onQuery(event.target.value),
+              onKeyDown: (event) => {
+                if (event.key === "Escape" && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  onQuery("");
+                }
               }
             }
-          }
-        ),
-        query ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(
+          ),
+          query ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
+            "button",
+            {
+              type: "button",
+              className: "icon-button search-clear",
+              "aria-label": "Clear search",
+              onClick: () => {
+                onQuery("");
+                inputRef.current?.focus();
+              },
+              children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(CloseIcon, {})
+            }
+          ) : null
+        ] }),
+        onImport ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
           "button",
           {
             type: "button",
-            className: "icon-button search-clear",
-            "aria-label": "Clear search",
-            onClick: () => {
-              onQuery("");
-              inputRef.current?.focus();
-            },
-            children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(CloseIcon, {})
+            className: "button is-small",
+            "aria-label": "Import issues",
+            onClick: onImport,
+            children: "Import issues"
           }
         ) : null
       ] }),
-      nothing ? /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("p", { className: "search-nothing", dir: "auto", children: [
+      nothing ? /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("p", { className: "search-nothing", dir: "auto", children: [
         "No cards match ",
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("span", { className: "search-term", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("span", { className: "search-term", children: [
           "\u201C",
           query.trim(),
           "\u201D"
         ] }),
         "."
       ] }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "visually-hidden", "aria-live": "polite", "aria-atomic": "true", children: result })
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { className: "visually-hidden", "aria-live": "polite", "aria-atomic": "true", children: result })
     ] });
   }
 
   // src/panel/ui/toast.tsx
-  var import_react23 = __toESM(require_react(), 1);
+  var import_react24 = __toESM(require_react(), 1);
 
   // src/panel/ui/toast-state.ts
   var TOAST_MS = 6e3;
@@ -23972,35 +24205,35 @@
   var shownMessage = (message, state) => message && message.id > state.closed ? message : void 0;
 
   // src/panel/ui/toast.tsx
-  var import_jsx_runtime22 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime23 = __toESM(require_jsx_runtime(), 1);
   function Toast({ message }) {
-    const [state, dispatch2] = (0, import_react23.useReducer)(reduceToast, TOAST_START);
+    const [state, dispatch2] = (0, import_react24.useReducer)(reduceToast, TOAST_START);
     const shown = shownMessage(message, state);
     const held = holding(state);
-    const toast = (0, import_react23.useRef)(null);
-    const [top, setTop] = (0, import_react23.useState)(false);
-    (0, import_react23.useLayoutEffect)(() => {
+    const toast = (0, import_react24.useRef)(null);
+    const [top, setTop] = (0, import_react24.useState)(false);
+    (0, import_react24.useLayoutEffect)(() => {
       const height = toast.current?.offsetHeight;
       const focus = document.activeElement;
       if (shown && height !== void 0 && focus instanceof HTMLElement && focus !== document.body) {
         setTop(focus.getBoundingClientRect().bottom > window.innerHeight - EDGE * 2 - height);
       }
     }, [shown]);
-    (0, import_react23.useEffect)(() => {
+    (0, import_react24.useEffect)(() => {
       if (!shown || held) {
         return;
       }
       const timer = setTimeout(() => dispatch2({ type: "expired", id: shown.id }), TOAST_MS);
       return () => clearTimeout(timer);
     }, [shown, held]);
-    return /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(
       "section",
       {
         className: top ? "toast-region is-top" : "toast-region",
         "aria-label": "Messages",
         "aria-live": "polite",
         "aria-relevant": "additions text",
-        children: shown ? /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
+        children: shown ? /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)(
           "div",
           {
             ref: toast,
@@ -24014,16 +24247,16 @@
               }
             },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: "toast-icon", children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(AlertIcon, {}) }),
-              /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { className: "toast-text", dir: "auto", children: shown.text }),
-              /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("span", { className: "toast-icon", children: /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(AlertIcon, {}) }),
+              /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("p", { className: "toast-text", dir: "auto", children: shown.text }),
+              /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(
                 "button",
                 {
                   type: "button",
                   className: "icon-button toast-dismiss",
                   "aria-label": "Dismiss message",
                   onClick: () => dispatch2({ type: "dismissed", id: shown.id }),
-                  children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(CloseIcon, {})
+                  children: /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(CloseIcon, {})
                 }
               )
             ]
@@ -24034,7 +24267,7 @@
   }
 
   // src/panel/use-board.ts
-  var import_react24 = __toESM(require_react(), 1);
+  var import_react25 = __toESM(require_react(), 1);
 
   // src/panel/board-model.ts
   var initialModel = {
@@ -24120,12 +24353,12 @@
   // src/panel/use-board.ts
   var failedText = (error2) => errorCode(error2) === "timeout" ? `${errorText(error2)} The change may have been made; the board was reloaded.` : errorText(error2);
   function useBoard() {
-    const [model, dispatch2] = (0, import_react24.useReducer)(reduceBoard, initialModel);
-    const held = (0, import_react24.useRef)({ revision: void 0, epoch: void 0, readOnly: false });
-    (0, import_react24.useEffect)(() => {
+    const [model, dispatch2] = (0, import_react25.useReducer)(reduceBoard, initialModel);
+    const held = (0, import_react25.useRef)({ revision: void 0, epoch: void 0, readOnly: false });
+    (0, import_react25.useEffect)(() => {
       held.current = { revision: model.data?.revision, epoch: model.epoch, readOnly: model.readOnly };
     }, [model.data, model.epoch, model.readOnly]);
-    const reload = (0, import_react24.useMemo)(
+    const reload = (0, import_react25.useMemo)(
       () => singleFlight(async () => {
         try {
           dispatch2({ type: "loaded", reply: await request("board.load", void 0) });
@@ -24135,7 +24368,7 @@
       }),
       []
     );
-    (0, import_react24.useEffect)(() => {
+    (0, import_react25.useEffect)(() => {
       const stop = onBoardChanged((push) => {
         if (isBehind(held.current, push)) {
           void reload();
@@ -24144,7 +24377,7 @@
       void reload();
       return stop;
     }, [reload]);
-    const send = (0, import_react24.useCallback)(
+    const send = (0, import_react25.useCallback)(
       async (command, preview) => {
         if (held.current.revision === void 0 || held.current.readOnly) {
           return false;
@@ -24165,23 +24398,23 @@
       },
       [reload]
     );
-    const retry = (0, import_react24.useCallback)(() => {
+    const retry = (0, import_react25.useCallback)(() => {
       dispatch2({ type: "retried" });
       void reload();
     }, [reload]);
-    const dismissError = (0, import_react24.useCallback)(() => dispatch2({ type: "error-dismissed" }), []);
-    const tell = (0, import_react24.useCallback)((text2) => dispatch2({ type: "told", text: text2 }), []);
-    const dismissNotice = (0, import_react24.useCallback)((notice) => {
+    const dismissError = (0, import_react25.useCallback)(() => dispatch2({ type: "error-dismissed" }), []);
+    const tell = (0, import_react25.useCallback)((text2) => dispatch2({ type: "told", text: text2 }), []);
+    const dismissNotice = (0, import_react25.useCallback)((notice) => {
       request("board.notices.dismiss", { notice }).catch(() => void 0);
     }, []);
     return { model, board: shownBoard(model), send, tell, retry, dismissError, dismissNotice };
   }
 
   // src/panel/use-shortcuts.ts
-  var import_react25 = __toESM(require_react(), 1);
+  var import_react26 = __toESM(require_react(), 1);
   var TEXT_FIELDS = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
   function useShortcuts(search) {
-    (0, import_react25.useEffect)(() => {
+    (0, import_react26.useEffect)(() => {
       const onKeyDown = (event) => {
         if (focusesSearch(event)) {
           event.preventDefault();
@@ -24211,11 +24444,11 @@
   }
 
   // src/panel/app.tsx
-  var import_jsx_runtime23 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime24 = __toESM(require_jsx_runtime(), 1);
   function useRunNews(board) {
-    const [news, setNews] = (0, import_react26.useState)({ id: 0, text: "" });
-    const last = (0, import_react26.useRef)(board);
-    (0, import_react26.useEffect)(() => {
+    const [news, setNews] = (0, import_react27.useState)({ id: 0, text: "" });
+    const last = (0, import_react27.useRef)(board);
+    (0, import_react27.useEffect)(() => {
       const before = last.current;
       last.current = board;
       const text2 = before && board ? runNews(before, board) : "";
@@ -24226,8 +24459,8 @@
     return news;
   }
   function useFocusBack(opened, search) {
-    const last = (0, import_react26.useRef)(opened);
-    (0, import_react26.useLayoutEffect)(() => {
+    const last = (0, import_react27.useRef)(opened);
+    (0, import_react27.useLayoutEffect)(() => {
       const closed = last.current;
       last.current = opened;
       if (closed && !opened && document.activeElement === document.body) {
@@ -24240,7 +24473,7 @@
   }
   var DRAWER_COVERS = "(max-width: 440px)";
   function useDrawerCovers() {
-    return (0, import_react26.useSyncExternalStore)(
+    return (0, import_react27.useSyncExternalStore)(
       (changed) => {
         const query = window.matchMedia(DRAWER_COVERS);
         query.addEventListener("change", changed);
@@ -24251,14 +24484,15 @@
   }
   function App() {
     const { model, board, send, tell, retry, dismissError, dismissNotice } = useBoard();
-    const [dragging, setDragging] = (0, import_react26.useState)(false);
+    const [dragging, setDragging] = (0, import_react27.useState)(false);
+    const [importing, setImporting] = (0, import_react27.useState)(false);
     const [query, setQuery] = useSearchQuery();
-    const search = (0, import_react26.useRef)(null);
+    const search = (0, import_react27.useRef)(null);
     useShortcuts(search);
-    const shown = (0, import_react26.useMemo)(() => board ? shownColumns(board, query) : [], [board, query]);
+    const shown = (0, import_react27.useMemo)(() => board ? shownColumns(board, query) : [], [board, query]);
     const news = useRunNews(board);
-    const [open2, setOpen] = (0, import_react26.useState)();
-    const [savers] = (0, import_react26.useState)(
+    const [open2, setOpen] = (0, import_react27.useState)();
+    const [savers] = (0, import_react27.useState)(
       () => createDescriptionSavers({
         write: sendDescription,
         onError: (_cardId, error2) => tell(notSavedText(error2))
@@ -24270,19 +24504,19 @@
     }
     useFocusBack(open2 ? opened : void 0, search);
     const covers = useDrawerCovers();
-    (0, import_react26.useEffect)(() => {
+    (0, import_react27.useEffect)(() => {
       const leave = () => void savers.leave();
       window.addEventListener("pagehide", leave);
       return () => window.removeEventListener("pagehide", leave);
     }, [savers]);
     if (model.status === "loading") {
-      return /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(LoadingState, {});
+      return /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(LoadingState, {});
     }
     if (model.newerVersion) {
-      return /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(NewerVersionState, { notices: model.notices });
+      return /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(NewerVersionState, { notices: model.notices });
     }
     if (board === void 0) {
-      return /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(ErrorState, { message: model.error ?? "Try again.", onRetry: retry });
+      return /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(ErrorState, { message: model.error ?? "Try again.", onRetry: retry });
     }
     const filtering = searchWords(query).length > 0;
     const result = filtering ? matchText(shown) : void 0;
@@ -24300,8 +24534,8 @@
       tell,
       message: model.message
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { className: "app", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("div", { className: "app", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(
         NoticeBanner,
         {
           readOnly: model.readOnly,
@@ -24312,18 +24546,19 @@
           onDismissNotice: dismissNotice
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(
         SearchBar,
         {
           query,
           onQuery: setQuery,
           inputRef: search,
           result,
-          nothing: filtering && shown.every((column) => column.cardIds.length === 0)
+          nothing: filtering && shown.every((column) => column.cardIds.length === 0),
+          onImport: model.readOnly ? void 0 : () => setImporting(true)
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { className: "board-area", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("div", { className: "board-area", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(
           BoardView,
           {
             board,
@@ -24337,7 +24572,7 @@
             onDragging: setDragging
           }
         ),
-        open2 && opened ? /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(
+        open2 && opened ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(
           CardDrawer,
           {
             card: opened,
@@ -24348,17 +24583,18 @@
           }
         ) : null
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(Toast, { message: model.message }),
-      /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("p", { className: "visually-hidden", "aria-live": "polite", "aria-atomic": "true", children: /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("span", { children: news.text }, news.id) })
+      importing ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(ImportDialog, { actions, onClose: () => setImporting(false) }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Toast, { message: model.message }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("p", { className: "visually-hidden", "aria-live": "polite", "aria-atomic": "true", children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { children: news.text }, news.id) })
     ] });
   }
 
   // src/panel/main.tsx
-  var import_jsx_runtime24 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime25 = __toESM(require_jsx_runtime(), 1);
   var root = document.getElementById("root");
   if (root) {
     (0, import_client.createRoot)(root).render(
-      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(import_react27.StrictMode, { children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(App, {}) })
+      /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(import_react28.StrictMode, { children: /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(App, {}) })
     );
   }
 })();

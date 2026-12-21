@@ -1,5 +1,7 @@
 import type { PickSource, PickTargets } from '../shared/protocol'
+import { listBots } from './bot-homes'
 import type { HostPort } from './host-port'
+import type { SystemPort } from './system-port'
 
 type Lists = Pick<HostPort, 'workspaceList' | 'projectList' | 'agentsList'>
 
@@ -10,7 +12,8 @@ const read = async <T>(call: () => Promise<T>): Promise<T> => call()
 // could not be read is empty and named in `failed`, and the person can still type an id.
 export async function pickTargets(
   host: Lists,
-  log: (message: string) => void
+  log: (message: string) => void,
+  readText: SystemPort['readText'] = () => Promise.reject(new Error('No file reads here.'))
 ): Promise<PickTargets> {
   const [workspaces, projects, agents] = await Promise.allSettled([
     read(() => host.workspaceList()),
@@ -30,8 +33,10 @@ export async function pickTargets(
   check('projects', projects)
   check('agents', agents)
 
+  const listed = workspaces.status === 'fulfilled' ? workspaces.value.workspaces : []
   return {
-    workspaces: workspaces.status === 'fulfilled' ? workspaces.value.workspaces : [],
+    workspaces: listed.map(({ id, name, projectId, hostId }) => ({ id, name, projectId, hostId })),
+    bots: await listBots(listed, readText),
     // A folder cannot host a new workspace, a project with no host cannot be named to Orca, and
     // a project the person hid is not one they want offered.
     projects:

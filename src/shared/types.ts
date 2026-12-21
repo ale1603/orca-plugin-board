@@ -17,9 +17,13 @@ export type Column = {
   rules: Rule[]
 }
 
+// Where a card came from: the web address of an imported issue and its short name.
+export type CardLink = { url: string; ref: string }
+
 export type Card = {
   id: string
   title: string
+  link?: CardLink
   columnId: string
   moveSeq: number
   createdAt: number

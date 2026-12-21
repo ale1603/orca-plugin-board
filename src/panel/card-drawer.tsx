@@ -96,6 +96,12 @@ export function CardDrawer({ card, opening, actions, savers, onClose }: Props) {
       {/* Keyed by card: what is typed for one card never shows in another. */}
       <div key={card.id} className="drawer-body">
         <TitleField card={card} actions={actions} />
+        {card.link ? (
+          <p className="drawer-link" dir="auto">
+            {card.link.ref}
+            <span className="drawer-link-url">{card.link.url}</span>
+          </p>
+        ) : null}
         <DescriptionEditor cardId={card.id} savers={savers} readOnly={actions.readOnly} />
         <section ref={runs} className="drawer-section" tabIndex={-1} aria-labelledby={runsId}>
           <h3 id={runsId} className="drawer-heading">

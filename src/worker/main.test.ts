@@ -49,6 +49,7 @@ describe('the worker entry', () => {
       workspaces: [{ id: 'ws-main', name: 'main', projectId: 'proj-app', hostId: 'local' }],
       projects: [{ id: 'proj-app', name: 'app', hostId: 'local' }],
       agents: ['codex'],
+      bots: [],
       failed: []
     })
 

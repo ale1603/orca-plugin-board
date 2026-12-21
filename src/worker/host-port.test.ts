@@ -97,7 +97,7 @@ describe('the replies from Orca', () => {
       }
     })
     expect(await port.workspaceList()).toEqual({
-      workspaces: [{ id: 'w1', name: 'main', projectId: 'p1', hostId: null }],
+      workspaces: [{ id: 'w1', name: 'main', projectId: 'p1', hostId: null, path: '/x' }],
       truncated: false
     })
     expect(await port.projectList()).toEqual({

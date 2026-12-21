@@ -17,6 +17,11 @@ export function CardBody({ card, chip }: { card: Card; chip: RunChip }) {
       <p className="card-title" dir="auto">
         {card.title}
       </p>
+      {card.link ? (
+        <p className="card-link" dir="auto" title={card.link.url}>
+          {card.link.ref}
+        </p>
+      ) : null}
       {chip.state === 'none' ? null : (
         <p className="card-meta" title={chip.text}>
           <span className={`run-chip is-${chip.state}`}>

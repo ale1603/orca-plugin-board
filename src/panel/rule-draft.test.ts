@@ -4,6 +4,8 @@ import { LIMITS } from '../shared/limits'
 import type { PickTargets } from '../shared/protocol'
 import { board, rule, testContext } from '../shared/test-data'
 import {
+  botOf,
+  botPatch,
   draftOf,
   draftProblems,
   EMPTY_DRAFT,
@@ -194,6 +196,7 @@ describe('targetText and projectKey', () => {
       { id: 'proj-app', name: 'app on the build box', hostId: 'box' }
     ],
     agents: [],
+    bots: [],
     failed: []
   }
 
@@ -218,5 +221,34 @@ describe('targetText and projectKey', () => {
     )
     expect(projectKey('proj-app', 'local')).not.toBe(projectKey('proj-app', 'box'))
     expect(projectKey('c', 'a,b')).not.toBe(projectKey('b,c', 'a'))
+  })
+})
+
+describe('running a bot', () => {
+  const reviewer = { name: 'reviewer', workspaceId: 'folder:7', agent: 'claude' }
+  const scribe = { name: 'scribe', workspaceId: 'folder:8', agent: null }
+  const bots: PickTargets['bots'] = [reviewer, scribe]
+  const lists: PickTargets = { workspaces: [], projects: [], agents: [], bots, failed: [] }
+
+  it('fills the bot’s workspace and agent, and keeps the typed agent when the bot names none', () => {
+    expect(botPatch(reviewer)).toEqual({
+      mode: 'existing',
+      workspaceId: 'folder:7',
+      agent: 'claude'
+    })
+    expect(botPatch(scribe)).toEqual({ mode: 'existing', workspaceId: 'folder:8' })
+  })
+
+  it('finds the bot of a draft by its workspace, only for a rule that runs in an existing one', () => {
+    expect(botOf({ ...good, workspaceId: 'folder:7' }, lists)?.name).toBe('reviewer')
+    expect(botOf({ ...good, workspaceId: 'ws-main' }, lists)).toBeUndefined()
+    expect(botOf({ ...good, mode: 'new', workspaceId: 'folder:7' }, lists)).toBeUndefined()
+    expect(botOf({ ...good, workspaceId: 'folder:7' }, undefined)).toBeUndefined()
+  })
+
+  it('names the bot where a rule runs in its home', () => {
+    expect(targetText({ mode: 'existing', workspaceId: 'folder:7' }, lists)).toBe(
+      'As the bot reviewer'
+    )
   })
 })

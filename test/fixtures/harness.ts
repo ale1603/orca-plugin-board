@@ -6,6 +6,7 @@ import { parseBoard } from '../../src/worker/board-parse'
 import { wire } from '../../src/worker/wire'
 import { createFakeHost, type FakeHost } from '../fake-host'
 import { createFakeOrca } from '../fake-orca'
+import { createFakeSystem } from '../fake-system'
 import { FakeStorage } from '../fake-storage'
 import { installFrame, PUSH_EVENT, REQUEST_BINDING } from './frame-shim'
 import { TOKENS, type Theme } from './tokens'
@@ -120,7 +121,8 @@ export async function createScenario(browser: Browser, options: ScenarioOptions 
     host,
     onPost: (event, payload) => void push(event, payload)
   })
-  const worker = wire(fake.orca, host.port)
+  const system = createFakeSystem()
+  const worker = wire(fake.orca, host.port, system.port)
   const requests: { name: string; input: unknown }[] = []
   const rules: Rule[] = []
 
@@ -160,6 +162,8 @@ export async function createScenario(browser: Browser, options: ScenarioOptions 
     page,
     storage,
     host,
+    // The fake `glab` and files the worker runs and reads.
+    system,
     // Every request the page sent, in order, with its input as the page sent it.
     requests,
     errors,

@@ -5,6 +5,7 @@ import { board, run } from '../shared/test-data'
 import type { Run } from '../shared/types'
 import { statusEvent } from '../../test/fake-host'
 import { createFakeOrca, type FakeOrca } from '../../test/fake-orca'
+import { createFakeSystem } from '../../test/fake-system'
 import { UNEXPECTED } from './notices'
 import { BoardService } from './service'
 import { wire } from './wire'
@@ -24,9 +25,10 @@ async function started(runs: Run[] = [inMain]) {
     { id: 'ws-new-1', name: 'review', projectId: 'proj-app', hostId: 'local' }
   ])
   fake.host.setAgents('ws-main', [{ terminalId: 'term-1', agent: 'claude', state: 'working' }])
-  const wired = wire(fake.orca, fake.host.port)
+  const system = createFakeSystem()
+  const wired = wire(fake.orca, fake.host.port, system.port)
   await fake.request('board.load')
-  return { ...fake, wired }
+  return { ...fake, wired, system }
 }
 
 const revisionOf = async (fake: FakeOrca): Promise<number> => {
@@ -50,11 +52,14 @@ afterEach(() => vi.restoreAllMocks())
 describe('the requests the panel can make', () => {
   it('are the ones of the protocol and no others', () => {
     const fake = createFakeOrca()
-    wire(fake.orca, fake.host.port)
+    wire(fake.orca, fake.host.port, createFakeSystem().port)
     expect([...fake.handlers.keys()].sort()).toEqual([
       'board.command',
       'board.description.get',
       'board.description.set',
+      'board.gitlab.import',
+      'board.gitlab.search',
+      'board.gitlab.settings',
       'board.load',
       'board.notices.dismiss',
       'board.pickTargets'
@@ -64,7 +69,7 @@ describe('the requests the panel can make', () => {
   it('wait for the board to load when they come before it has', async () => {
     const fake = createFakeOrca()
     const reading = fake.storage.holdNext('get', 'board')
-    wire(fake.orca, fake.host.port)
+    wire(fake.orca, fake.host.port, createFakeSystem().port)
     let answered = false
     const early = fake.request('board.load').then((reply) => {
       answered = true
@@ -99,6 +104,7 @@ describe('the requests the panel can make', () => {
       workspaces: [{ id: 'ws-main' }, { id: 'ws-new-1' }],
       projects: [{ id: 'proj-app', name: 'app', hostId: 'local' }],
       agents: [],
+      bots: [],
       failed: []
     })
   })

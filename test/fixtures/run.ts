@@ -11,6 +11,7 @@ import { drawerCoversFixture, drawerDragFixture, drawerFocusFixture } from './dr
 import { drawerFixture, drawerKeysFixture } from './drawer-fixtures'
 import { drawerPointerFixture, drawerReadOnlyFixture } from './drawer-pointer-fixtures'
 import { launchChrome } from './harness'
+import { importFixture, importReadOnlyFixture } from './import-fixtures'
 import { hostileMarkdownFixture } from './markdown-fixtures'
 import { runHistoryFixture } from './history-fixtures'
 import { keyboardFixture, readOnlyDragFixture } from './keyboard-fixtures'
@@ -84,6 +85,8 @@ const FIXTURES: Fixture[] = [
   columnLimitsFixture,
   cardEditFixture,
   searchFixture,
+  importFixture,
+  importReadOnlyFixture,
   toastFixture,
   readOnlyControlsFixture,
   narrowFixture,

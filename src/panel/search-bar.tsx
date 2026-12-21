@@ -35,43 +35,57 @@ type Props = {
   // What a search found ("3 cards match."), while searching.
   result: string | undefined
   nothing: boolean
+  // Opens the GitLab import; left out when the board cannot change.
+  onImport?: () => void
 }
 
 // Filters the cards by title. Ctrl+F (Cmd+F) comes here; Escape clears it and keeps the focus.
-export function SearchBar({ query, onQuery, inputRef, result, nothing }: Props) {
+export function SearchBar({ query, onQuery, inputRef, result, nothing, onImport }: Props) {
   return (
     <div className="toolbar" role="search">
-      <div className="search">
-        <SearchIcon />
-        <input
-          ref={inputRef}
-          type="search"
-          className="search-field"
-          value={query}
-          placeholder="Search cards"
-          aria-label="Search cards"
-          aria-keyshortcuts="Control+F Meta+F"
-          spellCheck={false}
-          onChange={(event) => onQuery(event.target.value)}
-          onKeyDown={(event) => {
-            // Not while composing text: Escape then cancels the composition.
-            if (event.key === 'Escape' && !event.nativeEvent.isComposing) {
-              event.preventDefault()
-              onQuery('')
-            }
-          }}
-        />
-        {query ? (
+      <div className="toolbar-row">
+        <div className="search">
+          <SearchIcon />
+          <input
+            ref={inputRef}
+            type="search"
+            className="search-field"
+            value={query}
+            placeholder="Search cards"
+            aria-label="Search cards"
+            aria-keyshortcuts="Control+F Meta+F"
+            spellCheck={false}
+            onChange={(event) => onQuery(event.target.value)}
+            onKeyDown={(event) => {
+              // Not while composing text: Escape then cancels the composition.
+              if (event.key === 'Escape' && !event.nativeEvent.isComposing) {
+                event.preventDefault()
+                onQuery('')
+              }
+            }}
+          />
+          {query ? (
+            <button
+              type="button"
+              className="icon-button search-clear"
+              aria-label="Clear search"
+              onClick={() => {
+                onQuery('')
+                inputRef.current?.focus()
+              }}
+            >
+              <CloseIcon />
+            </button>
+          ) : null}
+        </div>
+        {onImport ? (
           <button
             type="button"
-            className="icon-button search-clear"
-            aria-label="Clear search"
-            onClick={() => {
-              onQuery('')
-              inputRef.current?.focus()
-            }}
+            className="button is-small"
+            aria-label="Import issues"
+            onClick={onImport}
           >
-            <CloseIcon />
+            Import issues
           </button>
         ) : null}
       </div>

@@ -601,6 +601,73 @@ button {
   text-align: right;
 }
 
+/* src/panel/import.css */
+.import-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 40vh;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--orca-border);
+  border-radius: var(--radius-control);
+  list-style: none;
+}
+.import-row {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--orca-border);
+}
+.import-row:last-child {
+  border-bottom: 0;
+}
+.import-row .choice {
+  align-items: flex-start;
+}
+.import-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.import-title {
+  overflow-wrap: anywhere;
+}
+.import-meta {
+  color: var(--orca-muted-foreground);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.import-results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.card-link {
+  margin-top: 4px;
+  color: var(--orca-muted-foreground);
+  font-size: 11px;
+  line-height: 15px;
+  overflow-wrap: anywhere;
+}
+.toolbar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.drawer-link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.drawer-link-url {
+  color: var(--orca-muted-foreground);
+  font-size: 11px;
+  user-select: all;
+}
+
 /* src/panel/drawer.css */
 .board-area {
   position: relative;

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { LIMITS } from '../shared/limits'
 import type { PickSource, PickTargets } from '../shared/protocol'
 import { CharCount } from './inline-edit'
-import { projectKey, type DraftField, type RuleDraft } from './rule-draft'
+import { botOf, botPatch, projectKey, type DraftField, type RuleDraft } from './rule-draft'
 import type { Targets } from './use-pick-targets'
 
 type Props = {
@@ -157,6 +157,9 @@ export function RuleFields({ draft, problems, targets, isNew, columnName, idOf, 
   const projectValue =
     draft.projectId === '' ? '' : projectKey(draft.projectId, picked?.hostId ?? draft.hostId)
   const agentsId = `${idOf('agent')}-list`
+  const botId = `${idOf('agent')}-bot`
+  const bots = lists?.bots ?? []
+  const bot = botOf(draft, lists)
   let agentHint = 'The agent id, as Orca names it.'
   if (lists?.failed.includes('agents')) {
     agentHint = 'Orca could not list its agents; type the agent id as Orca names it.'
@@ -188,6 +191,31 @@ export function RuleFields({ draft, problems, targets, isNew, columnName, idOf, 
           onChange={(event) => onChange({ name: event.target.value })}
         />
       </Field>
+      {bots.length > 0 ? (
+        <Field
+          id={botId}
+          problem={undefined}
+          label="Bot (optional)"
+          hint="The rule runs in the bot’s own folder, so it works from its own files. Picking a bot sets the agent and the workspace below."
+        >
+          <select
+            {...aria(botId, undefined, true)}
+            className="field"
+            value={bot?.workspaceId ?? ''}
+            onChange={(event) => {
+              const picked = bots.find((entry) => entry.workspaceId === event.target.value)
+              onChange(picked ? botPatch(picked) : bot ? { workspaceId: '' } : {})
+            }}
+          >
+            <option value="">No bot</option>
+            {bots.map((entry) => (
+              <option key={entry.workspaceId} value={entry.workspaceId}>
+                {entry.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+      ) : null}
       <Field {...fieldOf('agent')} label="Agent" hint={agentHint}>
         <input
           {...aria(idOf('agent'), problems.agent, agentHint)}

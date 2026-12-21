@@ -135,7 +135,8 @@ export const boardFixture: Fixture = {
     await scenario.setTheme('light')
     await check('Tab reaches the first card and shows the focus ring', async () => {
       await page.locator('body').click({ position: { x: 1, y: 1 } })
-      // The search field, the first column's menu, then its first card.
+      // The search field, the import button, the first column's menu, then its first card.
+      await page.keyboard.press('Tab')
       await page.keyboard.press('Tab')
       await page.keyboard.press('Tab')
       await page.keyboard.press('Tab')

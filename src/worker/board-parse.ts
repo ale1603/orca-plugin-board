@@ -9,6 +9,7 @@ import {
   optional,
   record
 } from '../shared/fields'
+import { cardLink } from '../shared/card-link'
 import { cut } from '../shared/launch-text'
 import { LIMITS } from '../shared/limits'
 import { ruleTarget } from '../shared/parse-command'
@@ -97,7 +98,7 @@ function parseColumn(value: unknown): Column {
 
 function parseCard(value: unknown, columnIds: ReadonlySet<string>): Card {
   const raw = record(value, 'The card')
-  exactKeys(raw, ['id', 'title', 'columnId', 'moveSeq', 'createdAt', 'updatedAt'])
+  exactKeys(raw, ['id', 'title', 'link', 'columnId', 'moveSeq', 'createdAt', 'updatedAt'])
   const columnId = entityId(raw.columnId, 'The card column')
   if (!columnIds.has(columnId)) {
     refuse('The card is in a column that does not exist.')
@@ -105,6 +106,7 @@ function parseCard(value: unknown, columnIds: ReadonlySet<string>): Card {
   return {
     id: entityId(raw.id, 'The card'),
     title: oneLine(raw.title, 'The card title', LIMITS.title),
+    ...(raw.link === undefined ? {} : { link: cardLink(raw.link) }),
     columnId,
     moveSeq: whole(raw.moveSeq, 'The move number'),
     createdAt: whole(raw.createdAt, 'The creation time'),

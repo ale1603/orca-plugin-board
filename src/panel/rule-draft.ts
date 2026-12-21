@@ -146,12 +146,32 @@ export function ruleCommand(draft: RuleDraft, columnId: string, ruleId?: string)
     : { type: 'rule.update', ruleId, ...fields }
 }
 
+type Bot = PickTargets['bots'][number]
+
+// A rule runs a bot by starting the bot's agent in the bot's home workspace, where its own files
+// tell it who it is: picking a bot fills those two fields.
+export const botPatch = (bot: Bot): Partial<RuleDraft> => ({
+  mode: 'existing',
+  workspaceId: bot.workspaceId,
+  ...(bot.agent === null ? {} : { agent: bot.agent })
+})
+
+// The bot a draft runs, when its workspace is a bot's home.
+export const botOf = (draft: RuleDraft, lists: PickTargets | undefined): Bot | undefined =>
+  draft.mode === 'existing' && draft.workspaceId !== ''
+    ? lists?.bots.find((bot) => bot.workspaceId === draft.workspaceId)
+    : undefined
+
 // The project picker's value: a project id is unique only together with its host.
 export const projectKey = (id: string, host: string): string => JSON.stringify([host, id])
 
 // Where a rule runs, by the names Orca lists when it could list them, else by id.
 export function targetText(target: RuleTarget, lists: PickTargets | undefined): string {
   if (target.mode === 'existing') {
+    const bot = lists?.bots.find((entry) => entry.workspaceId === target.workspaceId)
+    if (bot) {
+      return `As the bot ${bot.name}`
+    }
     const found = lists?.workspaces.find((entry) => entry.id === target.workspaceId)
     return `In the workspace ${found?.name ?? target.workspaceId}`
   }

@@ -203,6 +203,7 @@ export const ruleTargetsFixture: Fixture = {
       workspaces: [],
       projects: [],
       agents: [],
+      bots: [],
       failed: []
     })
     await openRules(page, 'Done')
@@ -220,6 +221,7 @@ export const ruleTargetsFixture: Fixture = {
       workspaces: [],
       projects: [{ id: 'proj-app', name: 'app', hostId: 'local' }],
       agents: [],
+      bots: [],
       failed: ['workspaces', 'agents']
     })
     await openRules(page, 'Done')

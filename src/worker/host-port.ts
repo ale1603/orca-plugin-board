@@ -49,6 +49,8 @@ export type WorkspaceInfo = {
   name: string
   projectId: string | null
   hostId: string | null
+  // Where the workspace is on disk, when Orca says.
+  path?: string
 }
 export type ProjectInfo = {
   id: string
@@ -159,7 +161,8 @@ export function createHostPort(host: OrcaWorker['host']): HostPort {
           id: text(row.id, 'workspace id'),
           name: label(row.name, 'workspace name'),
           projectId: textOrNull(row.projectId, 'workspace projectId'),
-          hostId: textOrNull(row.hostId, 'workspace hostId')
+          hostId: textOrNull(row.hostId, 'workspace hostId'),
+          ...(typeof row.path === 'string' ? { path: row.path } : {})
         }
       })
       return { workspaces, truncated: reply.truncated !== false }

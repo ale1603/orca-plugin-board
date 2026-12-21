@@ -18,4 +18,9 @@ First release. Not yet run in a real Orca.
   until that run is dismissed under Runs in the card.
 - A saved board that cannot be read shows as an error with Try again, not as an empty board, and
   a board that looked empty at start is read again before the first write.
+- Rules can run as an Orca bot: the rule editor lists the bots, and picking one sets the bot's agent
+  and its home workspace.
+- Import open GitLab issues as cards through the GitLab CLI (`glab`): search or paste an address, tick
+  what to add and the column. The issue's text becomes the description and its short name shows
+  under the title. Importing starts no rules. Read-only: nothing is written to GitLab.
 - Follows Orca's light and dark themes. Needs Orca 1.4.291 or later.

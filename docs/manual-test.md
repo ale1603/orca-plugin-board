@@ -130,6 +130,30 @@ Tick what behaves as written; note anything else in the table at the end.
 33. [ ] **Forced colors** (Windows contrast theme). Expect: the focus shows on fields, buttons and
         menu items.
 
+## Bots and GitLab
+
+Needs an Orca bot with a home under `~/.orca/bots/`, and the GitLab CLI (`glab`) signed in to a
+GitLab you can read. Use a throwaway issue or project.
+
+B1. [ ] **Bot.** Do: **Rules…** → **Add rule**, pick the bot under **Bot**. Expect: **Agent** and the
+workspace become the bot's agent and home, the card of the rule says "As the bot …", and
+**No bot** clears only the workspace. Then move a card in: the agent starts with the bot's
+own files (ask it who it is).
+B2. [ ] **No bots.** Do: with no bot folders, open the rule form. Expect: no **Bot** menu.
+G1. [ ] **Search.** Do: **Import issues**, type your host, leave **Only issues assigned to me**
+ticked, **Search**. Expect: up to 20 open issues with their short names and labels; the host
+is filled in the next time.
+G2. [ ] **Paste.** Do: paste one issue's address in the search field, untick **assigned to me**,
+**Search**. Expect: that one issue, from the host in the address.
+G3. [ ] **Import.** Do: tick two issues, pick a column that has a rule, **Import 2**. Expect: two
+cards at the foot of the column with the short name under the title, the issue's text as the
+description, and **no run started**. Open one: its address is shown. Move it to another
+column with a rule: the agent starts and its prompt has a `Link:` line.
+G4. [ ] **Again.** Do: search the same issues again. Expect: the imported ones are ticked and
+cannot be picked.
+G5. [ ] **Failures.** Do: search with `glab` signed out (or a wrong host), then with `glab` not on
+the PATH. Expect: a message with the reason in the dialog, nothing added.
+
 ## Open points (design, section 9)
 
 34. [ ] Point 1: do status events name the terminal of `agent.launch` and the workspace of

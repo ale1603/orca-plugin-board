@@ -1,3 +1,4 @@
+import { LINK_URL_MAX } from './card-link'
 import { LIMITS } from './limits'
 import type { Card, Column, Rule } from './types'
 
@@ -19,7 +20,7 @@ export const cutToLine = (value: string, max: number): string =>
 // a stored value is out of limits.
 export function buildLaunchPrompt(input: {
   rule: Pick<Rule, 'prompt'>
-  card: Pick<Card, 'title'>
+  card: Pick<Card, 'title' | 'link'>
   column: Pick<Column, 'name'>
   description: string
 }): string {
@@ -27,6 +28,7 @@ export function buildLaunchPrompt(input: {
     cut(input.rule.prompt.trim(), LIMITS.prompt),
     '',
     `Card: ${cutToLine(input.card.title, LIMITS.title)}`,
+    ...(input.card.link ? [`Link: ${cut(input.card.link.url, LINK_URL_MAX)}`] : []),
     `Column: ${cutToLine(input.column.name, LIMITS.columnName)}`
   ].join('\n')
   const body = input.description.trim()
