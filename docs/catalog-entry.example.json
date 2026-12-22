@@ -21,6 +21,7 @@
         "storage:own",
         "workspace:read",
         "workspace:create",
+        "workspace:write",
         "agent:launch",
         "agent:read"
       ],

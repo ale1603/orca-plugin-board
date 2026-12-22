@@ -10,7 +10,8 @@ Tick what behaves as written; note anything else in the table at the end.
        `orca-plugin.json`, no `node_modules` (Orca copies every file; a plugin may hold 2,000).
 2. [ ] **Add.** Do: **Settings → Plugins → Add plugin → From a folder…**, approve, turn it on under
        **Installed**. Expect: `local.board`; it warns about full access and asks only for
-       `storage:own`, `workspace:read`, `workspace:create`, `agent:launch` and `agent:read`.
+       `storage:own`, `workspace:read`, `workspace:create`, `workspace:write`, `agent:launch` and
+       `agent:read`.
 3. [ ] **Open.** Do: open **Board** from the right sidebar. Expect: columns Todo, Doing, Review and
        Done, each "No cards". On "The board could not be loaded", note the message and stop.
 

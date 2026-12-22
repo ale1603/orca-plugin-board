@@ -182,7 +182,7 @@ export const runChipsFixture: Fixture = {
       )
     })
     await check('an end Orca gave no outcome for shows Unknown', () =>
-      chipShows(scenario, title(c), 'Unknown')
+      chipShows(scenario, title(c), 'No result')
     )
 
     await moveCard(scenario, d ?? '', 'col-done')
@@ -203,7 +203,7 @@ export const runChipsFixture: Fixture = {
       const want: Record<string, string> = {
         [title(a)]: 'Done',
         [title(b)]: 'Failed',
-        [title(c)]: 'Unknown',
+        [title(c)]: 'No result',
         [title(d)]: 'Needs you',
         [title(e)]: 'Running',
         [title(f)]: 'Queued',

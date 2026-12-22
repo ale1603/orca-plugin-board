@@ -80,6 +80,10 @@ export type HostPort = {
   workspaceList(options?: CallOptions): Promise<{ workspaces: WorkspaceInfo[]; truncated: boolean }>
   projectList(options?: CallOptions): Promise<{ projects: ProjectInfo[]; truncated: boolean }>
   agentsList(params?: { workspaceId?: string }, options?: CallOptions): Promise<AgentInfo[]>
+  // Shows a terminal (its workspace and its pane) or a workspace in Orca's window, as clicking it
+  // does. `focused` is false when a newer request won or the window did not move to it.
+  terminalFocus(params: { terminalId: string }): Promise<{ focused: boolean }>
+  workspaceOpen(params: { workspaceId: string }): Promise<void>
 }
 
 export type CallOptions = { signal?: AbortSignal }
@@ -184,6 +188,15 @@ export function createHostPort(host: OrcaWorker['host']): HostPort {
         }
       })
       return { projects, truncated: reply.truncated !== false }
+    },
+
+    async terminalFocus({ terminalId }) {
+      const reply = await ask(() => host.call('terminal.focus', { terminalId }), 'terminal.focus')
+      return { focused: reply.focused !== false }
+    },
+
+    async workspaceOpen({ workspaceId }) {
+      await ask(() => host.call('workspace.open', { workspaceId }), 'workspace.open')
     },
 
     async agentsList(params, options) {

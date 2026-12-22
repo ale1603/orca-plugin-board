@@ -160,7 +160,8 @@ orca-plugin-board/
   later), so hiding the panel does not reload the page and drop what is being typed (see 4.3).
 - `contributes.events`: `agent.status.changed`, `workspace.removed`.
 - Capabilities: `storage:own`, `workspace:read` (list workspaces and projects, receive workspace events),
-  `workspace:create`, `agent:launch`, `agent:read` (status events, agent kinds). Nothing else. No
+  `workspace:create`, `workspace:write` (only to show a run's terminal or workspace: `terminal.focus`,
+  `workspace.open`), `agent:launch`, `agent:read` (status events, agent kinds). Nothing else. No
   `terminal:*`, no `automation:*`, no `secrets:own`.
 - `engines.orca` set to the newest `Since` of anything used; confirmed with Orca's plugin validator.
 - Orca asks the person to approve a `trusted-worker` on install; the description says what it does with that

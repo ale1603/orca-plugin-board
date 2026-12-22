@@ -108,6 +108,8 @@ export const enCore = {
   'run.pluginStopped':
     'The plugin stopped while this run was starting; the agent may or may not have started. Retry if it did not.',
   'run.terminalGone': 'The terminal or workspace of this run no longer exists.',
+  'run.openNone': 'This run has no agent to show in Orca.',
+  'run.openFailed': 'Orca could not show this agent. Its terminal may have been closed.',
   'run.ruleDisabled': 'Rule disabled',
   'run.cardRemoved': 'Card removed',
   'launch.retryLater': 'Retry in a moment.',

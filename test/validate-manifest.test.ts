@@ -79,8 +79,10 @@ describe('validate-manifest', () => {
   it('refuses an engines.orca older than a field it uses', () => {
     const withoutNewCapabilities = withoutKeep('>=1.4.245')
       .replace('    { "kind": "workspace:create" },\n', '')
+      .replace('    { "kind": "workspace:write" },\n', '')
       .replace('    { "kind": "agent:launch" },\n', '')
     expect(withoutNewCapabilities).not.toContain('workspace:create')
+    expect(withoutNewCapabilities).not.toContain('workspace:write')
     expect(withoutNewCapabilities).not.toContain('agent:launch')
     expect(errorsOf(withoutNewCapabilities)).toContain('panels[0].ui')
   })

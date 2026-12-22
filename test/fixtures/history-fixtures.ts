@@ -68,7 +68,7 @@ export const runHistoryFixture: Fixture = {
     await openCard(page, DATES)
     await check('the drawer lists the card’s run with the reason it failed', async () => {
       await until('the run', async () => (await rows(page)).length === 1)
-      assert.deepEqual(await rows(page), ['Code review Failed / Retry / Dismiss'])
+      assert.deepEqual(await rows(page), ['Code review Failed / Open in Orca / Retry / Dismiss'])
       await drawer(page).getByText('The agent ended with outcome "failure".').waitFor()
       assert.match((await drawer(page).locator('.run-when').textContent()) ?? '', /^Review · /)
     })
@@ -94,7 +94,7 @@ export const runHistoryFixture: Fixture = {
         assert.deepEqual(commandsSent(scenario), [{ type: 'run.retry', runId: 'run-3' }])
         assert.deepEqual(await rows(page), [
           'Code review Queued / Dismiss',
-          'Code review Failed / Dismiss'
+          'Code review Failed / Open in Orca / Dismiss'
         ])
         assert.match(
           (await drawer(page).locator('.run-when').first().textContent()) ?? '',
@@ -146,7 +146,7 @@ export const runHistoryFixture: Fixture = {
         await until('the runs', async () => (await rows(page)).length === 2)
         assert.deepEqual(await rows(page), [
           'Security pass Done / Dismiss',
-          'Code review Running / Dismiss'
+          'Code review Running / Open in Orca / Dismiss'
         ])
         const dismiss = drawer(page)
           .locator('.run-row')
@@ -155,6 +155,11 @@ export const runHistoryFixture: Fixture = {
         assert.match((await dismiss.getAttribute('title')) ?? '', /the agent keeps going in Orca/)
       }
     )
+    await drawer(page).getByRole('button', { name: 'Open in Orca' }).click()
+    await check('Open in Orca asks Orca to show that run’s terminal', async () => {
+      await until('the call', () => scenario.host.callsOf('terminalFocus').length === 1)
+      assert.deepEqual(scenario.host.callsOf('terminalFocus')[0]?.params, { terminalId: 'term-11' })
+    })
     await drawer(page).locator('.run-row').nth(1).getByRole('button', { name: 'Dismiss' }).focus()
     await page.keyboard.press('Enter')
     await answered(page)

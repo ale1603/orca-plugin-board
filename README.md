@@ -100,6 +100,7 @@ It asks for these capabilities and uses each one only as described:
 | `storage:own`      | Keeping the board and the card descriptions in the plugin's own storage in Orca.                                                                        |
 | `workspace:read`   | Listing workspaces and projects for the rule editor, checking that a run's workspace still exists, and hearing when a workspace is removed.             |
 | `workspace:create` | Creating a workspace for each card, for rules set to "a new workspace for each card".                                                                   |
+| `workspace:write`  | Showing a run's agent in Orca (the "Open in Orca" button): focusing its terminal, or opening its workspace. It never renames or changes a workspace.    |
 | `agent:launch`     | Starting a rule's agent in a workspace.                                                                                                                 |
 | `agent:read`       | Following each run's agent status (working, blocked, waiting, done), suggesting agent ids, and checking which agents are still running after a restart. |
 

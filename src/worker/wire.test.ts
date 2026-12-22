@@ -62,7 +62,8 @@ describe('the requests the panel can make', () => {
       'board.gitlab.settings',
       'board.load',
       'board.notices.dismiss',
-      'board.pickTargets'
+      'board.pickTargets',
+      'board.run.open'
     ])
   })
 

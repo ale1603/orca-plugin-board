@@ -14688,6 +14688,8 @@
     "run.workspaceRemoved": "The workspace was removed.",
     "run.pluginStopped": "The plugin stopped while this run was starting; the agent may or may not have started. Retry if it did not.",
     "run.terminalGone": "The terminal or workspace of this run no longer exists.",
+    "run.openNone": "This run has no agent to show in Orca.",
+    "run.openFailed": "Orca could not show this agent. Its terminal may have been closed.",
     "run.ruleDisabled": "Rule disabled",
     "run.cardRemoved": "Card removed",
     "launch.retryLater": "Retry in a moment.",
@@ -14795,6 +14797,8 @@
     "desc.empty": "Nothing written yet.",
     "desc.previewLabel": "Description preview",
     "runs.none": "No runs yet.",
+    "runs.open": "Open in Orca",
+    "runs.openHelp": "Show this run\u2019s agent and its conversation in Orca",
     "runs.retryN": "retry {n}",
     "run.label.queued": "Queued",
     "run.label.launching": "Launching",
@@ -14802,7 +14806,7 @@
     "run.label.needs-you": "Needs you",
     "run.label.done": "Done",
     "run.label.failed": "Failed",
-    "run.label.unknown": "Unknown",
+    "run.label.unknown": "No result",
     "run.label.dismissed": "Dismissed",
     "run.help.queued": "Waiting for its turn: a rule runs one card at a time.",
     "run.help.launching": "Asking Orca to start the agent.",
@@ -15039,6 +15043,8 @@
     "run.workspaceRemoved": "Se elimin\xF3 el workspace.",
     "run.pluginStopped": "El plugin se detuvo mientras se iniciaba esta ejecuci\xF3n; puede que el agente se iniciara o no. Reintenta si no lo hizo.",
     "run.terminalGone": "La terminal o el workspace de esta ejecuci\xF3n ya no existe.",
+    "run.openNone": "Esta ejecuci\xF3n no tiene ning\xFAn agente que mostrar en Orca.",
+    "run.openFailed": "Orca no pudo mostrar este agente. Puede que su terminal se haya cerrado.",
     "run.ruleDisabled": "Regla desactivada",
     "run.cardRemoved": "Tarjeta eliminada",
     "launch.retryLater": "Reintenta en un momento.",
@@ -15145,6 +15151,8 @@
     "desc.placeholder": "Notas, pasos, enlaces. Admite Markdown.",
     "desc.empty": "Todav\xEDa no hay nada escrito.",
     "desc.previewLabel": "Vista previa de la descripci\xF3n",
+    "runs.open": "Abrir en Orca",
+    "runs.openHelp": "Muestra en Orca el agente de esta ejecuci\xF3n y su conversaci\xF3n",
     "runs.none": "A\xFAn no hay ejecuciones.",
     "runs.retryN": "reintento {n}",
     "run.label.queued": "En cola",
@@ -15153,7 +15161,7 @@
     "run.label.needs-you": "Te necesita",
     "run.label.done": "Hecha",
     "run.label.failed": "Fallida",
-    "run.label.unknown": "Desconocida",
+    "run.label.unknown": "Sin resultado",
     "run.label.dismissed": "Descartada",
     "run.help.queued": "Espera su turno: una regla ejecuta una tarjeta cada vez.",
     "run.help.launching": "Pidiendo a Orca que inicie el agente.",
@@ -24087,7 +24095,7 @@
       const rows = [...root2?.querySelectorAll(".run-row") ?? []];
       const at = rows.findIndex((row) => row.dataset.runId === runId);
       const order = [...rows.slice(Math.max(at, 0)), ...rows.slice(0, Math.max(at, 0)).reverse()];
-      const next = order.map((row) => row.querySelector("button")).find((button) => button);
+      const next = order.map((row) => row.querySelector("button:not(.run-open)")).find((button) => button);
       return next ?? root2;
     });
   }
@@ -24109,6 +24117,7 @@
   function RunRow(props) {
     const { row, actions, act } = props;
     const { run, retry, dismiss } = row;
+    const opens = run.state !== "dismissed" && (run.terminalId !== void 0 || run.workspaceId !== void 0);
     const headId = (0, import_react19.useId)();
     const dismissId = (0, import_react19.useId)();
     return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("li", { className: "run-row", "data-run-id": run.id, children: [
@@ -24128,8 +24137,21 @@
           /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("time", { dateTime: new Date(run.updatedAt).toISOString(), children: whenText(run.updatedAt) })
         ] })
       ] }),
-      !actions.readOnly && (retry || dismiss) ? /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "run-buttons", children: [
-        retry ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+      opens || !actions.readOnly && (retry || dismiss) ? /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "run-buttons", children: [
+        opens ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+          "button",
+          {
+            type: "button",
+            className: "button is-small run-open",
+            "aria-describedby": headId,
+            title: t("runs.openHelp"),
+            onClick: () => void request("board.run.open", { runId: run.id }).catch(
+              (error2) => actions.tell(errorText(error2))
+            ),
+            children: t("runs.open")
+          }
+        ) : null,
+        !actions.readOnly && retry ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
           "button",
           {
             type: "button",
@@ -24141,7 +24163,7 @@
             children: t("common.retry")
           }
         ) : null,
-        dismiss ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+        !actions.readOnly && dismiss ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
           "button",
           {
             type: "button",

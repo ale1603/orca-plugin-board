@@ -83,7 +83,9 @@ export function seededBoard(): BoardData {
         cardId: 'card-dates',
         ruleId: 'rule-code-review',
         state: 'failed',
-        message: 'The agent ended with outcome "failure".'
+        message: 'The agent ended with outcome "failure".',
+        workspaceId: 'ws-main',
+        terminalId: 'term-3'
       }),
       run({
         id: 'run-4',

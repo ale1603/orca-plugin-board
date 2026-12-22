@@ -112,6 +112,8 @@ export const esCore: Record<keyof typeof enCore, string> = {
   'run.pluginStopped':
     'El plugin se detuvo mientras se iniciaba esta ejecución; puede que el agente se iniciara o no. Reintenta si no lo hizo.',
   'run.terminalGone': 'La terminal o el workspace de esta ejecución ya no existe.',
+  'run.openNone': 'Esta ejecución no tiene ningún agente que mostrar en Orca.',
+  'run.openFailed': 'Orca no pudo mostrar este agente. Puede que su terminal se haya cerrado.',
   'run.ruleDisabled': 'Regla desactivada',
   'run.cardRemoved': 'Tarjeta eliminada',
   'launch.retryLater': 'Reintenta en un momento.',

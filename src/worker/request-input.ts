@@ -108,6 +108,13 @@ export const descriptionGetRequest = (
     return { cardId: entityId(input.cardId, 'The card') }
   })
 
+export const runOpenRequest = (raw: unknown): BoardRequests['board.run.open']['input'] =>
+  invalid(() => {
+    const input = record(raw, 'The request')
+    onlyKeys(input, ['runId'])
+    return { runId: entityId(input.runId, 'The run') }
+  })
+
 // The text is only compared with the notices the worker holds, never stored.
 export const noticeDismissRequest = (
   raw: unknown

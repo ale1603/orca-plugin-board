@@ -171,7 +171,7 @@ describe('runNews', () => {
   it.each<[RunState, string]>([
     ['done', 'Done'],
     ['failed', 'Failed'],
-    ['unknown', 'Unknown']
+    ['unknown', 'No result']
   ])('tells when a run ends %s', (state, label) => {
     const before = withRuns([run({ state: 'running' })])
     const after = withRuns([run({ state })])

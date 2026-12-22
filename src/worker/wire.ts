@@ -17,7 +17,8 @@ import {
   loadRequest,
   noInput,
   noticeDismissRequest,
-  RequestError
+  RequestError,
+  runOpenRequest
 } from './request-input'
 import { BoardService } from './service'
 import type { SystemPort } from './system-port'
@@ -82,6 +83,13 @@ export function wire(
         : { ok: false, error: written.error }
     }),
     answer(orca, 'board.pickTargets', noInput, () => service.pickTargets()),
+    answer(orca, 'board.run.open', runOpenRequest, async ({ runId }) => {
+      const opened = await service.openRun(runId)
+      if (!opened.ok) {
+        throw new RequestError('action_failed', opened.error)
+      }
+      return null
+    }),
     answer(orca, 'board.notices.dismiss', noticeDismissRequest, async ({ notice }) => {
       await service.dismissNotice(notice)
       return null

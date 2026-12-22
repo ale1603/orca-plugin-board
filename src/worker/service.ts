@@ -14,6 +14,7 @@ import { cardNotFound, describeNotice, stopping, unexpected } from './notices'
 import type { AgentStatusEvent, WorkspaceRemovedEvent } from './orca-worker'
 import { pickTargets } from './pick-targets'
 import { RequestError } from './request-input'
+import { openRun, type OpenReply } from './run-open'
 import { RunQueue } from './run-queue'
 import { failure, type Failure } from './storage-port'
 import type { SystemPort } from './system-port'
@@ -273,6 +274,11 @@ export class BoardService {
       this.#log(`An import failed: ${errorText(error)}`)
       return failure(unexpected())
     }
+  }
+
+  async openRun(runId: string): Promise<OpenReply> {
+    await this.start()
+    return openRun(this.#host, this.#state.data, runId, this.#log)
   }
 
   pickTargets(): Promise<PickTargets> {

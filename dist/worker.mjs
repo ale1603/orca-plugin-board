@@ -107,6 +107,13 @@ function createHostPort(host) {
       });
       return { projects, truncated: reply.truncated !== false };
     },
+    async terminalFocus({ terminalId }) {
+      const reply = await ask(() => host.call("terminal.focus", { terminalId }), "terminal.focus");
+      return { focused: reply.focused !== false };
+    },
+    async workspaceOpen({ workspaceId: workspaceId2 }) {
+      await ask(() => host.call("workspace.open", { workspaceId: workspaceId2 }), "workspace.open");
+    },
     async agentsList(params, options) {
       const reply = await ask(
         () => host.call(
@@ -232,6 +239,8 @@ var enCore = {
   "run.workspaceRemoved": "The workspace was removed.",
   "run.pluginStopped": "The plugin stopped while this run was starting; the agent may or may not have started. Retry if it did not.",
   "run.terminalGone": "The terminal or workspace of this run no longer exists.",
+  "run.openNone": "This run has no agent to show in Orca.",
+  "run.openFailed": "Orca could not show this agent. Its terminal may have been closed.",
   "run.ruleDisabled": "Rule disabled",
   "run.cardRemoved": "Card removed",
   "launch.retryLater": "Retry in a moment.",
@@ -339,6 +348,8 @@ var enPanel = {
   "desc.empty": "Nothing written yet.",
   "desc.previewLabel": "Description preview",
   "runs.none": "No runs yet.",
+  "runs.open": "Open in Orca",
+  "runs.openHelp": "Show this run\u2019s agent and its conversation in Orca",
   "runs.retryN": "retry {n}",
   "run.label.queued": "Queued",
   "run.label.launching": "Launching",
@@ -346,7 +357,7 @@ var enPanel = {
   "run.label.needs-you": "Needs you",
   "run.label.done": "Done",
   "run.label.failed": "Failed",
-  "run.label.unknown": "Unknown",
+  "run.label.unknown": "No result",
   "run.label.dismissed": "Dismissed",
   "run.help.queued": "Waiting for its turn: a rule runs one card at a time.",
   "run.help.launching": "Asking Orca to start the agent.",
@@ -583,6 +594,8 @@ var esCore = {
   "run.workspaceRemoved": "Se elimin\xF3 el workspace.",
   "run.pluginStopped": "El plugin se detuvo mientras se iniciaba esta ejecuci\xF3n; puede que el agente se iniciara o no. Reintenta si no lo hizo.",
   "run.terminalGone": "La terminal o el workspace de esta ejecuci\xF3n ya no existe.",
+  "run.openNone": "Esta ejecuci\xF3n no tiene ning\xFAn agente que mostrar en Orca.",
+  "run.openFailed": "Orca no pudo mostrar este agente. Puede que su terminal se haya cerrado.",
   "run.ruleDisabled": "Regla desactivada",
   "run.cardRemoved": "Tarjeta eliminada",
   "launch.retryLater": "Reintenta en un momento.",
@@ -689,6 +702,8 @@ var esPanel = {
   "desc.placeholder": "Notas, pasos, enlaces. Admite Markdown.",
   "desc.empty": "Todav\xEDa no hay nada escrito.",
   "desc.previewLabel": "Vista previa de la descripci\xF3n",
+  "runs.open": "Abrir en Orca",
+  "runs.openHelp": "Muestra en Orca el agente de esta ejecuci\xF3n y su conversaci\xF3n",
   "runs.none": "A\xFAn no hay ejecuciones.",
   "runs.retryN": "reintento {n}",
   "run.label.queued": "En cola",
@@ -697,7 +712,7 @@ var esPanel = {
   "run.label.needs-you": "Te necesita",
   "run.label.done": "Hecha",
   "run.label.failed": "Fallida",
-  "run.label.unknown": "Desconocida",
+  "run.label.unknown": "Sin resultado",
   "run.label.dismissed": "Descartada",
   "run.help.queued": "Espera su turno: una regla ejecuta una tarjeta cada vez.",
   "run.help.launching": "Pidiendo a Orca que inicie el agente.",
@@ -2165,6 +2180,11 @@ var descriptionGetRequest = (raw) => invalid2(() => {
   onlyKeys(input, ["cardId"]);
   return { cardId: entityId(input.cardId, "The card") };
 });
+var runOpenRequest = (raw) => invalid2(() => {
+  const input = record2(raw, "The request");
+  onlyKeys(input, ["runId"]);
+  return { runId: entityId(input.runId, "The run") };
+});
 var noticeDismissRequest = (raw) => invalid2(() => {
   const input = record2(raw, "The request");
   onlyKeys(input, ["notice"]);
@@ -2646,6 +2666,26 @@ async function pickTargets(host, log, readText2 = () => Promise.reject(new Error
     ].sort() : [],
     failed
   };
+}
+
+// src/worker/run-open.ts
+async function openRun(host, data, runId, log) {
+  const run = data.runs.find((entry) => entry.id === runId);
+  const { terminalId, workspaceId: workspaceId2 } = run ?? {};
+  if (terminalId === void 0 && workspaceId2 === void 0) {
+    return { ok: false, error: t("run.openNone") };
+  }
+  try {
+    if (terminalId !== void 0) {
+      await host.terminalFocus({ terminalId });
+    } else if (workspaceId2 !== void 0) {
+      await host.workspaceOpen({ workspaceId: workspaceId2 });
+    }
+    return { ok: true };
+  } catch (error) {
+    log(`The run was not shown: ${errorText(error)}`);
+    return { ok: false, error: t("run.openFailed") };
+  }
 }
 
 // src/worker/launch-failure.ts
@@ -3370,6 +3410,10 @@ var BoardService = class {
       return failure(unexpected());
     }
   }
+  async openRun(runId) {
+    await this.start();
+    return openRun(this.#host, this.#state.data, runId, this.#log);
+  }
   pickTargets() {
     return pickTargets(this.#host, this.#log, (path) => this.#system.readText(path));
   }
@@ -3447,6 +3491,13 @@ function wire(orca, host, system) {
       return written.ok ? { ok: true, applied: written.applied } : { ok: false, error: written.error };
     }),
     answer(orca, "board.pickTargets", noInput, () => service.pickTargets()),
+    answer(orca, "board.run.open", runOpenRequest, async ({ runId }) => {
+      const opened = await service.openRun(runId);
+      if (!opened.ok) {
+        throw new RequestError("action_failed", opened.error);
+      }
+      return null;
+    }),
     answer(orca, "board.notices.dismiss", noticeDismissRequest, async ({ notice }) => {
       await service.dismissNotice(notice);
       return null;

@@ -152,6 +152,20 @@ export function createFakeHost(options: { timeline?: string[] } = {}) {
     projectList: () =>
       perform('projectList', {}, () => ({ projects: [...projects], truncated: flags.truncated })),
 
+    terminalFocus: (params) =>
+      perform('terminalFocus', params, () => {
+        onlyKeys(params, ['terminalId'])
+        return { focused: true }
+      }),
+
+    workspaceOpen: (params) =>
+      perform('workspaceOpen', params, () => {
+        onlyKeys(params, ['workspaceId'])
+        if (!workspaces.some((row) => row.id === params.workspaceId)) {
+          throw new HostError('action_failed', 'no workspace has this id')
+        }
+      }),
+
     agentsList: (params) =>
       perform('agentsList', params ?? {}, () => {
         const workspaceId = params?.workspaceId

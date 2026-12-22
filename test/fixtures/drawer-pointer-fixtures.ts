@@ -95,7 +95,9 @@ export const drawerReadOnlyFixture: Fixture = {
       await drawer(page).getByRole('article', { name: 'Description preview' }).waitFor()
       await drawerButton(page, 'Write').click()
       assert.equal(await descriptionField(page).getAttribute('readonly'), '')
-      assert.equal(await drawer(page).locator('.run-row button').count(), 0)
+      assert.equal(await drawer(page).locator('.run-row button:not(.run-open)').count(), 0)
+      // Showing the agent in Orca changes nothing on the board, so a read-only board has it.
+      assert.equal(await drawer(page).locator('.run-open').count(), 1)
       await drawer(page).getByText('Code review').waitFor()
     })
     await columnPicker(page).click({ force: true })

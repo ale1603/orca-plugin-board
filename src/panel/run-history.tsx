@@ -2,6 +2,7 @@ import { useId, type RefObject } from 'react'
 import type { BoardCommand } from '../shared/commands'
 import { dateLocale, t } from '../shared/i18n'
 import { focusSoon, type BoardActions } from './actions'
+import { errorText, request } from './orca-bridge'
 import { historyOf, runHelp, runLabel, type HistoryRow } from './run-view'
 
 // Month names in Orca's language, as the rest of the panel is.
@@ -15,7 +16,10 @@ function focusAfter(root: HTMLElement | null, runId: string): void {
     const rows = [...(root?.querySelectorAll<HTMLElement>('.run-row') ?? [])]
     const at = rows.findIndex((row) => row.dataset.runId === runId)
     const order = [...rows.slice(Math.max(at, 0)), ...rows.slice(0, Math.max(at, 0)).reverse()]
-    const next = order.map((row) => row.querySelector('button')).find((button) => button)
+    // Not "Open in Orca": it changes nothing, so the keyboard goes on to what the person was doing.
+    const next = order
+      .map((row) => row.querySelector('button:not(.run-open)'))
+      .find((button) => button)
     return next ?? root
   })
 }
@@ -56,6 +60,10 @@ function RunRow(props: {
 }) {
   const { row, actions, act } = props
   const { run, retry, dismiss } = row
+  // A run that has an agent to show: its terminal, else (a new workspace per run) its workspace.
+  // One the person dismissed is put away.
+  const opens =
+    run.state !== 'dismissed' && (run.terminalId !== undefined || run.workspaceId !== undefined)
   const headId = useId()
   const dismissId = useId()
   return (
@@ -77,9 +85,24 @@ function RunRow(props: {
           <time dateTime={new Date(run.updatedAt).toISOString()}>{whenText(run.updatedAt)}</time>
         </p>
       </div>
-      {!actions.readOnly && (retry || dismiss) ? (
+      {opens || (!actions.readOnly && (retry || dismiss)) ? (
         <div className="run-buttons">
-          {retry ? (
+          {opens ? (
+            <button
+              type="button"
+              className="button is-small run-open"
+              aria-describedby={headId}
+              title={t('runs.openHelp')}
+              onClick={() =>
+                void request('board.run.open', { runId: run.id }).catch((error: unknown) =>
+                  actions.tell(errorText(error))
+                )
+              }
+            >
+              {t('runs.open')}
+            </button>
+          ) : null}
+          {!actions.readOnly && retry ? (
             <button
               type="button"
               className="button is-small"
@@ -93,7 +116,7 @@ function RunRow(props: {
               {t('common.retry')}
             </button>
           ) : null}
-          {dismiss ? (
+          {!actions.readOnly && dismiss ? (
             <button
               type="button"
               className="button is-small"

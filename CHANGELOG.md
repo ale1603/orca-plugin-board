@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Added: an "Open in Orca" button on every run in the card drawer that has an agent. It shows the
+  run's terminal (its conversation) in Orca, or its workspace when the run has no terminal. It
+  changes nothing on the board, so it also works on a read-only board. This needs one new
+  capability, `workspace:write` (Orca's `terminal.focus` and `workspace.open`); Orca asks to
+  approve the plugin again after the update.
+- Changed: the state of a run that ended without Orca saying how is now "No result" (it was
+  "Unknown"), since it also covers a terminal that was closed or a plugin that was stopped.
 - Fixed: a run no longer ends as "finished, outcome unknown" when Orca reports the new agent as
   `done` with no outcome in its first 30 seconds. A fresh agent sits idle at its prompt until the
   launch prompt goes in (seen in a real Orca: `done` at 3 s, `working` at 5 s). A real end carries

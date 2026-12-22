@@ -69,6 +69,9 @@ export type BoardRequests = {
   'board.pickTargets': { input: undefined; output: PickTargets }
   // The person dismissed this notice: later loads leave it out. A read-only reason stays.
   'board.notices.dismiss': { input: { notice: string }; output: null }
+  // Shows the agent of a run in Orca (its terminal, else its workspace). It fails with a
+  // sentence for the person when the run has none or Orca cannot show it.
+  'board.run.open': { input: { runId: string }; output: null }
   // The host of the last GitLab search that worked, to open the import dialog with.
   'board.gitlab.settings': { input: undefined; output: { host: string } }
   // Open issues through the GitLab CLI: the person's own (`mine`), or a text, or a pasted issue
