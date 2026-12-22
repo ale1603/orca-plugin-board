@@ -1,8 +1,9 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-22)
 
-First release. Not yet run in a real Orca.
+First release. Installed in a real Orca, where the panel and its language were checked; the rest of
+`docs/manual-test.md` (agent runs, bots, GitLab import) is still to be run there.
 
 - A board of columns and cards in Orca's right sidebar: add, rename, reorder and delete columns;
   add, rename, move and delete cards, with the pointer or the keyboard; search by title.
