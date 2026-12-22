@@ -1,6 +1,7 @@
 import { useState } from 'react'
+import { t } from '../shared/i18n'
 import type { Column } from '../shared/types'
-import { columnSelector, focusSoon, READ_ONLY_TEXT, type BoardActions } from './actions'
+import { columnSelector, focusSoon, readOnlyText, type BoardActions } from './actions'
 import { DeleteColumnDialog } from './delete-column-dialog'
 import { ArrowLeftIcon, ArrowRightIcon, BoltIcon, MoreIcon, PencilIcon, TrashIcon } from './icons'
 import { Menu, type MenuItem } from './ui/menu'
@@ -29,38 +30,38 @@ export function ColumnMenu({ column, index, count, actions, onRename, onOpenRule
     focusSoon(() => menuButtonOf(column.id))
   }
   const items: (MenuItem | 'separator')[] = [
-    { label: 'Rename', icon: <PencilIcon />, onSelect: onRename },
+    { label: t('menu.rename'), icon: <PencilIcon />, onSelect: onRename },
     {
-      label: 'Move left',
+      label: t('menu.moveLeft'),
       icon: <ArrowLeftIcon />,
-      off: index === 0 ? 'It is the first column.' : undefined,
+      off: index === 0 ? t('menu.firstColumn') : undefined,
       onSelect: () => move(index - 1)
     },
     {
-      label: 'Move right',
+      label: t('menu.moveRight'),
       icon: <ArrowRightIcon />,
-      off: index === count - 1 ? 'It is the last column.' : undefined,
+      off: index === count - 1 ? t('menu.lastColumn') : undefined,
       onSelect: () => move(index + 1)
     },
     ...(onOpenRules
-      ? [{ label: 'Rules…', icon: <BoltIcon />, onSelect: () => onOpenRules(column.id) }]
+      ? [{ label: t('menu.rules'), icon: <BoltIcon />, onSelect: () => onOpenRules(column.id) }]
       : []),
     'separator',
     {
-      label: 'Delete column…',
+      label: t('menu.deleteColumn'),
       icon: <TrashIcon />,
       danger: true,
-      off: count === 1 ? 'A board keeps at least one column.' : undefined,
+      off: count === 1 ? t('menu.keepOneColumn') : undefined,
       onSelect: () => setDeleting(true)
     }
   ]
   return (
     <>
       <Menu
-        label={`${column.name} column actions`}
+        label={t('menu.columnActions', { name: column.name })}
         className="icon-button column-menu"
         items={items}
-        locked={actions.readOnly ? { reason: READ_ONLY_TEXT, tell: actions.tell } : undefined}
+        locked={actions.readOnly ? { reason: readOnlyText(), tell: actions.tell } : undefined}
       >
         <MoreIcon />
       </Menu>

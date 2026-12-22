@@ -3,7 +3,7 @@ import { board, run } from '../shared/test-data'
 import type { Run } from '../shared/types'
 import { createFakeHost, statusEvent } from '../../test/fake-host'
 import { createServiceHarness, moveToReview } from '../../test/service-harness'
-import { UNVERIFIED_RUNS } from './notices'
+import { unverifiedRuns } from './notices'
 
 const GONE = 'The terminal or workspace of this run no longer exists.'
 
@@ -151,7 +151,7 @@ describe('at startup, when Orca does not answer in time', () => {
 
     const loaded = await h.service.load()
     expect(loaded.data.runs.map((entry) => entry.state)).toEqual(['running', 'unknown'])
-    expect(loaded.notices).toContain(UNVERIFIED_RUNS)
+    expect(loaded.notices).toContain(unverifiedRuns())
     expect(loaded.readOnly).toBe(false)
     expect((await h.send({ type: 'card.rename', cardId: 'card-notes', title: 'Notes' })).ok).toBe(
       true
@@ -193,7 +193,7 @@ describe('at startup, when Orca does not answer in time', () => {
     const loaded = await h.service.load()
     // Four calls of 15 ms each would take 60 ms: past the 40 ms for all of them.
     expect(loaded.data.runs.every((entry) => entry.state === 'running')).toBe(true)
-    expect(loaded.notices).toContain(UNVERIFIED_RUNS)
+    expect(loaded.notices).toContain(unverifiedRuns())
     expect(signals.length).toBeGreaterThan(0)
     expect(signals.every((signal) => signal?.aborted === true)).toBe(true)
     // The fourth call is never made: the check was over before its turn.

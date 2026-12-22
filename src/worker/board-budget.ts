@@ -1,3 +1,4 @@
+import { t } from '../shared/i18n'
 import { BUDGETS, LIMITS, ORCA_STORAGE } from '../shared/limits'
 import { cut } from '../shared/launch-text'
 import { isOpen } from '../shared/run-state'
@@ -15,10 +16,6 @@ const ROOM: Record<SaveKind, number> = {
   edit: BUDGETS.boardHard,
   run: ORCA_STORAGE.valueBytes
 }
-
-const FULL_ADD = 'The board is full. Delete cards or rules you no longer need, then try again.'
-const FULL_EDIT =
-  'The board is too large to save this change. Delete cards you no longer need, then try again.'
 
 export const bytesOf = (value: unknown): number => Buffer.byteLength(JSON.stringify(value))
 
@@ -66,7 +63,7 @@ function trimRuns(data: BoardData, limit: number): BoardData {
 export function fitBoard(data: BoardData, kind: SaveKind): { ok: true; data: BoardData } | Failure {
   const fitted = trimRuns(clipMessages(data), BUDGETS.boardSoft)
   if (bytesOf(fitted) > ROOM[kind]) {
-    return failure(kind === 'add' ? FULL_ADD : FULL_EDIT)
+    return failure(t(kind === 'add' ? 'budget.fullAdd' : 'budget.fullEdit'))
   }
   return { ok: true, data: fitted }
 }

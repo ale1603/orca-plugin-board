@@ -24,3 +24,6 @@ First release. Not yet run in a real Orca.
   what to add and the column. The issue's text becomes the description and its short name shows
   under the title. Importing starts no rules. Read-only: nothing is written to GitLab.
 - Follows Orca's light and dark themes. Needs Orca 1.4.291 or later.
+- English and Spanish, chosen from Orca's language (anything else shows English): the panel, the
+  errors the worker sends and the default column names of a new board. Saved column names, card
+  titles and the messages of past runs keep the language they were saved in.

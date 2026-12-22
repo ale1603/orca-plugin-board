@@ -1,4 +1,5 @@
 import { useCallback, useState, type RefObject } from 'react'
+import { t } from '../shared/i18n'
 import { CloseIcon, SearchIcon } from './icons'
 
 const KEY = 'board.search'
@@ -51,8 +52,8 @@ export function SearchBar({ query, onQuery, inputRef, result, nothing, onImport 
             type="search"
             className="search-field"
             value={query}
-            placeholder="Search cards"
-            aria-label="Search cards"
+            placeholder={t('search.placeholder')}
+            aria-label={t('search.placeholder')}
             aria-keyshortcuts="Control+F Meta+F"
             spellCheck={false}
             onChange={(event) => onQuery(event.target.value)}
@@ -68,7 +69,7 @@ export function SearchBar({ query, onQuery, inputRef, result, nothing, onImport 
             <button
               type="button"
               className="icon-button search-clear"
-              aria-label="Clear search"
+              aria-label={t('search.clear')}
               onClick={() => {
                 onQuery('')
                 inputRef.current?.focus()
@@ -82,16 +83,16 @@ export function SearchBar({ query, onQuery, inputRef, result, nothing, onImport 
           <button
             type="button"
             className="button is-small"
-            aria-label="Import issues"
+            aria-label={t('search.import')}
             onClick={onImport}
           >
-            Import issues
+            {t('search.import')}
           </button>
         ) : null}
       </div>
       {nothing ? (
         <p className="search-nothing" dir="auto">
-          No cards match <span className="search-term">“{query.trim()}”</span>.
+          {t('search.nothing')} <span className="search-term">“{query.trim()}”</span>.
         </p>
       ) : null}
       <p className="visually-hidden" aria-live="polite" aria-atomic="true">

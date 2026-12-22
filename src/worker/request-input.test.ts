@@ -7,6 +7,7 @@ import {
   descriptionSetRequest,
   gitlabImportRequest,
   gitlabSearchRequest,
+  loadRequest,
   noInput,
   RequestError
 } from './request-input'
@@ -44,6 +45,21 @@ describe('the shape of a request', () => {
     expect(noInput({})).toBeUndefined()
     expect(refusal(() => noInput({ a: 1 }))).toMatchObject({ code: 'invalid_params' })
     expect(refusal(() => noInput('a'))).toMatchObject({ code: 'invalid_params' })
+  })
+
+  it('reads the panel language of a load, or none', () => {
+    expect(loadRequest(undefined)).toBeUndefined()
+    expect(loadRequest(null)).toBeUndefined()
+    expect(loadRequest({ locale: 'es-ES' })).toEqual({ locale: 'es-ES' })
+    for (const bad of [
+      {},
+      { locale: 4 },
+      { locale: 'x'.repeat(36) },
+      { locale: 'es', more: 1 },
+      'es'
+    ]) {
+      expect(refusal(() => loadRequest(bad))).toMatchObject({ code: 'invalid_params' })
+    }
   })
 
   it('reads a command request and leaves the command itself to be checked later', () => {

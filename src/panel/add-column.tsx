@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
+import { t } from '../shared/i18n'
 import { LIMITS } from '../shared/limits'
-import { focusSoon, READ_ONLY_TEXT, type BoardActions } from './actions'
+import { focusSoon, readOnlyText, type BoardActions } from './actions'
 import { PlusIcon } from './icons'
 import { InlineEdit } from './inline-edit'
 
@@ -15,9 +16,9 @@ export function AddColumn({ actions }: { actions: BoardActions }) {
         <InlineEdit
           className="field"
           initial=""
-          label="New column name"
-          placeholder="Column name"
-          limit={{ what: 'The column name', max: LIMITS.columnName }}
+          label={t('addColumn.nameLabel')}
+          placeholder={t('addColumn.placeholder')}
+          limit={{ tooLong: 'limit.columnName', max: LIMITS.columnName }}
           onSubmit={(name) => actions.act({ type: 'column.add', name })}
           onClose={(refocus) => {
             setAdding(false)
@@ -27,7 +28,7 @@ export function AddColumn({ actions }: { actions: BoardActions }) {
           }}
           tell={actions.tell}
         />
-        <p className="quick-add-hint">Enter to add, Esc to cancel</p>
+        <p className="quick-add-hint">{t('addColumn.hint')}</p>
       </div>
     )
   }
@@ -37,10 +38,10 @@ export function AddColumn({ actions }: { actions: BoardActions }) {
         ref={button}
         type="button"
         className="icon-button add-column-button"
-        aria-label="Add column"
+        aria-label={t('addColumn.add')}
         aria-disabled={actions.readOnly ? 'true' : undefined}
-        title={actions.readOnly ? READ_ONLY_TEXT : 'Add column'}
-        onClick={() => (actions.readOnly ? actions.tell(READ_ONLY_TEXT) : setAdding(true))}
+        title={actions.readOnly ? readOnlyText() : t('addColumn.add')}
+        onClick={() => (actions.readOnly ? actions.tell(readOnlyText()) : setAdding(true))}
       >
         <PlusIcon />
       </button>

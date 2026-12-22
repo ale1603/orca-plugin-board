@@ -1,5 +1,6 @@
 import type { BoardCommand } from './command-types'
 import { refuse } from './context'
+import { t } from './i18n'
 import {
   agentId,
   entityId,
@@ -19,33 +20,34 @@ const NAME_TEMPLATE_MAX = 200
 // `{title}` is the only placeholder; anything else in braces would end up in a workspace name.
 const OTHER_PLACEHOLDER = /\{(?!title\})[^}]*\}/
 
-const columnId = (value: unknown): string => entityId(value, 'The column')
-const cardId = (value: unknown): string => entityId(value, 'The card')
-const ruleId = (value: unknown): string => entityId(value, 'The rule')
-const cardTitle = (value: unknown): string => oneLine(value, 'The card title', LIMITS.title)
-const columnName = (value: unknown): string => oneLine(value, 'The column name', LIMITS.columnName)
+const columnId = (value: unknown): string => entityId(value, t('subject.column'))
+const cardId = (value: unknown): string => entityId(value, t('subject.card'))
+const ruleId = (value: unknown): string => entityId(value, t('subject.rule'))
+const cardTitle = (value: unknown): string => oneLine(value, t('subject.cardTitle'), LIMITS.title)
+const columnName = (value: unknown): string =>
+  oneLine(value, t('subject.columnName'), LIMITS.columnName)
 // The rule fields are exported so the panel's rule form checks them as the worker will.
-export const ruleName = (value: unknown): string => oneLine(value, 'The rule name', LIMITS.ruleName)
-export const agent = (value: unknown): string => agentId(value, 'The agent')
-export const prompt = (value: unknown): string => multiLine(value, 'The prompt', LIMITS.prompt)
-const enabled = (value: unknown): boolean => flag(value, 'The enabled setting')
+export const ruleName = (value: unknown): string =>
+  oneLine(value, t('subject.ruleName'), LIMITS.ruleName)
+export const agent = (value: unknown): string => agentId(value, t('subject.agent'))
+export const prompt = (value: unknown): string =>
+  multiLine(value, t('subject.prompt'), LIMITS.prompt)
+const enabled = (value: unknown): boolean => flag(value, t('subject.enabled'))
 
 export function nameTemplate(value: unknown): string | undefined {
   if (value === undefined || value === '') {
     return undefined
   }
-  const template = oneLine(value, 'The name template', NAME_TEMPLATE_MAX)
-  return OTHER_PLACEHOLDER.test(template)
-    ? refuse('The name template only supports {title}.')
-    : template
+  const template = oneLine(value, t('subject.nameTemplate'), NAME_TEMPLATE_MAX)
+  return OTHER_PLACEHOLDER.test(template) ? refuse(t('template.onlyTitle')) : template
 }
 
-export const workspaceId = (value: unknown): string => externalId(value, 'The workspace')
-export const projectId = (value: unknown): string => externalId(value, 'The project')
-export const hostId = (value: unknown): string => externalId(value, 'The host')
+export const workspaceId = (value: unknown): string => externalId(value, t('subject.workspace'))
+export const projectId = (value: unknown): string => externalId(value, t('subject.project'))
+export const hostId = (value: unknown): string => externalId(value, t('subject.host'))
 
 export function ruleTarget(value: unknown): RuleTarget {
-  const raw = record(value, 'The rule target')
+  const raw = record(value, t('subject.ruleTarget'))
   if (raw.mode === 'existing') {
     onlyKeys(raw, ['mode', 'workspaceId'])
     return { mode: 'existing', workspaceId: workspaceId(raw.workspaceId) }
@@ -61,13 +63,13 @@ export function ruleTarget(value: unknown): RuleTarget {
       ...(template === undefined ? {} : { nameTemplate: template })
     }
   }
-  return refuse('The rule target must run in an existing workspace or a new one.')
+  return refuse(t('target.mustBe'))
 }
 
 // Turns raw input into a command whose text is trimmed and within limits. What depends on the
 // board (an id that exists, a name that is free) is checked when the command is applied.
 export function parseCommand(input: unknown): BoardCommand {
-  const raw = record(input, 'The command')
+  const raw = record(input, t('subject.command'))
   switch (raw.type) {
     case 'card.add':
       onlyKeys(raw, ['type', 'columnId', 'title'])
@@ -145,11 +147,11 @@ export function parseCommand(input: unknown): BoardCommand {
       return { type: 'rule.delete', ruleId: ruleId(raw.ruleId) }
     case 'run.retry':
       onlyKeys(raw, ['type', 'runId'])
-      return { type: 'run.retry', runId: entityId(raw.runId, 'The run') }
+      return { type: 'run.retry', runId: entityId(raw.runId, t('subject.run')) }
     case 'run.dismiss':
       onlyKeys(raw, ['type', 'runId'])
-      return { type: 'run.dismiss', runId: entityId(raw.runId, 'The run') }
+      return { type: 'run.dismiss', runId: entityId(raw.runId, t('subject.run')) }
     default:
-      return refuse('Unknown command.')
+      return refuse(t('command.unknown'))
   }
 }

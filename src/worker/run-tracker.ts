@@ -1,3 +1,4 @@
+import { t } from '../shared/i18n'
 import { mapAgentStatus } from '../shared/run-state'
 import type { Run, RunState } from '../shared/types'
 import type { AgentStatusEvent, WorkspaceRemovedEvent } from './orca-worker'
@@ -8,7 +9,7 @@ const BUFFER_MAX = 50
 const BUFFER_TTL_MS = 60_000
 
 // No outcome means Orca does not know how the turn ended; it never implies success.
-const OUTCOME_UNKNOWN = 'The agent finished, but Orca did not say whether it succeeded.'
+const outcomeUnknown = (): string => t('run.outcomeUnknown')
 
 // What Orca lists now, read at startup (`readSnapshot`).
 export type HostSnapshot = {
@@ -56,8 +57,8 @@ function stateOf(event: AgentStatusEvent): { state: RunState; message?: string }
     return { state }
   }
   return verdict?.outcome === undefined
-    ? { state: 'unknown', message: OUTCOME_UNKNOWN }
-    : { state, message: `The agent ended with outcome "${verdict.outcome}".` }
+    ? { state: 'unknown', message: outcomeUnknown() }
+    : { state, message: t('run.outcome', { outcome: verdict.outcome }) }
 }
 
 // Orca named the run's terminal: from now on its absence from `agents.list` means it is gone.
@@ -92,7 +93,7 @@ function listedState(run: Run, snapshot: HostSnapshot, now: () => number): Run {
   }
   const seen = reported(run)
   if (listed === 'done') {
-    return withState(seen, 'unknown', now(), OUTCOME_UNKNOWN)
+    return withState(seen, 'unknown', now(), outcomeUnknown())
   }
   const state = mapAgentStatus({ state: listed })
   return state === seen.state ? seen : withState(seen, state, now())
@@ -145,7 +146,7 @@ export function createRunTracker(now: () => number = Date.now): RunTracker {
       const ids = [event.workspaceListId, event.workspaceId]
       return update(runs, (run) =>
         isLive(run) && inWorkspace(run, ids)
-          ? withState(run, 'unknown', now(), 'The workspace was removed.')
+          ? withState(run, 'unknown', now(), t('run.workspaceRemoved'))
           : run
       )
     },
@@ -167,23 +168,13 @@ export function createRunTracker(now: () => number = Date.now): RunTracker {
     reconcile(runs, snapshot) {
       return update(runs, (run) => {
         if (run.state === 'launching') {
-          return withState(
-            run,
-            'unknown',
-            now(),
-            'The plugin stopped while this run was starting; the agent may or may not have started. Retry if it did not.'
-          )
+          return withState(run, 'unknown', now(), t('run.pluginStopped'))
         }
         if (!isLive(run)) {
           return run
         }
         if (isGone(run, snapshot)) {
-          return withState(
-            run,
-            'unknown',
-            now(),
-            'The terminal or workspace of this run no longer exists.'
-          )
+          return withState(run, 'unknown', now(), t('run.terminalGone'))
         }
         return listedState(run, snapshot, now)
       })

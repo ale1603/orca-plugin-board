@@ -217,7 +217,7 @@ export function createDragController(host: DragHost, initial: DragOptions) {
         focusCard(main.current, next)
       }
     } else if (lock) {
-      host.say(lock === 'read-only' ? DRAG_TEXT.readOnly : DRAG_TEXT.busy)
+      host.say(lock === 'read-only' ? DRAG_TEXT.readOnly() : DRAG_TEXT.busy())
     } else if (pickUp(cardId, true, 0)) {
       followKeys(cardId, listen(), {
         key(key) {

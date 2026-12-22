@@ -9,6 +9,8 @@ export const REQUEST_BINDING = '__fixtureRequest'
 export type ShimInput = {
   theme: Theme
   tokens: Record<string, string>
+  // Orca's UI language, as `orca.locale` gives it.
+  locale: string
   pushEvent: string
   binding: string
 }
@@ -16,7 +18,7 @@ export type ShimInput = {
 // Runs in the page before the panel's script, as Orca's frame shell does: puts the theme class
 // and variables on <html> and defines `window.orca`. Playwright sends this function as source,
 // so it may use nothing from outside its body.
-export function installFrame({ theme, tokens, pushEvent, binding }: ShimInput): void {
+export function installFrame({ theme, tokens, locale, pushEvent, binding }: ShimInput): void {
   const paint = (root: HTMLElement): void => {
     root.className = theme
     for (const [name, value] of Object.entries(tokens)) {
@@ -56,6 +58,7 @@ export function installFrame({ theme, tokens, pushEvent, binding }: ShimInput): 
   }
 
   const frame: FrameOrca = {
+    locale,
     plugin: {
       request(name, input, options) {
         if (leaving) {

@@ -1,6 +1,7 @@
 import type { Cmd } from './command-types'
 import { refuse, type Applied, type Ctx } from './context'
 import { LIMITS } from './limits'
+import { t } from './i18n'
 import { cardsIn, findCard, findColumn, hasRunInFlight } from './lookup'
 import { dropQueuedRuns, enqueueForMove } from './queue'
 import type { BoardData, Card } from './types'
@@ -8,7 +9,7 @@ import type { BoardData, Card } from './types'
 export function addCard(data: BoardData, command: Cmd<'card.add'>, ctx: Ctx): Applied {
   const column = findColumn(data, command.columnId)
   if (data.cards.length >= LIMITS.cards) {
-    refuse(`The board is full (at most ${LIMITS.cards} cards).`)
+    refuse(t('refuse.cardsFull', { max: LIMITS.cards }))
   }
   const card: Card = {
     id: ctx.newId(),
@@ -36,10 +37,10 @@ export function moveCard(data: BoardData, command: Cmd<'card.move'>, ctx: Ctx): 
   const siblings = cardsIn(rest, target.id)
   const sameColumn = card.columnId === target.id
   if (command.toIndex > siblings.length) {
-    refuse('That position does not exist in the column.')
+    refuse(t('refuse.noSlotInColumn'))
   }
   if (sameColumn && command.toIndex === cardsIn(data.cards, target.id).indexOf(card)) {
-    refuse('The card is already there.')
+    refuse(t('refuse.cardThere'))
   }
   const moved: Card = sameColumn
     ? { ...card, updatedAt: ctx.now }
@@ -55,7 +56,7 @@ export function moveCard(data: BoardData, command: Cmd<'card.move'>, ctx: Ctx): 
 export function deleteCard(data: BoardData, command: Cmd<'card.delete'>): Applied {
   findCard(data, command.cardId)
   if (hasRunInFlight(data, command.cardId)) {
-    refuse('This card has a run in progress. Dismiss it under Runs in the card first.')
+    refuse(t('refuse.cardBusy'))
   }
   const next = { ...data, cards: data.cards.filter((card) => card.id !== command.cardId) }
   return { data: dropQueuedRuns(next, (run) => run.cardId === command.cardId), queued: [] }

@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { t } from '../shared/i18n'
 import { LIMITS } from '../shared/limits'
 import type { Card } from '../shared/types'
-import { READ_ONLY_TEXT, type BoardActions } from './actions'
+import { readOnlyText, type BoardActions } from './actions'
 import { DescriptionEditor } from './description-editor'
 import type { DescriptionSavers } from './description-saver'
 import { ChevronDownIcon, CloseIcon } from './icons'
@@ -50,7 +51,7 @@ export function CardDrawer({ card, opening, actions, savers, onClose }: Props) {
   // A menu, not a <select>: a select moves on every arrow key, queuing runs in each column passed.
   const columns: MenuItem[] = actions.board.columns.map((column) => ({
     label: column.name,
-    off: column.id === card.columnId ? 'The card is in this column.' : undefined,
+    off: column.id === card.columnId ? t('drawer.inThisColumn') : undefined,
     onSelect() {
       const toIndex = actions.board.cards.filter(
         (each) => each.columnId === column.id && each.id !== card.id
@@ -72,13 +73,13 @@ export function CardDrawer({ card, opening, actions, savers, onClose }: Props) {
     >
       <header className="drawer-header">
         <span className="drawer-label" aria-hidden="true">
-          Column
+          {t('drawer.column')}
         </span>
         <Menu
-          label={`Column: ${columnName ?? ''}`}
+          label={t('drawer.columnMenu', { name: columnName ?? '' })}
           className="button is-small drawer-column"
           items={columns}
-          locked={actions.readOnly ? { reason: READ_ONLY_TEXT, tell: actions.tell } : undefined}
+          locked={actions.readOnly ? { reason: readOnlyText(), tell: actions.tell } : undefined}
         >
           <span className="drawer-column-name">{columnName}</span>
           <ChevronDownIcon />
@@ -86,8 +87,8 @@ export function CardDrawer({ card, opening, actions, savers, onClose }: Props) {
         <button
           type="button"
           className="icon-button drawer-close"
-          aria-label="Close card"
-          title="Close (Escape)"
+          aria-label={t('drawer.close')}
+          title={t('drawer.closeTitle')}
           onClick={onClose}
         >
           <CloseIcon />
@@ -105,7 +106,7 @@ export function CardDrawer({ card, opening, actions, savers, onClose }: Props) {
         <DescriptionEditor cardId={card.id} savers={savers} readOnly={actions.readOnly} />
         <section ref={runs} className="drawer-section" tabIndex={-1} aria-labelledby={runsId}>
           <h3 id={runsId} className="drawer-heading">
-            Runs
+            {t('drawer.runs')}
           </h3>
           <RunHistory cardId={card.id} actions={actions} root={runs} />
         </section>
@@ -114,7 +115,7 @@ export function CardDrawer({ card, opening, actions, savers, onClose }: Props) {
   )
 }
 
-const TITLE_LIMIT = { what: 'The card title', max: LIMITS.title }
+const TITLE_LIMIT = { tooLong: 'limit.cardTitle', max: LIMITS.title } as const
 
 // The title, edited in place. Enter or leaving the field renames the card; Escape puts the title
 // back (a second Escape closes the drawer). A title the worker refuses stays in the field.
@@ -155,7 +156,7 @@ function TitleField({ card, actions }: { card: Card; actions: BoardActions }) {
         value={shown}
         readOnly={actions.readOnly}
         dir="auto"
-        aria-label="Card title"
+        aria-label={t('card.titleLabel')}
         aria-invalid={invalid || undefined}
         aria-describedby={measure(shown, LIMITS.title).near ? countId : undefined}
         onChange={(event) => {

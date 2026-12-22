@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react'
+import { t } from '../shared/i18n'
 import { LIMITS } from '../shared/limits'
-import { columnSelector, focusSoon, READ_ONLY_TEXT, type BoardActions } from './actions'
+import { columnSelector, focusSoon, readOnlyText, type BoardActions } from './actions'
 import { PlusIcon } from './icons'
 import { CharCount } from './inline-edit'
 import {
@@ -51,7 +52,7 @@ export function QuickAdd({
     const next = quickAddStep(current.current, event, MAX)
     set(next.state)
     if (next.tooLong) {
-      actions.tell(tooLongText('The card title', MAX))
+      actions.tell(tooLongText('limit.cardTitle', MAX))
     }
     if (next.create !== undefined) {
       add(next.create)
@@ -74,12 +75,12 @@ export function QuickAdd({
           type="button"
           className="quick-add-button"
           data-quick-add=""
-          aria-label={`Add card to ${columnName}`}
+          aria-label={t('quickAdd.addTo', { name: columnName })}
           aria-disabled={actions.readOnly ? 'true' : undefined}
-          title={actions.readOnly ? READ_ONLY_TEXT : undefined}
+          title={actions.readOnly ? readOnlyText() : undefined}
           onClick={() => {
             if (actions.readOnly) {
-              actions.tell(READ_ONLY_TEXT)
+              actions.tell(readOnlyText())
             } else {
               focusOnMount.current = true
               step({ type: 'open' })
@@ -87,7 +88,7 @@ export function QuickAdd({
           }}
         >
           <PlusIcon />
-          Add card
+          {t('quickAdd.add')}
         </button>
       </div>
     )
@@ -105,8 +106,8 @@ export function QuickAdd({
         className="field quick-add-field"
         data-quick-add=""
         value={state.draft}
-        placeholder="Card title"
-        aria-label={`New card in ${columnName}`}
+        placeholder={t('card.titleLabel')}
+        aria-label={t('quickAdd.newIn', { name: columnName })}
         aria-invalid={over || undefined}
         aria-describedby={near ? `${hintId} ${countId}` : hintId}
         onChange={(event) => step({ type: 'typed', text: event.target.value })}
@@ -128,7 +129,7 @@ export function QuickAdd({
         onBlur={() => document.hasFocus() && step({ type: 'blur' })}
       />
       <p className="quick-add-hint">
-        <span id={hintId}>Enter to add, Esc to close</span>
+        <span id={hintId}>{t('quickAdd.hint')}</span>
         <CharCount id={countId} text={state.draft} max={MAX} />
       </p>
     </div>

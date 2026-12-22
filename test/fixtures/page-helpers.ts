@@ -3,7 +3,8 @@ import type { BoardData } from '../../src/shared/types'
 
 // Locators by role and name, the way a person using a screen reader finds things.
 
-export const columnsList = (page: Page): Locator => page.getByRole('list', { name: 'Columns' })
+export const columnsList = (page: Page, name = 'Columns'): Locator =>
+  page.getByRole('list', { name })
 
 export const column = (page: Page, name: string): Locator =>
   columnsList(page).getByRole('listitem', { name, exact: true })
@@ -29,8 +30,8 @@ export function titlesByColumn(board: BoardData): Record<string, string[]> {
   )
 }
 
-export const waitForBoard = (page: Page): Promise<void> =>
-  columnsList(page).waitFor({ state: 'visible', timeout: 10_000 })
+export const waitForBoard = (page: Page, listName?: string): Promise<void> =>
+  columnsList(page, listName).waitFor({ state: 'visible', timeout: 10_000 })
 
 // True when the element's content is wider than the element (it would scroll or overflow).
 export const overflowsX = (locator: Locator): Promise<boolean> =>

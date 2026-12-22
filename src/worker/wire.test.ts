@@ -6,7 +6,7 @@ import type { Run } from '../shared/types'
 import { statusEvent } from '../../test/fake-host'
 import { createFakeOrca, type FakeOrca } from '../../test/fake-orca'
 import { createFakeSystem } from '../../test/fake-system'
-import { UNEXPECTED } from './notices'
+import { unexpected } from './notices'
 import { BoardService } from './service'
 import { wire } from './wire'
 
@@ -178,7 +178,7 @@ describe('a request that is not valid', () => {
       new Error('boom\n    at secret.ts:1:1')
     )
     const error = await caught(fake.request('board.pickTargets'))
-    expect(error).toMatchObject({ code: 'action_failed', message: UNEXPECTED })
+    expect(error).toMatchObject({ code: 'action_failed', message: unexpected() })
     expect(fake.logs.join('\n')).toContain('secret.ts')
   })
 })

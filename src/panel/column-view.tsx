@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { t, tn } from '../shared/i18n'
 import { LIMITS } from '../shared/limits'
 import type { Card, Column } from '../shared/types'
 import { focusSoon } from './actions'
@@ -10,9 +11,6 @@ import { BoltIcon } from './icons'
 import { InlineEdit } from './inline-edit'
 import { QuickAdd } from './quick-add'
 import type { RunChip } from './run-view'
-
-const plural = (count: number, one: string, many: string): string =>
-  `${count} ${count === 1 ? one : many}`
 
 type Props = {
   column: Column
@@ -40,7 +38,8 @@ export function ColumnView(props: Props) {
   const rules = column.rules.length
   const off = column.rules.filter((rule) => !rule.enabled).length
   const carried = props.drag?.keyboard ? 'lifted' : 'placeholder'
-  const shown = total === undefined ? `${cards.length}` : `${cards.length} of ${total}`
+  const shown =
+    total === undefined ? `${cards.length}` : t('column.countOf', { n: cards.length, total })
   return (
     // The whole column is where a card can be dropped: its header, below its cards, an empty one.
     <section
@@ -57,8 +56,8 @@ export function ColumnView(props: Props) {
           <InlineEdit
             className="field column-name-field"
             initial={column.name}
-            label="Column name"
-            limit={{ what: 'The column name', max: LIMITS.columnName }}
+            label={t('column.nameLabel')}
+            limit={{ tooLong: 'limit.columnName', max: LIMITS.columnName }}
             onSubmit={(name) => actions.act({ type: 'column.rename', columnId: column.id, name })}
             onClose={(refocus) => {
               setRenaming(false)
@@ -74,8 +73,8 @@ export function ColumnView(props: Props) {
               className="column-count"
               aria-label={
                 total === undefined
-                  ? plural(cards.length, 'card', 'cards')
-                  : `${cards.length} of ${plural(total, 'card', 'cards')} shown`
+                  ? tn(cards.length, 'column.cardsOne', 'column.cardsMany')
+                  : t('column.shownOf', { n: cards.length, total })
               }
             >
               {shown}
@@ -86,10 +85,10 @@ export function ColumnView(props: Props) {
                 type="button"
                 className={off === rules ? 'column-rules is-off' : 'column-rules'}
                 tabIndex={-1}
-                aria-label={`${plural(rules, 'rule', 'rules')}${off > 0 ? `, ${off} off` : ''}`}
+                aria-label={`${tn(rules, 'rules.countOne', 'rules.countMany')}${off > 0 ? `, ${tn(off, 'rules.offOne', 'rules.offMany')}` : ''}`}
                 aria-haspopup="dialog"
                 aria-disabled={actions.readOnly ? 'true' : undefined}
-                title={`Rules of ${column.name}`}
+                title={t('column.rulesOf', { name: column.name })}
                 onClick={() => props.onOpenRules(column.id)}
               >
                 <BoltIcon />
@@ -108,9 +107,13 @@ export function ColumnView(props: Props) {
         />
       </header>
       {cards.length === 0 ? (
-        <p className="column-empty">{total ? 'No cards match' : 'No cards'}</p>
+        <p className="column-empty">{total ? t('column.noMatch') : t('column.noCards')}</p>
       ) : (
-        <ul className="card-list" role="list" aria-label={`${column.name} cards`}>
+        <ul
+          className="card-list"
+          role="list"
+          aria-label={t('column.cardsLabel', { name: column.name })}
+        >
           {cards.map((card) => (
             <CardView
               key={card.id}

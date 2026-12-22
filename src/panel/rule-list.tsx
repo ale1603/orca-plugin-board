@@ -1,4 +1,5 @@
 import { useId, useState, type KeyboardEvent } from 'react'
+import { t, tn } from '../shared/i18n'
 import type { PickTargets } from '../shared/protocol'
 import type { Column, Rule } from '../shared/types'
 import { afterRemoval, focusSoon, type BoardActions } from './actions'
@@ -22,7 +23,7 @@ type Props = {
 export function RuleList({ column, actions, lists, onEdit }: Props) {
   const [asking, setAsking] = useState<string>()
   if (column.rules.length === 0) {
-    return <p className="rules-empty">No rules yet.</p>
+    return <p className="rules-empty">{t('rules.none')}</p>
   }
   return (
     <ul className="rule-list">
@@ -91,7 +92,7 @@ function RuleRow(props: {
         disabled={preview}
         aria-label={rule.name}
         aria-describedby={summaryId}
-        title={rule.enabled ? 'On' : 'Off'}
+        title={rule.enabled ? t('rules.on') : t('rules.off')}
         onChange={(event) =>
           void actions.act({ type: 'rule.update', ruleId: rule.id, enabled: event.target.checked })
         }
@@ -112,7 +113,7 @@ function RuleRow(props: {
           type="button"
           className="icon-button"
           data-rule-edit={rule.id}
-          aria-label={`Edit ${rule.name}`}
+          aria-label={t('rules.editNamed', { name: rule.name })}
           disabled={preview}
           onClick={props.onEdit}
         >
@@ -122,7 +123,7 @@ function RuleRow(props: {
           type="button"
           className="icon-button is-danger"
           data-rule-delete={rule.id}
-          aria-label={`Delete ${rule.name}`}
+          aria-label={t('rules.deleteNamed', { name: rule.name })}
           disabled={preview}
           onClick={() => props.onAsk(true)}
         >
@@ -133,20 +134,18 @@ function RuleRow(props: {
         <div
           className="rule-confirm"
           role="group"
-          aria-label={`Delete ${rule.name}?`}
+          aria-label={t('rules.deleteAsk', { name: rule.name })}
           onKeyDown={onConfirmKey}
         >
           <p>
-            Delete this rule?
-            {queued > 0
-              ? ` Its ${queued === 1 ? 'queued run is' : `${queued} queued runs are`} dropped.`
-              : ''}
+            {t('rules.deleteThis')}
+            {queued > 0 ? ` ${tn(queued, 'rules.queuedOne', 'rules.queuedMany')}` : ''}
           </p>
           <button type="button" className="button" autoFocus onClick={() => props.onAsk(false)}>
-            Cancel
+            {t('common.cancel')}
           </button>
           <button type="button" className="button is-danger" onClick={props.onDelete}>
-            Delete
+            {t('common.delete')}
           </button>
         </div>
       ) : null}

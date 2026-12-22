@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { board } from '../shared/test-data'
 import { FakeStorage } from '../../test/fake-storage'
 import { createServiceHarness } from '../../test/service-harness'
-import { BOARD_APPEARED } from './board-store'
+import { boardAppeared } from './board-store'
 
 const addCard = { type: 'card.add', columnId: 'col-todo', title: 'Plan the demo' } as const
 
@@ -48,8 +48,8 @@ describe('a store Orca answers as empty for a moment at start', () => {
     // Both reads said the store is empty, so an empty board is shown.
     expect((await h.service.load()).data.cards).toEqual([])
 
-    expect(await h.send(addCard)).toMatchObject({ ok: false, error: BOARD_APPEARED })
-    expect(await h.send(addCard)).toMatchObject({ ok: false, error: BOARD_APPEARED })
+    expect(await h.send(addCard)).toMatchObject({ ok: false, error: boardAppeared() })
+    expect(await h.send(addCard)).toMatchObject({ ok: false, error: boardAppeared() })
     await h.service.idle()
     expect(storage.writes()).toEqual([])
     expect(storage.values).toEqual(kept)
@@ -66,7 +66,7 @@ describe('a store Orca answers as empty for a moment at start', () => {
     expect((await h.service.load()).data.cards).toEqual([])
 
     expect((await h.send(addCard)).ok).toBe(false)
-    expect(await h.send(addCard)).toMatchObject({ ok: false, error: BOARD_APPEARED })
+    expect(await h.send(addCard)).toMatchObject({ ok: false, error: boardAppeared() })
     expect(storage.values).toEqual(kept)
   })
 

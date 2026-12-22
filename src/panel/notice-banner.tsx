@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { t } from '../shared/i18n'
 import { AlertIcon, CloseIcon, InfoIcon, LockIcon } from './icons'
 
 type Shown = {
@@ -31,7 +32,7 @@ function Notice(props: {
         <button
           type="button"
           className="icon-button notice-dismiss"
-          aria-label={props.tone === 'error' ? 'Dismiss error' : 'Dismiss notice'}
+          aria-label={props.tone === 'error' ? t('notice.dismissError') : t('notice.dismiss')}
           onClick={props.onDismiss}
         >
           <CloseIcon />
@@ -59,7 +60,7 @@ export function NoticeBanner({ hold, onDismissError, onDismissNotice, ...live }:
     return null
   }
   return (
-    <section className="notices" aria-label="Notices">
+    <section className="notices" aria-label={t('notice.label')}>
       {error === undefined ? null : (
         <Notice tone="error" icon={<AlertIcon />} onDismiss={onDismissError}>
           {error}
@@ -67,7 +68,7 @@ export function NoticeBanner({ hold, onDismissError, onDismissNotice, ...live }:
       )}
       {readOnly ? (
         <Notice tone="info" icon={<LockIcon />}>
-          <p className="notice-title">Read-only: changes are turned off.</p>
+          <p className="notice-title">{t('notice.readOnly')}</p>
           {notices.map((notice) => (
             <p key={notice}>{notice}</p>
           ))}

@@ -40,6 +40,16 @@ function invalid<T>(read: () => T): T {
   }
 }
 
+// The panel's language, which the worker has no way to learn itself.
+export const loadRequest = (raw: unknown): BoardRequests['board.load']['input'] =>
+  raw === undefined || raw === null
+    ? undefined
+    : invalid(() => {
+        const input = record(raw, 'The request')
+        onlyKeys(input, ['locale'])
+        return { locale: text(input.locale, 'The locale', 35) }
+      })
+
 const wholeNumber = (value: unknown, what: string): number =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
     ? value

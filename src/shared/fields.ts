@@ -1,4 +1,5 @@
 import { refuse } from './context'
+import { t } from './i18n'
 import { LIMITS } from './limits'
 
 // Entity ids never contain ':' because a run key joins them with it.
@@ -8,21 +9,21 @@ export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
 export function record(value: unknown, what: string): Record<string, unknown> {
-  return isRecord(value) ? value : refuse(`${what} must be an object.`)
+  return isRecord(value) ? value : refuse(t('field.object', { what }))
 }
 
 // Fields set to undefined count as absent, as they do once the command went through JSON.
 export function onlyKeys(value: Record<string, unknown>, allowed: readonly string[]): void {
   const extra = Object.keys(value).find((key) => value[key] !== undefined && !allowed.includes(key))
   if (extra !== undefined) {
-    refuse('The command has a field that is not allowed.')
+    refuse(t('field.notAllowed'))
   }
 }
 
 export function entityId(value: unknown, what: string): string {
   return typeof value === 'string' && ENTITY_ID.test(value)
     ? value
-    : refuse(`${what} is not a valid id.`)
+    : refuse(t('field.badId', { what }))
 }
 
 // ESC and the other control characters, and the marks that reorder text (bidi marks, embeddings,
@@ -46,8 +47,6 @@ export function hasControl(text: string, keep = ''): boolean {
   return false
 }
 
-export const CONTROL_REFUSAL = 'cannot contain control characters or text-direction marks.'
-
 function textOf(
   value: unknown,
   what: string,
@@ -56,16 +55,16 @@ function textOf(
   keep = ''
 ) {
   if (typeof value !== 'string') {
-    return refuse(`${what} must be text.`)
+    return refuse(t('field.text', { what }))
   }
   const text = normalize(value)
   if (!text) {
-    return refuse(`${what} cannot be empty.`)
+    return refuse(t('field.empty', { what }))
   }
   if (hasControl(text, keep)) {
-    return refuse(`${what} ${CONTROL_REFUSAL}`)
+    return refuse(t('field.control', { what }))
   }
-  return text.length > max ? refuse(`${what} is too long (at most ${max} characters).`) : text
+  return text.length > max ? refuse(t('field.tooLong', { what, max })) : text
 }
 
 // Single-line text: whitespace, newlines included, collapses to one space.
@@ -87,11 +86,11 @@ export const agentId = (value: unknown, what: string): string =>
 export function position(value: unknown): number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0
     ? value
-    : refuse('The position must be a whole number, zero or more.')
+    : refuse(t('field.position'))
 }
 
 export const flag = (value: unknown, what: string): boolean =>
-  typeof value === 'boolean' ? value : refuse(`${what} must be true or false.`)
+  typeof value === 'boolean' ? value : refuse(t('field.flag', { what }))
 
 export const optional = <T>(value: unknown, parse: (value: unknown) => T): T | undefined =>
   value === undefined ? undefined : parse(value)

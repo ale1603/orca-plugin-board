@@ -1,3 +1,4 @@
+import { t } from '../shared/i18n'
 import type { CommandReply, LoadReply } from '../shared/protocol'
 import type { BoardData } from '../shared/types'
 import type { Message } from './ui/toast-state'
@@ -80,7 +81,7 @@ export function reduceBoard(model: BoardModel, action: BoardAction): BoardModel 
       // A board already on screen stays; only the first load has nothing else to show.
       return model.data === undefined
         ? { ...model, status: 'failed', error: action.error }
-        : { ...model, error: `The board could not be reloaded. ${action.error}` }
+        : { ...model, error: t('board.reloadFailed', { reason: action.error }) }
     case 'retried':
       return { ...model, status: 'loading', error: undefined }
     case 'sent':

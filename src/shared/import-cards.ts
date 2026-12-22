@@ -1,5 +1,6 @@
 import { refuse, type Ctx } from './context'
 import { LIMITS } from './limits'
+import { t } from './i18n'
 import { findColumn } from './lookup'
 import type { BoardData, Card, CardLink } from './types'
 
@@ -23,7 +24,7 @@ export function importCards(
   })
   const room = LIMITS.cards - data.cards.length
   if (fresh.length > room) {
-    refuse(`The board has room for ${Math.max(room, 0)} more cards (at most ${LIMITS.cards}).`)
+    refuse(t('refuse.importRoom', { n: Math.max(room, 0), max: LIMITS.cards }))
   }
   const made = fresh.map((entry) => ({
     entry,

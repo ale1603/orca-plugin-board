@@ -1,3 +1,5 @@
+import { t, type MessageKey } from '../shared/i18n'
+
 // Typing a title or a name in place: what Enter, Escape and leaving the field do. Lengths are
 // counted the way the worker counts them, on the text it would keep.
 
@@ -14,8 +16,7 @@ export function measure(text: string, max: number): Measure {
   return { length, max, near: length >= max - COUNTER_MARGIN, over: length > max }
 }
 
-export const tooLongText = (what: string, max: number): string =>
-  `${what} is too long (at most ${max} characters).`
+export const tooLongText = (key: MessageKey, max: number): string => t(key, { max })
 
 // A column's quick add. It stays open after Enter for the next title. Leaving it creates what was
 // typed, so typed text is never lost; a title the worker refuses comes back into an empty field.
@@ -74,7 +75,7 @@ export function editOutcome(
   draft: string,
   initial: string,
   end: EditEnd,
-  limit: { what: string; max: number }
+  limit: { tooLong: MessageKey; max: number }
 ): EditOutcome {
   const text = cleanText(draft)
   if (end === 'escape' || text === cleanText(initial)) {
@@ -85,7 +86,7 @@ export function editOutcome(
     return end === 'blur' ? { kind: 'close' } : { kind: 'stay' }
   }
   if (text.length > limit.max) {
-    return { kind: 'stay', problem: tooLongText(limit.what, limit.max) }
+    return { kind: 'stay', problem: tooLongText(limit.tooLong, limit.max) }
   }
   return { kind: 'send', text }
 }

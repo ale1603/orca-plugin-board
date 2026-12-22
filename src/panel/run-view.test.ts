@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { applyCommand } from '../shared/commands'
 import { board, run, testContext, withRules, rule } from '../shared/test-data'
 import type { BoardData, RunState } from '../shared/types'
-import { DISMISS_HELP, historyOf, retryOf, RUN_HELP, runChip, runNews } from './run-view'
+import { dismissHelp, historyOf, retryOf, runChip, runHelp, runNews } from './run-view'
 
 const STATES: RunState[] = [
   'queued',
@@ -38,8 +38,8 @@ describe('runChip', () => {
       state: 'running',
       text: [
         'Review: Failed. The agent is not installed.',
-        `Risks: Running. ${RUN_HELP.running}`,
-        `A deleted rule: Queued. ${RUN_HELP.queued}`
+        `Risks: Running. ${runHelp('running')}`,
+        `A deleted rule: Queued. ${runHelp('queued')}`
       ].join('\n')
     })
   })
@@ -117,13 +117,13 @@ describe('historyOf', () => {
     )
     expect(rows.map((row) => [row.run.state, row.column, row.dismiss])).toEqual([
       ['dismissed', 'A deleted column', undefined],
-      ['unknown', 'Review', DISMISS_HELP.finished],
-      ['failed', 'Review', DISMISS_HELP.finished],
-      ['done', 'Review', DISMISS_HELP.finished],
-      ['needs-you', 'Review', DISMISS_HELP['in-flight']],
-      ['running', 'Review', DISMISS_HELP['in-flight']],
-      ['launching', 'Review', DISMISS_HELP['in-flight']],
-      ['queued', 'Review', DISMISS_HELP.queued]
+      ['unknown', 'Review', dismissHelp('finished')],
+      ['failed', 'Review', dismissHelp('finished')],
+      ['done', 'Review', dismissHelp('finished')],
+      ['needs-you', 'Review', dismissHelp('in-flight')],
+      ['running', 'Review', dismissHelp('in-flight')],
+      ['launching', 'Review', dismissHelp('in-flight')],
+      ['queued', 'Review', dismissHelp('queued')]
     ])
     expect(rows.map((row) => row.retry !== undefined)).toEqual([
       false,

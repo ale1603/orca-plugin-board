@@ -1,21 +1,20 @@
+import { t } from '../shared/i18n'
 import { ORCA_STORAGE } from '../shared/limits'
 import type { BoardData } from '../shared/types'
 import { bytesOf, fitBoard, type SaveKind } from './board-budget'
 import { CURRENT_VERSION, migrateBoard, MIGRATIONS, type Migrations } from './board-migrate'
 import { parseBoard } from './board-parse'
 import { DESCRIPTION_PREFIX, DescriptionStore, type DescriptionOrder } from './description-store'
-import { attempt, failure, type Failure, type StoragePort } from './storage-port'
+import { attempt, attemptText, failure, type Failure, type StoragePort } from './storage-port'
 
 export type { StoragePort } from './storage-port'
 
 const BOARD_KEY = 'board'
 const CORRUPT_PREFIX = 'board.corrupt-'
-export const NOT_LOADED = 'The board has not been loaded yet.'
-export const NEWER_VERSION =
-  'This board was saved by a newer version of the plugin. Update the plugin to open it; until then it is not shown and nothing is changed.'
-const UNREADABLE = 'Could not read the saved board. Try again.'
-export const BOARD_APPEARED =
-  'The saved board could not be read when the plugin started, so nothing was changed. Turn the plugin off and on under Settings → Plugins to open it.'
+export const notLoaded = (): string => t('store.notLoaded')
+export const newerVersion = (): string => t('notice.newerVersion')
+const unreadable = (): string => attemptText('storage.readBoard')
+export const boardAppeared = (): string => t('store.appeared')
 
 // What the panel should tell the person about how the board came to be.
 export type BoardNotice =
@@ -38,10 +37,10 @@ export const defaultBoard = (): BoardData => ({
   version: CURRENT_VERSION,
   revision: 0,
   columns: [
-    { id: 'col-todo', name: 'Todo', rules: [] },
-    { id: 'col-doing', name: 'Doing', rules: [] },
-    { id: 'col-review', name: 'Review', rules: [] },
-    { id: 'col-done', name: 'Done', rules: [] }
+    { id: 'col-todo', name: t('default.todo'), rules: [] },
+    { id: 'col-doing', name: t('default.doing'), rules: [] },
+    { id: 'col-review', name: t('default.review'), rules: [] },
+    { id: 'col-done', name: t('default.done'), rules: [] }
   ],
   cards: [],
   runs: []
@@ -55,7 +54,7 @@ export class BoardStore {
   readonly #migrations: Migrations
   readonly #descriptions: DescriptionStore
   // Why writes are refused right now; undefined when they are allowed.
-  #blocked: string | undefined = NOT_LOADED
+  #blocked: string | undefined = notLoaded()
   #revision = 0
   // A damaged board was replaced this session; its cards' descriptions are kept for now.
   #recovered = false
@@ -77,16 +76,16 @@ export class BoardStore {
   }
 
   async load(): Promise<LoadResult> {
-    this.#blocked = NOT_LOADED
+    this.#blocked = notLoaded()
     this.#recovered = false
     this.#fresh = false
-    const read = await attempt('read the saved board', () => this.#storage.get(BOARD_KEY))
+    const read = await attempt('storage.readBoard', () => this.#storage.get(BOARD_KEY))
     if (!read.ok) {
       return read
     }
     const stored = read.value
     if (stored === null || stored === undefined) {
-      const listed = await attempt('read the saved board', () => this.#storage.keys())
+      const listed = await attempt('storage.readBoard', () => this.#storage.keys())
       if (!listed.ok) {
         return listed
       }
@@ -100,7 +99,7 @@ export class BoardStore {
             key.startsWith(CORRUPT_PREFIX)
         )
       ) {
-        return failure(UNREADABLE, 'storage answered no board, but other keys of the board exist')
+        return failure(unreadable(), 'storage answered no board, but other keys of the board exist')
       }
       this.#fresh = true
       this.#open(0)
@@ -108,7 +107,7 @@ export class BoardStore {
     }
     const migrated = migrateBoard(stored, this.#migrations)
     if (migrated.kind === 'newer') {
-      this.#blocked = NEWER_VERSION
+      this.#blocked = newerVersion()
       const notice = { kind: 'newer-version', version: migrated.version } as const
       return { ok: true, data: defaultBoard(), readOnly: true, notice }
     }
@@ -136,9 +135,7 @@ export class BoardStore {
     const backupKey = `${CORRUPT_PREFIX}${this.#now()}`
     let kept = bytesOf(stored) <= ORCA_STORAGE.valueBytes
     if (kept) {
-      const copied = await attempt('keep a copy of the damaged board', () =>
-        this.#storage.set(backupKey, stored)
-      )
+      const copied = await attempt('storage.keepCopy', () => this.#storage.set(backupKey, stored))
       if (copied.ok) {
         await this.#dropOldCopies(backupKey)
       } else if (/exceeds/.test(copied.detail ?? '')) {
@@ -159,10 +156,10 @@ export class BoardStore {
   }
 
   async #dropOldCopies(keep: string): Promise<void> {
-    const listed = await attempt('list the saved keys', () => this.#storage.keys())
+    const listed = await attempt('storage.listKeys', () => this.#storage.keys())
     for (const key of listed.ok ? listed.value : []) {
       if (key.startsWith(CORRUPT_PREFIX) && key !== keep) {
-        await attempt('delete an old copy', () => this.#storage.delete(key))
+        await attempt('storage.deleteCopy', () => this.#storage.delete(key))
       }
     }
   }
@@ -178,7 +175,7 @@ export class BoardStore {
     }
     const checked = parseBoard(data)
     if (!checked.ok) {
-      return failure(`The board was not saved because it is not valid: ${checked.error}`)
+      return failure(t('store.invalid', { reason: checked.error }))
     }
     const fitted = fitBoard({ ...checked.data, revision: this.#revision + 1 }, kind)
     if (!fitted.ok) {
@@ -186,17 +183,17 @@ export class BoardStore {
     }
     const next = fitted.data
     if (this.#fresh) {
-      const again = await attempt('save the board', () => this.#storage.get(BOARD_KEY))
+      const again = await attempt('storage.saveBoard', () => this.#storage.get(BOARD_KEY))
       if (!again.ok) {
         return again
       }
       if (again.value !== null && again.value !== undefined) {
         // Both reads at load were answered as empty: writing now would replace the real board.
-        this.#blocked = BOARD_APPEARED
-        return failure(BOARD_APPEARED, 'the board was missing at load and is there now')
+        this.#blocked = boardAppeared()
+        return failure(boardAppeared(), 'the board was missing at load and is there now')
       }
     }
-    const written = await attempt('save the board', () => this.#storage.set(BOARD_KEY, next))
+    const written = await attempt('storage.saveBoard', () => this.#storage.set(BOARD_KEY, next))
     if (!written.ok) {
       // Orca refuses to write a store it cannot read: the next save looks again.
       return written

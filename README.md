@@ -83,6 +83,12 @@ tagged (`orca plugin release-entry .` prints the real ones).
 - A run is started at most once. If Orca or the plugin restarts in the middle of a start, the run
   shows as unknown with a retry button; it is never started again on its own.
 
+## Language
+
+The panel is in English or Spanish, following Orca's language; any other language shows English. A
+new board's default columns are named in that language. What you saved (column and card names, past
+runs' messages) stays as you wrote it.
+
 ## What it can do, and why
 
 The plugin has a worker (`execution: "trusted-worker"`): Node.js code that Orca runs outside the

@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { t } from '../shared/i18n'
 import { LIMITS } from '../shared/limits'
 import type { Rule } from '../shared/types'
 import { focusSoon, useNewMessage, type BoardActions } from './actions'
@@ -20,10 +21,7 @@ import { usePickTargets } from './use-pick-targets'
 // The form's key for a rule not yet added.
 const NEW = ''
 
-const FULL = `A column holds at most ${LIMITS.rulesPerColumn} rules.`
-
-const STALE =
-  'This rule was changed elsewhere, so your unsaved edit was dropped. The form shows the rule as it is now.'
+const full = (): string => t('rules.full', { max: LIMITS.rulesPerColumn })
 
 // What was typed in a form, and the rule as it was when the typing began (none for a new rule).
 type Kept = { draft: RuleDraft; base: Rule | undefined }
@@ -54,7 +52,7 @@ export function RulesDialog({
     return null
   }
   const rule = column.rules.find((entry) => entry.id === editing)
-  const full = column.rules.length >= LIMITS.rulesPerColumn
+  const isFull = column.rules.length >= LIMITS.rulesPerColumn
   const status = (
     <p className="dialog-status" role="status">
       {message.text}
@@ -72,7 +70,7 @@ export function RulesDialog({
       return false
     }
     forget(key)
-    actions.tell(STALE)
+    actions.tell(t('rules.stale'))
     return true
   }
 
@@ -85,13 +83,13 @@ export function RulesDialog({
   if (editing === undefined) {
     return (
       <Dialog
-        title={`Rules of ${column.name}`}
-        description={`Each rule that is on starts its agent on every card moved into ${column.name}, one card at a time. A rule turned off starts nothing, and its queued runs are skipped.`}
+        title={t('column.rulesOf', { name: column.name })}
+        description={t('rules.intro', { name: column.name })}
         onClose={onClose}
         actions={
           <>
             <button type="button" className="button" onClick={onClose}>
-              Close
+              {t('common.close')}
             </button>
             {/* Keyed apart from the form's submit button: React must not turn this very button
                 into a submit while its click is still being handled. */}
@@ -101,11 +99,11 @@ export function RulesDialog({
               className="button is-primary"
               data-rules-add=""
               data-autofocus=""
-              aria-disabled={full ? 'true' : undefined}
-              title={full ? FULL : undefined}
-              onClick={() => (full ? actions.tell(FULL) : open(NEW))}
+              aria-disabled={isFull ? 'true' : undefined}
+              title={isFull ? full() : undefined}
+              onClick={() => (isFull ? actions.tell(full()) : open(NEW))}
             >
-              Add rule
+              {t('rules.add')}
             </button>
           </>
         }
@@ -159,12 +157,12 @@ export function RulesDialog({
 
   return (
     <Dialog
-      title={rule ? `Edit ${rule.name}` : `New rule in ${column.name}`}
+      title={rule ? t('rules.edit', { name: rule.name }) : t('rules.newIn', { name: column.name })}
       onClose={() => leave(true)}
       actions={
         <>
           <button type="button" className="button" onClick={() => leave(false)}>
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             key="save"
@@ -173,7 +171,7 @@ export function RulesDialog({
             className="button is-primary"
             aria-disabled={busy ? 'true' : undefined}
           >
-            {rule ? 'Save' : 'Add rule'}
+            {rule ? t('common.save') : t('rules.add')}
           </button>
         </>
       }

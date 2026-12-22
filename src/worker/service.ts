@@ -1,15 +1,16 @@
 import { applyCommand } from '../shared/commands'
 import type { CommandReply, CommandRequest, LoadReply, PickTargets } from '../shared/protocol'
 import type { GitlabItem } from '../shared/gitlab'
+import { resolveLang, setLang, t } from '../shared/i18n'
 import type { BoardData } from '../shared/types'
 import type { SaveKind } from './board-budget'
 import { BoardState } from './board-state'
-import { NOT_LOADED, type BoardStore } from './board-store'
+import { defaultBoard, notLoaded, type BoardStore } from './board-store'
 import type { DescriptionOrder } from './description-store'
 import { errorText } from './error-text'
 import type { HostPort } from './host-port'
 import { IssueImport, type ImportReply } from './issue-import'
-import { CARD_NOT_FOUND, describeNotice, STOPPING, UNEXPECTED } from './notices'
+import { cardNotFound, describeNotice, stopping, unexpected } from './notices'
 import type { AgentStatusEvent, WorkspaceRemovedEvent } from './orca-worker'
 import { pickTargets } from './pick-targets'
 import { RequestError } from './request-input'
@@ -117,7 +118,7 @@ export class BoardService {
     state.notices = loaded.notice ? [describeNotice(loaded.notice)] : []
     if (loaded.readOnly) {
       this.#newerVersion = loaded.notice?.kind === 'newer-version'
-      state.readOnly = state.notices[0] ?? 'The board is read-only.'
+      state.readOnly = state.notices[0] ?? t('service.readOnly')
       return true
     }
     state.readOnly = undefined
@@ -136,10 +137,14 @@ export class BoardService {
 
   // Rejects while the board has never been read, with the reason: the panel then says it could not
   // be loaded and offers to try again, where an empty board would look like lost cards.
-  async load(): Promise<LoadReply> {
-    if (!(await this.start())) {
-      throw new RequestError('action_failed', this.#state.readOnly ?? NOT_LOADED)
+  async load(locale?: string): Promise<LoadReply> {
+    if (locale !== undefined) {
+      setLang(resolveLang(locale))
     }
+    if (!(await this.start())) {
+      throw new RequestError('action_failed', this.#state.readOnly ?? notLoaded())
+    }
+    await this.#localizeNewBoard()
     // Runs that ended without a word (a terminal closed) are noticed when the panel opens.
     this.#runs.refresh()
     const { data, readOnly, notices } = this.#state
@@ -150,6 +155,17 @@ export class BoardService {
       notices: [...notices],
       epoch: this.#epoch
     }
+  }
+
+  // A board nobody has saved yet was built before the panel said its language: its default
+  // columns are named again in it. Saving bumps the revision, so a board in use is never touched.
+  #localizeNewBoard(): Promise<void> {
+    return this.#state.serial(async () => {
+      const state = this.#state
+      if (state.data.revision === 0 && state.readOnly === undefined) {
+        state.data = defaultBoard()
+      }
+    })
   }
 
   // A notice the person has read is not sent again; the reason the board is read-only always is.
@@ -172,7 +188,7 @@ export class BoardService {
       return await this.#state.serial(async () => {
         const state = this.#state
         if (state.stopped) {
-          return refused(STOPPING)
+          return refused(stopping())
         }
         if (state.readOnly !== undefined) {
           return refused(state.readOnly)
@@ -193,7 +209,7 @@ export class BoardService {
       })
     } catch (error) {
       this.#log(`A command failed: ${errorText(error)}`)
-      return refused(UNEXPECTED)
+      return refused(unexpected())
     }
   }
 
@@ -211,10 +227,10 @@ export class BoardService {
   async getDescription(cardId: string): Promise<{ ok: true; text: string } | Failure> {
     await this.start()
     if (!this.#loaded) {
-      return failure(this.#state.readOnly ?? NOT_LOADED)
+      return failure(this.#state.readOnly ?? notLoaded())
     }
     if (!this.#state.data.cards.some((card) => card.id === cardId)) {
-      return failure(CARD_NOT_FOUND)
+      return failure(cardNotFound())
     }
     const read = await this.#store.getDescription(cardId)
     return read.ok ? { ok: true, text: read.text } : read
@@ -235,13 +251,13 @@ export class BoardService {
           return failure(state.readOnly)
         }
         if (!state.data.cards.some((card) => card.id === cardId)) {
-          return failure(CARD_NOT_FOUND)
+          return failure(cardNotFound())
         }
         return await this.#store.setDescription(cardId, text, order)
       })
     } catch (error) {
       this.#log(`A description was not saved: ${errorText(error)}`)
-      return failure(UNEXPECTED)
+      return failure(unexpected())
     }
   }
 
@@ -255,7 +271,7 @@ export class BoardService {
       return await this.#imports.run(columnId, items)
     } catch (error) {
       this.#log(`An import failed: ${errorText(error)}`)
-      return failure(UNEXPECTED)
+      return failure(unexpected())
     }
   }
 

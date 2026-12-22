@@ -131,17 +131,752 @@ function createHostPort(host) {
 // src/worker/system-port.ts
 import { execFile } from "node:child_process";
 import { readFile } from "node:fs/promises";
+
+// src/shared/messages/en-core.ts
+var enCore = {
+  // the default columns of a new board
+  "default.todo": "Todo",
+  "default.doing": "Doing",
+  "default.review": "Review",
+  "default.done": "Done",
+  // refusals of a command
+  "refuse.cardsFull": "The board is full (at most {max} cards).",
+  "refuse.noSlotInColumn": "That position does not exist in the column.",
+  "refuse.cardThere": "The card is already there.",
+  "refuse.cardBusy": "This card has a run in progress. Dismiss it under Runs in the card first.",
+  "refuse.columnExists": "A column with that name already exists.",
+  "refuse.columnsFull": "The board is full (at most {max} columns).",
+  "refuse.noSlotOnBoard": "That position does not exist on the board.",
+  "refuse.columnThere": "The column is already there.",
+  "refuse.lastColumn": "The last column cannot be deleted.",
+  "refuse.moveIntoDeleted": "The cards cannot be moved into the column being deleted.",
+  "refuse.ruleExists": "This column already has a rule with that name.",
+  "rules.full": "A column holds at most {max} rules.",
+  "refuse.nothingToUpdate": "There is nothing to update.",
+  "refuse.runNotFound": "Run not found.",
+  "refuse.retryState": "Only failed or unknown runs can be retried.",
+  "refuse.retryRuleOff": "The rule is off; turn it on to retry.",
+  "refuse.alreadyRetried": "This run was already retried.",
+  "refuse.alreadyDismissed": "This run is already dismissed.",
+  "refuse.cardNotFound": "Card not found.",
+  "refuse.columnNotFound": "Column not found.",
+  "refuse.ruleNotFound": "Rule not found.",
+  "refuse.queueFull": "Too many queued runs; dismiss some or wait.",
+  "refuse.importRoom": "The board has room for {n} more cards (at most {max}).",
+  // checks of a field; {what} is one of the subjects below
+  "field.object": "{what} must be an object.",
+  "field.notAllowed": "The command has a field that is not allowed.",
+  "field.badId": "{what} is not a valid id.",
+  "field.text": "{what} must be text.",
+  "field.empty": "{what} cannot be empty.",
+  "field.control": "{what} cannot contain control characters or text-direction marks.",
+  "field.tooLong": "{what} is too long (at most {max} characters).",
+  "field.position": "The position must be a whole number, zero or more.",
+  "field.flag": "{what} must be true or false.",
+  "field.webAddress": "{what} must be a web address of at most {max} characters.",
+  "field.httpAddress": "{what} must be an http or https address.",
+  "subject.cardLink": "The card link",
+  "subject.cardLinkName": "The card link name",
+  "subject.column": "The column",
+  "subject.card": "The card",
+  "subject.rule": "The rule",
+  "subject.cardTitle": "The card title",
+  "subject.columnName": "The column name",
+  "subject.ruleName": "The rule name",
+  "subject.agent": "The agent",
+  "subject.prompt": "The prompt",
+  "subject.enabled": "The enabled setting",
+  "subject.nameTemplate": "The name template",
+  "subject.workspace": "The workspace",
+  "subject.project": "The project",
+  "subject.host": "The host",
+  "subject.ruleTarget": "The rule target",
+  "subject.command": "The command",
+  "subject.run": "The run",
+  "subject.description": "The description",
+  "template.onlyTitle": "The name template only supports {title}.",
+  "target.mustBe": "The rule target must run in an existing workspace or a new one.",
+  "command.unknown": "Unknown command.",
+  // worker: the board's notices, reasons and failures
+  "notice.newerVersion": "This board was saved by a newer version of the plugin. Update the plugin to open it; until then it is not shown and nothing is changed.",
+  "notice.recoveredNoCopy": "The saved board was damaged ({reason}) and there was no room to keep a copy. A new board was started.",
+  "notice.recovered": 'The saved board was damaged ({reason}). A copy is kept under "{key}" and a new board was started.',
+  "notice.runsDroppedOne": "A queued run was dropped because its card or column no longer exists.",
+  "notice.runsDroppedMany": "{n} queued runs were dropped because their card or column no longer exists.",
+  "notice.unverifiedRuns": "Orca did not give the full list of its workspaces, so runs that were running keep that state. Dismiss the ones that have ended.",
+  "notice.stopping": "The plugin is shutting down.",
+  "notice.unexpected": "The board hit an unexpected error. Try again.",
+  "store.notLoaded": "The board has not been loaded yet.",
+  "store.appeared": "The saved board could not be read when the plugin started, so nothing was changed. Turn the plugin off and on under Settings \u2192 Plugins to open it.",
+  "store.invalid": "The board was not saved because it is not valid: {reason}",
+  "service.readOnly": "The board is read-only.",
+  "budget.fullAdd": "The board is full. Delete cards or rules you no longer need, then try again.",
+  "budget.fullEdit": "The board is too large to save this change. Delete cards you no longer need, then try again.",
+  "descStore.noRoom": "There is no room left for descriptions. Shorten or delete some, then try again.",
+  "descStore.damaged": "The saved description is damaged.",
+  "descStore.badSeq": "The description save number is not valid.",
+  "storage.failed": "Could not {what}. Try again.",
+  "storage.readBoard": "read the saved board",
+  "storage.keepCopy": "keep a copy of the damaged board",
+  "storage.listKeys": "list the saved keys",
+  "storage.deleteCopy": "delete an old copy",
+  "storage.saveBoard": "save the board",
+  "storage.readDescription": "read the description",
+  "storage.saveDescription": "save the description",
+  "storage.deleteDescription": "delete the description",
+  "storage.deleteOld": "delete an old description",
+  "storage.readOne": "read a description",
+  // worker: runs
+  "run.outcomeUnknown": "The agent finished, but Orca did not say whether it succeeded.",
+  "run.outcome": 'The agent ended with outcome "{outcome}".',
+  "run.workspaceRemoved": "The workspace was removed.",
+  "run.pluginStopped": "The plugin stopped while this run was starting; the agent may or may not have started. Retry if it did not.",
+  "run.terminalGone": "The terminal or workspace of this run no longer exists.",
+  "run.ruleDisabled": "Rule disabled",
+  "run.cardRemoved": "Card removed",
+  "launch.retryLater": "Retry in a moment.",
+  "launch.retryIn": "Retry in {s} s.",
+  "launch.unknown": "Orca did not confirm whether the agent started ({code}). Check Orca, then retry if it did not.",
+  "launch.notPermitted": "Orca did not allow this plugin to start agents. Check the plugin's permissions in Orca, then retry.",
+  "launch.rateLimited": "Orca is limiting how fast the plugin may call it. {retry}",
+  "launch.unknownAgent": 'Orca does not know the agent "{agent}". Fix the agent in the rule, then retry.',
+  "launch.setupScript": "This project's setup script needs a decision in Orca. Create a workspace in that project from Orca once and choose what to do with the script, then retry.",
+  "launch.noWorkspace": "The workspace of this rule no longer exists. Pick another one in the rule, then retry.",
+  "launch.noProject": "The project of this rule no longer exists. Pick another one in the rule, then retry.",
+  "launch.failed": "Orca could not start the agent: {reason}",
+  // worker: GitLab
+  "glab.notFound": "glab was not found. Install the GitLab CLI and sign in with it, then try again.",
+  "glab.timeout": "GitLab did not answer within {s} seconds. Check the connection and try again.",
+  "glab.refused": "GitLab refused the request: {line}",
+  "glab.failed": "glab failed. Try again.",
+  "gitlab.badHost": "The GitLab host is not a valid host name.",
+  "gitlab.needSearch": "Type a search, paste an issue address, or tick \u201COnly issues assigned to me\u201D.",
+  "gitlab.notJson": "GitLab answered with something that is not JSON.",
+  "gitlab.gone": "Those issues are no longer listed. Search again.",
+  "import.noText": "{n} of the cards were added without their text. {reason}"
+  // @end
+};
+
+// src/shared/messages/en-panel.ts
+var enPanel = {
+  // board, columns, cards
+  "board.label": "Board",
+  "board.columns": "Columns",
+  "board.readOnly": "The board is read-only: changes are turned off.",
+  "common.cancel": "Cancel",
+  "limit.columnName": "The column name is too long (at most {max} characters).",
+  "limit.cardTitle": "The card title is too long (at most {max} characters).",
+  "limit.description": "The description is too long (at most {max} characters).",
+  "addColumn.nameLabel": "New column name",
+  "addColumn.placeholder": "Column name",
+  "addColumn.hint": "Enter to add, Esc to cancel",
+  "addColumn.add": "Add column",
+  "menu.rename": "Rename",
+  "menu.moveLeft": "Move left",
+  "menu.moveRight": "Move right",
+  "menu.rules": "Rules\u2026",
+  "menu.deleteColumn": "Delete column\u2026",
+  "menu.firstColumn": "It is the first column.",
+  "menu.lastColumn": "It is the last column.",
+  "menu.keepOneColumn": "A board keeps at least one column.",
+  "menu.columnActions": "{name} column actions",
+  "menu.cardActions": "Actions for {title}",
+  "menu.deleteCard": "Delete card\u2026",
+  "deleteCard.title": "Delete the card?",
+  "deleteCard.body": "Its description and run history go with it.",
+  "deleteCard.queuedOne": "Its queued run is dropped.",
+  "deleteCard.queuedMany": "Its {n} queued runs are dropped.",
+  "deleteCard.confirm": "Delete card",
+  "column.cardsOne": "{n} card",
+  "column.cardsMany": "{n} cards",
+  "column.countOf": "{n} of {total}",
+  "column.shownOf": "{n} of {total} cards shown",
+  "column.nameLabel": "Column name",
+  "column.rulesOf": "Rules of {name}",
+  "column.noCards": "No cards",
+  "column.noMatch": "No cards match",
+  "column.cardsLabel": "{name} cards",
+  "rules.countOne": "{n} rule",
+  "rules.countMany": "{n} rules",
+  "rules.offOne": "{n} off",
+  "rules.offMany": "{n} off",
+  "card.draggable": "draggable card",
+  "card.titleLabel": "Card title",
+  "search.placeholder": "Search cards",
+  "search.clear": "Clear search",
+  "search.import": "Import issues",
+  "search.nothing": "No cards match",
+  "drag.position": "Column {column}, position {position} of {count}.",
+  "drag.positionShown": "Column {column}, position {position} of {count} shown.",
+  "drag.theCard": "The card",
+  "drag.pickedUp": "Picked up {title}. {where}",
+  "drag.dropped": "Dropped {title}. {where}",
+  "drag.cancelled": "Move cancelled. {title} is back. {where}",
+  "drag.gone": "Move cancelled: {title} changed on the board meanwhile.",
+  "drag.readOnly": "The board is read-only, so cards cannot be moved.",
+  "drag.busy": "The last change is still being saved. Try again in a moment.",
+  "drag.instructions": "To move the card, press Space, then the arrow keys. Press Space to drop it or Escape to cancel. F2 renames it, Delete deletes it, Shift+F10 opens its menu, Enter opens its details.",
+  // drawer, description, runs
+  "common.tryAgain": "Try again",
+  "common.retry": "Retry",
+  "common.dismiss": "Dismiss",
+  "drawer.inThisColumn": "The card is in this column.",
+  "drawer.column": "Column",
+  "drawer.columnMenu": "Column: {name}",
+  "drawer.close": "Close card",
+  "drawer.closeTitle": "Close (Escape)",
+  "drawer.runs": "Runs",
+  "desc.saving": "Saving\u2026",
+  "desc.saved": "Saved",
+  "desc.failed": "Could not save",
+  "desc.heading": "Description",
+  "desc.loading": "Loading the description\u2026",
+  "desc.loadFailed": "The description could not be loaded. {reason}",
+  "desc.view": "Description view",
+  "desc.write": "Write",
+  "desc.preview": "Preview",
+  "desc.placeholder": "Notes, steps, links. Markdown works.",
+  "desc.empty": "Nothing written yet.",
+  "desc.previewLabel": "Description preview",
+  "runs.none": "No runs yet.",
+  "runs.retryN": "retry {n}",
+  "run.label.queued": "Queued",
+  "run.label.launching": "Launching",
+  "run.label.running": "Running",
+  "run.label.needs-you": "Needs you",
+  "run.label.done": "Done",
+  "run.label.failed": "Failed",
+  "run.label.unknown": "Unknown",
+  "run.label.dismissed": "Dismissed",
+  "run.help.queued": "Waiting for its turn: a rule runs one card at a time.",
+  "run.help.launching": "Asking Orca to start the agent.",
+  "run.help.running": "The agent was started. This changes when Orca reports on it; if it stays after the agent is done, dismiss it.",
+  "run.help.needs-you": "The agent is blocked or waiting for you.",
+  "run.help.done": "The agent finished and reported success.",
+  "run.help.failed": "The run did not succeed.",
+  "run.help.unknown": "The board cannot tell how this run ended.",
+  "run.help.dismissed": "The board no longer follows this run.",
+  "run.dismiss.queued": "Takes it out of the queue.",
+  "run.dismiss.in-flight": "The board stops following it; the agent keeps going in Orca, and the rule's next queued card can start.",
+  "run.dismiss.finished": "Hides it from the card.",
+  "run.deletedRule": "A deleted rule",
+  "run.deletedColumn": "A deleted column",
+  "run.deletedCard": "A deleted card",
+  "notice.dismissError": "Dismiss error",
+  "notice.dismiss": "Dismiss notice",
+  "notice.label": "Notices",
+  "notice.readOnly": "Read-only: changes are turned off.",
+  "state.loading": "Loading the board\u2026",
+  "state.loadFailed": "The board could not be loaded",
+  "state.newerVersion": "Update the plugin to open this board",
+  "quickAdd.addTo": "Add card to {name}",
+  "quickAdd.add": "Add card",
+  "quickAdd.newIn": "New card in {name}",
+  "quickAdd.hint": "Enter to add, Esc to close",
+  // the panel's own messages
+  "bridge.notInOrca": "The board runs only inside Orca.",
+  "bridge.timeout": "The board did not answer in time.",
+  "bridge.unavailable": "The board could not start. Reopen the panel to try again.",
+  "bridge.generic": "Something went wrong. Try again.",
+  "board.timedOut": "The change may have been made; the board was reloaded.",
+  "board.reloadFailed": "The board could not be reloaded. {reason}",
+  "search.matchNone": "No cards match.",
+  "search.matchOne": "{n} card matches.",
+  "search.matchMany": "{n} cards match.",
+  "desc.notSaved": "The description was not saved. {reason}",
+  "toast.label": "Messages",
+  "toast.dismiss": "Dismiss message",
+  "delColumn.title": "Delete the column \u201C{name}\u201D?",
+  "delColumn.empty": "It has no cards.",
+  "delColumn.holdsOne": "It holds {n} card. Choose what happens to it.",
+  "delColumn.holdsMany": "It holds {n} cards. Choose what happens to them.",
+  "delColumn.confirm": "Delete column",
+  "delColumn.choice": "What happens to the cards",
+  "delColumn.moveOne": "Move the card to",
+  "delColumn.moveMany": "Move the {n} cards to",
+  "delColumn.target": "Column to move the cards to",
+  "delColumn.deleteOne": "Delete the card too",
+  "delColumn.deleteMany": "Delete the {n} cards too",
+  "delColumn.rulesOne": "Its {n} rule goes with it.",
+  "delColumn.rulesMany": "Its {n} rules go with it.",
+  "delColumn.droppedOne": "{n} queued run is dropped.",
+  "delColumn.droppedMany": "{n} queued runs are dropped.",
+  "delColumn.queuesOne": "Moving the cards into {to} queues {n} run of its rules.",
+  "delColumn.queuesMany": "Moving the cards into {to} queues {n} runs of its rules.",
+  // shared buttons
+  "common.close": "Close",
+  "common.save": "Save",
+  "common.delete": "Delete"
+  // @end
+};
+
+// src/shared/messages/en-rules.ts
+var enRules = {
+  // import dialog
+  "import.addedOne": "Added {n} card.",
+  "import.addedMany": "Added {n} cards.",
+  "import.skipped": "{n} already on the board.",
+  "import.title": "Import GitLab issues",
+  "import.description": "Finds open issues with the GitLab CLI (glab). The cards you pick are added at the foot of a column and start none of its rules: move a card to start them.",
+  "import.importN": "Import {n}",
+  "import.import": "Import",
+  "import.host": "GitLab host (optional)",
+  "import.query": "Search, or paste an issue address",
+  "import.mine": "Only issues assigned to me",
+  "import.searching": "Searching\u2026",
+  "import.search": "Search",
+  "import.none": "No open issues found.",
+  "import.found": "Issues found",
+  "import.onBoard": "On the board",
+  "import.truncated": "Only the first 20 are shown. Narrow the search to see others.",
+  "import.column": "Add to column",
+  // rules dialog and list
+  "rules.stale": "This rule was changed elsewhere, so your unsaved edit was dropped. The form shows the rule as it is now.",
+  "rules.intro": "Each rule that is on starts its agent on every card moved into {name}, one card at a time. A rule turned off starts nothing, and its queued runs are skipped.",
+  "rules.add": "Add rule",
+  "rules.edit": "Edit {name}",
+  "rules.newIn": "New rule in {name}",
+  "rules.none": "No rules yet.",
+  "rules.on": "On",
+  "rules.off": "Off",
+  "rules.editNamed": "Edit {name}",
+  "rules.deleteNamed": "Delete {name}",
+  "rules.deleteAsk": "Delete {name}?",
+  "rules.deleteThis": "Delete this rule?",
+  "rules.queuedOne": "Its queued run is dropped.",
+  "rules.queuedMany": "Its {n} queued runs are dropped.",
+  // rule form
+  "ruleForm.workspaceId": "The workspace id",
+  "ruleForm.projectId": "The project id",
+  "ruleForm.loading": "Loading\u2026",
+  "ruleForm.chooseWorkspace": "Choose a workspace",
+  "ruleForm.chooseProject": "Choose a project",
+  "ruleForm.notListed": "{id} (not listed by Orca)",
+  "ruleForm.workspacesFailed": "Orca could not list workspaces; type the id.",
+  "ruleForm.projectsFailed": "Orca could not list git projects; type the id.",
+  "ruleForm.noWorkspaces": "Orca lists no workspaces; type the id.",
+  "ruleForm.noProjects": "Orca lists no git projects; type the id.",
+  "ruleForm.agentHint": "The agent id, as Orca names it.",
+  "ruleForm.agentsFailed": "Orca could not list its agents; type the agent id as Orca names it.",
+  "ruleForm.agentsListed": "Suggested: the agents Orca lists in the focused workspace. Any agent id can be typed.",
+  "ruleForm.listsFailed": "Orca\u2019s workspaces, projects and agents could not be listed: {reason} Type the ids instead.",
+  "ruleForm.name": "Name",
+  "ruleForm.bot": "Bot (optional)",
+  "ruleForm.botHint": "The rule runs in the bot\u2019s own folder, so it works from its own files. Picking a bot sets the agent and the workspace below.",
+  "ruleForm.noBot": "No bot",
+  "ruleForm.agent": "Agent",
+  "ruleForm.prompt": "Prompt",
+  "ruleForm.promptHint": "What the agent should do. The card\u2019s title and description follow it.",
+  "ruleForm.runsIn": "Runs in",
+  "ruleForm.existing": "An existing workspace, in a new terminal",
+  "ruleForm.new": "A new workspace for each card",
+  "ruleForm.workspace": "Workspace",
+  "ruleForm.project": "Project",
+  "ruleForm.host": "Host (optional)",
+  "ruleForm.hostHint": "Where the project is, if Orca has more than one host.",
+  "ruleForm.template": "Workspace name (optional)",
+  "ruleForm.templateHint": "{title} becomes the card\u2019s title.",
+  "ruleForm.on": "On: cards moved into {name} start it",
+  "target.bot": "As the bot {name}",
+  "target.workspace": "In the workspace {name}",
+  "target.project": "In a new workspace of {name}"
+  // @end
+};
+
+// src/shared/messages/es-core.ts
+var esCore = {
+  // the default columns of a new board
+  "default.todo": "Por hacer",
+  "default.doing": "En progreso",
+  "default.review": "En revisi\xF3n",
+  "default.done": "Hecho",
+  // refusals of a command
+  "refuse.cardsFull": "El tablero est\xE1 lleno (m\xE1ximo {max} tarjetas).",
+  "refuse.noSlotInColumn": "Esa posici\xF3n no existe en la columna.",
+  "refuse.cardThere": "La tarjeta ya est\xE1 ah\xED.",
+  "refuse.cardBusy": "Esta tarjeta tiene una ejecuci\xF3n en curso. Desc\xE1rtala antes en Ejecuciones, dentro de la tarjeta.",
+  "refuse.columnExists": "Ya existe una columna con ese nombre.",
+  "refuse.columnsFull": "El tablero est\xE1 lleno (m\xE1ximo {max} columnas).",
+  "refuse.noSlotOnBoard": "Esa posici\xF3n no existe en el tablero.",
+  "refuse.columnThere": "La columna ya est\xE1 ah\xED.",
+  "refuse.lastColumn": "No se puede eliminar la \xFAltima columna.",
+  "refuse.moveIntoDeleted": "Las tarjetas no se pueden mover a la columna que se est\xE1 eliminando.",
+  "refuse.ruleExists": "Esta columna ya tiene una regla con ese nombre.",
+  "rules.full": "Una columna admite como m\xE1ximo {max} reglas.",
+  "refuse.nothingToUpdate": "No hay nada que actualizar.",
+  "refuse.runNotFound": "No se encontr\xF3 la ejecuci\xF3n.",
+  "refuse.retryState": "Solo se pueden reintentar las ejecuciones fallidas o desconocidas.",
+  "refuse.retryRuleOff": "La regla est\xE1 desactivada; act\xEDvala para reintentar.",
+  "refuse.alreadyRetried": "Esta ejecuci\xF3n ya se reintent\xF3.",
+  "refuse.alreadyDismissed": "Esta ejecuci\xF3n ya est\xE1 descartada.",
+  "refuse.cardNotFound": "No se encontr\xF3 la tarjeta.",
+  "refuse.columnNotFound": "No se encontr\xF3 la columna.",
+  "refuse.ruleNotFound": "No se encontr\xF3 la regla.",
+  "refuse.queueFull": "Hay demasiadas ejecuciones en cola; descarta algunas o espera.",
+  "refuse.importRoom": "El tablero tiene sitio para {n} tarjetas m\xE1s (m\xE1ximo {max}).",
+  // checks of a field; {what} is one of the subjects below
+  "field.object": "{what} debe ser un objeto.",
+  "field.notAllowed": "El comando tiene un campo que no est\xE1 permitido.",
+  "field.badId": "{what} no tiene un id v\xE1lido.",
+  "field.text": "{what} debe ser texto.",
+  "field.empty": "{what} no puede quedar en blanco.",
+  "field.control": "{what} no admite caracteres de control ni marcas de direcci\xF3n del texto.",
+  "field.tooLong": "{what} supera el m\xE1ximo de {max} caracteres.",
+  "field.position": "La posici\xF3n debe ser un n\xFAmero entero, cero o m\xE1s.",
+  "field.flag": "{what} solo admite verdadero o falso.",
+  "field.webAddress": "{what} debe ser una direcci\xF3n web de {max} caracteres como m\xE1ximo.",
+  "field.httpAddress": "{what} debe ser una direcci\xF3n http o https.",
+  "subject.cardLink": "El enlace de la tarjeta",
+  "subject.cardLinkName": "El nombre del enlace de la tarjeta",
+  "subject.column": "La columna",
+  "subject.card": "La tarjeta",
+  "subject.rule": "La regla",
+  "subject.cardTitle": "El t\xEDtulo de la tarjeta",
+  "subject.columnName": "El nombre de la columna",
+  "subject.ruleName": "El nombre de la regla",
+  "subject.agent": "El agente",
+  "subject.prompt": "El prompt",
+  "subject.enabled": "El ajuste de activaci\xF3n",
+  "subject.nameTemplate": "La plantilla del nombre",
+  "subject.workspace": "El workspace",
+  "subject.project": "El proyecto",
+  "subject.host": "El servidor",
+  "subject.ruleTarget": "El destino de la regla",
+  "subject.command": "El comando",
+  "subject.run": "La ejecuci\xF3n",
+  "subject.description": "La descripci\xF3n",
+  "template.onlyTitle": "La plantilla del nombre solo admite {title}.",
+  "target.mustBe": "El destino de la regla debe ser un workspace existente o uno nuevo.",
+  "command.unknown": "Comando desconocido.",
+  // worker: the board's notices, reasons and failures
+  "notice.newerVersion": "Este tablero lo guard\xF3 una versi\xF3n m\xE1s reciente del plugin. Actualiza el plugin para abrirlo; hasta entonces no se muestra y no se cambia nada.",
+  "notice.recoveredNoCopy": "El tablero guardado estaba da\xF1ado ({reason}) y no hab\xEDa sitio para conservar una copia. Se empez\xF3 un tablero nuevo.",
+  "notice.recovered": "El tablero guardado estaba da\xF1ado ({reason}). Se conserva una copia en \xAB{key}\xBB y se empez\xF3 un tablero nuevo.",
+  "notice.runsDroppedOne": "Se descart\xF3 una ejecuci\xF3n en cola porque su tarjeta o columna ya no existe.",
+  "notice.runsDroppedMany": "Se descartaron {n} ejecuciones en cola porque su tarjeta o columna ya no existe.",
+  "notice.unverifiedRuns": "Orca no dio la lista completa de sus workspaces, as\xED que las ejecuciones que estaban en curso conservan ese estado. Descarta las que ya hayan terminado.",
+  "notice.stopping": "El plugin se est\xE1 cerrando.",
+  "notice.unexpected": "El tablero tuvo un error inesperado. Int\xE9ntalo de nuevo.",
+  "store.notLoaded": "El tablero a\xFAn no se ha cargado.",
+  "store.appeared": "No se pudo leer el tablero guardado cuando arranc\xF3 el plugin, as\xED que no se cambi\xF3 nada. Desactiva y vuelve a activar el plugin en Ajustes \u2192 Plugins para abrirlo.",
+  "store.invalid": "No se guard\xF3 el tablero porque no es v\xE1lido: {reason}",
+  "service.readOnly": "El tablero es de solo lectura.",
+  "budget.fullAdd": "El tablero est\xE1 lleno. Elimina las tarjetas o reglas que ya no necesites y vuelve a intentarlo.",
+  "budget.fullEdit": "El tablero es demasiado grande para guardar este cambio. Elimina las tarjetas que ya no necesites y vuelve a intentarlo.",
+  "descStore.noRoom": "No queda sitio para descripciones. Acorta o elimina alguna y vuelve a intentarlo.",
+  "descStore.damaged": "La descripci\xF3n guardada est\xE1 da\xF1ada.",
+  "descStore.badSeq": "El n\xFAmero de guardado de la descripci\xF3n no es v\xE1lido.",
+  "storage.failed": "No se pudo {what}. Int\xE9ntalo de nuevo.",
+  "storage.readBoard": "leer el tablero guardado",
+  "storage.keepCopy": "conservar una copia del tablero da\xF1ado",
+  "storage.listKeys": "listar las claves guardadas",
+  "storage.deleteCopy": "eliminar una copia antigua",
+  "storage.saveBoard": "guardar el tablero",
+  "storage.readDescription": "leer la descripci\xF3n",
+  "storage.saveDescription": "guardar la descripci\xF3n",
+  "storage.deleteDescription": "eliminar la descripci\xF3n",
+  "storage.deleteOld": "eliminar una descripci\xF3n antigua",
+  "storage.readOne": "leer una descripci\xF3n",
+  // worker: runs
+  "run.outcomeUnknown": "El agente termin\xF3, pero Orca no dijo si tuvo \xE9xito.",
+  "run.outcome": "El agente termin\xF3 con el resultado \xAB{outcome}\xBB.",
+  "run.workspaceRemoved": "Se elimin\xF3 el workspace.",
+  "run.pluginStopped": "El plugin se detuvo mientras se iniciaba esta ejecuci\xF3n; puede que el agente se iniciara o no. Reintenta si no lo hizo.",
+  "run.terminalGone": "La terminal o el workspace de esta ejecuci\xF3n ya no existe.",
+  "run.ruleDisabled": "Regla desactivada",
+  "run.cardRemoved": "Tarjeta eliminada",
+  "launch.retryLater": "Reintenta en un momento.",
+  "launch.retryIn": "Reintenta en {s} s.",
+  "launch.unknown": "Orca no confirm\xF3 si el agente se inici\xF3 ({code}). Comprueba Orca y reintenta si no lo hizo.",
+  "launch.notPermitted": "Orca no permiti\xF3 que este plugin inicie agentes. Revisa los permisos del plugin en Orca y reintenta.",
+  "launch.rateLimited": "Orca est\xE1 limitando cu\xE1ntas peticiones puede hacer el plugin. {retry}",
+  "launch.unknownAgent": "Orca no conoce el agente \xAB{agent}\xBB. Corrige el agente en la regla y reintenta.",
+  "launch.setupScript": "El script de configuraci\xF3n de este proyecto necesita una decisi\xF3n en Orca. Crea una vez un workspace en ese proyecto desde Orca, elige qu\xE9 hacer con el script y reintenta.",
+  "launch.noWorkspace": "El workspace de esta regla ya no existe. Elige otro en la regla y reintenta.",
+  "launch.noProject": "El proyecto de esta regla ya no existe. Elige otro en la regla y reintenta.",
+  "launch.failed": "Orca no pudo iniciar el agente: {reason}",
+  // worker: GitLab
+  "glab.notFound": "No se encontr\xF3 glab. Instala la CLI de GitLab, inicia sesi\xF3n con ella y vuelve a intentarlo.",
+  "glab.timeout": "GitLab no respondi\xF3 en {s} segundos. Comprueba la conexi\xF3n y vuelve a intentarlo.",
+  "glab.refused": "GitLab rechaz\xF3 la petici\xF3n: {line}",
+  "glab.failed": "glab fall\xF3. Int\xE9ntalo de nuevo.",
+  "gitlab.badHost": "El servidor de GitLab no es un nombre de servidor v\xE1lido.",
+  "gitlab.needSearch": "Escribe una b\xFAsqueda, pega la direcci\xF3n de una incidencia o marca \xABSolo incidencias asignadas a m\xED\xBB.",
+  "gitlab.notJson": "GitLab respondi\xF3 con algo que no es JSON.",
+  "gitlab.gone": "Esas incidencias ya no figuran en la lista. Vuelve a buscar.",
+  "import.noText": "{n} de las tarjetas se a\xF1adieron sin su texto. {reason}"
+  // @end
+};
+
+// src/shared/messages/es-panel.ts
+var esPanel = {
+  // board, columns, cards
+  "board.label": "Tablero",
+  "board.columns": "Columnas",
+  "board.readOnly": "El tablero es de solo lectura: los cambios est\xE1n desactivados.",
+  "common.cancel": "Cancelar",
+  "limit.columnName": "El nombre de la columna es demasiado largo (m\xE1ximo {max} caracteres).",
+  "limit.cardTitle": "El t\xEDtulo de la tarjeta es demasiado largo (m\xE1ximo {max} caracteres).",
+  "limit.description": "La descripci\xF3n es demasiado larga (m\xE1ximo {max} caracteres).",
+  "addColumn.nameLabel": "Nombre de la nueva columna",
+  "addColumn.placeholder": "Nombre de la columna",
+  "addColumn.hint": "Intro para a\xF1adir, Esc para cancelar",
+  "addColumn.add": "A\xF1adir columna",
+  "menu.rename": "Cambiar nombre",
+  "menu.moveLeft": "Mover a la izquierda",
+  "menu.moveRight": "Mover a la derecha",
+  "menu.rules": "Reglas\u2026",
+  "menu.deleteColumn": "Eliminar columna\u2026",
+  "menu.firstColumn": "Es la primera columna.",
+  "menu.lastColumn": "Es la \xFAltima columna.",
+  "menu.keepOneColumn": "Un tablero conserva al menos una columna.",
+  "menu.columnActions": "Acciones de la columna {name}",
+  "menu.cardActions": "Acciones de {title}",
+  "menu.deleteCard": "Eliminar tarjeta\u2026",
+  "deleteCard.title": "\xBFEliminar la tarjeta?",
+  "deleteCard.body": "Su descripci\xF3n y su historial de ejecuciones se eliminan con ella.",
+  "deleteCard.queuedOne": "Su ejecuci\xF3n en cola se descarta.",
+  "deleteCard.queuedMany": "Sus {n} ejecuciones en cola se descartan.",
+  "deleteCard.confirm": "Eliminar tarjeta",
+  "column.cardsOne": "{n} tarjeta",
+  "column.cardsMany": "{n} tarjetas",
+  "column.countOf": "{n} de {total}",
+  "column.shownOf": "{n} de {total} tarjetas mostradas",
+  "column.nameLabel": "Nombre de la columna",
+  "column.rulesOf": "Reglas de {name}",
+  "column.noCards": "Sin tarjetas",
+  "column.noMatch": "Ninguna tarjeta coincide",
+  "column.cardsLabel": "Tarjetas de {name}",
+  "rules.countOne": "{n} regla",
+  "rules.countMany": "{n} reglas",
+  "rules.offOne": "{n} desactivada",
+  "rules.offMany": "{n} desactivadas",
+  "card.draggable": "tarjeta arrastrable",
+  "card.titleLabel": "T\xEDtulo de la tarjeta",
+  "search.placeholder": "Buscar tarjetas",
+  "search.clear": "Borrar b\xFAsqueda",
+  "search.import": "Importar incidencias",
+  "search.nothing": "Ninguna tarjeta coincide con",
+  "drag.position": "Columna {column}, posici\xF3n {position} de {count}.",
+  "drag.positionShown": "Columna {column}, posici\xF3n {position} de {count} mostradas.",
+  "drag.theCard": "La tarjeta",
+  "drag.pickedUp": "Has cogido {title}. {where}",
+  "drag.dropped": "Has soltado {title}. {where}",
+  "drag.cancelled": "Movimiento cancelado. {title} vuelve a su sitio. {where}",
+  "drag.gone": "Movimiento cancelado: {title} cambi\xF3 en el tablero mientras tanto.",
+  "drag.readOnly": "El tablero es de solo lectura, as\xED que no se pueden mover las tarjetas.",
+  "drag.busy": "El \xFAltimo cambio a\xFAn se est\xE1 guardando. Int\xE9ntalo de nuevo en un momento.",
+  "drag.instructions": "Para mover la tarjeta, pulsa Espacio y despu\xE9s las flechas. Pulsa Espacio para soltarla o Esc para cancelar. F2 cambia el nombre, Supr la elimina, May\xFAs+F10 abre su men\xFA e Intro abre sus detalles.",
+  // drawer, description, runs
+  "common.tryAgain": "Reintentar",
+  "common.retry": "Reintentar",
+  "common.dismiss": "Descartar",
+  "drawer.inThisColumn": "La tarjeta est\xE1 en esta columna.",
+  "drawer.column": "Columna",
+  "drawer.columnMenu": "Columna: {name}",
+  "drawer.close": "Cerrar tarjeta",
+  "drawer.closeTitle": "Cerrar (Esc)",
+  "drawer.runs": "Ejecuciones",
+  "desc.saving": "Guardando\u2026",
+  "desc.saved": "Guardado",
+  "desc.failed": "No se pudo guardar",
+  "desc.heading": "Descripci\xF3n",
+  "desc.loading": "Cargando la descripci\xF3n\u2026",
+  "desc.loadFailed": "No se pudo cargar la descripci\xF3n. {reason}",
+  "desc.view": "Vista de la descripci\xF3n",
+  "desc.write": "Escribir",
+  "desc.preview": "Vista previa",
+  "desc.placeholder": "Notas, pasos, enlaces. Admite Markdown.",
+  "desc.empty": "Todav\xEDa no hay nada escrito.",
+  "desc.previewLabel": "Vista previa de la descripci\xF3n",
+  "runs.none": "A\xFAn no hay ejecuciones.",
+  "runs.retryN": "reintento {n}",
+  "run.label.queued": "En cola",
+  "run.label.launching": "Iniciando",
+  "run.label.running": "En curso",
+  "run.label.needs-you": "Te necesita",
+  "run.label.done": "Hecha",
+  "run.label.failed": "Fallida",
+  "run.label.unknown": "Desconocida",
+  "run.label.dismissed": "Descartada",
+  "run.help.queued": "Espera su turno: una regla ejecuta una tarjeta cada vez.",
+  "run.help.launching": "Pidiendo a Orca que inicie el agente.",
+  "run.help.running": "Se inici\xF3 el agente. Esto cambia cuando Orca informa de \xE9l; si sigue as\xED cuando el agente ya termin\xF3, desc\xE1rtala.",
+  "run.help.needs-you": "El agente est\xE1 bloqueado o esperando por ti.",
+  "run.help.done": "El agente termin\xF3 e inform\xF3 de que fue bien.",
+  "run.help.failed": "La ejecuci\xF3n no tuvo \xE9xito.",
+  "run.help.unknown": "El tablero no puede saber c\xF3mo termin\xF3 esta ejecuci\xF3n.",
+  "run.help.dismissed": "El tablero ya no sigue esta ejecuci\xF3n.",
+  "run.dismiss.queued": "La saca de la cola.",
+  "run.dismiss.in-flight": "El tablero deja de seguirla; el agente contin\xFAa en Orca y la siguiente tarjeta en cola de la regla puede empezar.",
+  "run.dismiss.finished": "La oculta de la tarjeta.",
+  "run.deletedRule": "Una regla eliminada",
+  "run.deletedColumn": "Una columna eliminada",
+  "run.deletedCard": "Una tarjeta eliminada",
+  "notice.dismissError": "Descartar error",
+  "notice.dismiss": "Descartar aviso",
+  "notice.label": "Avisos",
+  "notice.readOnly": "Solo lectura: los cambios est\xE1n desactivados.",
+  "state.loading": "Cargando el tablero\u2026",
+  "state.loadFailed": "No se pudo cargar el tablero",
+  "state.newerVersion": "Actualiza el plugin para abrir este tablero",
+  "quickAdd.addTo": "A\xF1adir tarjeta a {name}",
+  "quickAdd.add": "A\xF1adir tarjeta",
+  "quickAdd.newIn": "Nueva tarjeta en {name}",
+  "quickAdd.hint": "Intro para a\xF1adir, Esc para cerrar",
+  // the panel's own messages
+  "bridge.notInOrca": "El tablero solo funciona dentro de Orca.",
+  "bridge.timeout": "El tablero no respondi\xF3 a tiempo.",
+  "bridge.unavailable": "No se pudo iniciar el tablero. Vuelve a abrir el panel para reintentarlo.",
+  "bridge.generic": "Algo sali\xF3 mal. Int\xE9ntalo de nuevo.",
+  "board.timedOut": "Puede que el cambio se haya hecho; se recarg\xF3 el tablero.",
+  "board.reloadFailed": "No se pudo recargar el tablero. {reason}",
+  "search.matchNone": "Ninguna tarjeta coincide.",
+  "search.matchOne": "Coincide {n} tarjeta.",
+  "search.matchMany": "Coinciden {n} tarjetas.",
+  "desc.notSaved": "No se guard\xF3 la descripci\xF3n. {reason}",
+  "toast.label": "Mensajes",
+  "toast.dismiss": "Descartar mensaje",
+  "delColumn.title": "\xBFEliminar la columna \xAB{name}\xBB?",
+  "delColumn.empty": "No tiene tarjetas.",
+  "delColumn.holdsOne": "Contiene {n} tarjeta. Elige qu\xE9 pasa con ella.",
+  "delColumn.holdsMany": "Contiene {n} tarjetas. Elige qu\xE9 pasa con ellas.",
+  "delColumn.confirm": "Eliminar columna",
+  "delColumn.choice": "Qu\xE9 pasa con las tarjetas",
+  "delColumn.moveOne": "Mover la tarjeta a",
+  "delColumn.moveMany": "Mover las {n} tarjetas a",
+  "delColumn.target": "Columna a la que mover las tarjetas",
+  "delColumn.deleteOne": "Eliminar tambi\xE9n la tarjeta",
+  "delColumn.deleteMany": "Eliminar tambi\xE9n las {n} tarjetas",
+  "delColumn.rulesOne": "Su {n} regla se elimina con ella.",
+  "delColumn.rulesMany": "Sus {n} reglas se eliminan con ella.",
+  "delColumn.droppedOne": "{n} ejecuci\xF3n en cola se descarta.",
+  "delColumn.droppedMany": "{n} ejecuciones en cola se descartan.",
+  "delColumn.queuesOne": "Mover las tarjetas a {to} pone en cola {n} ejecuci\xF3n de sus reglas.",
+  "delColumn.queuesMany": "Mover las tarjetas a {to} pone en cola {n} ejecuciones de sus reglas.",
+  // shared buttons
+  "common.close": "Cerrar",
+  "common.save": "Guardar",
+  "common.delete": "Eliminar"
+  // @end
+};
+
+// src/shared/messages/es-rules.ts
+var esRules = {
+  // import dialog
+  "import.addedOne": "Se a\xF1adi\xF3 {n} tarjeta.",
+  "import.addedMany": "Se a\xF1adieron {n} tarjetas.",
+  "import.skipped": "{n} ya estaban en el tablero.",
+  "import.title": "Importar incidencias de GitLab",
+  "import.description": "Busca incidencias abiertas con la CLI de GitLab (glab). Las tarjetas que elijas se a\xF1aden al final de una columna y no inician ninguna de sus reglas: mueve una tarjeta para iniciarlas.",
+  "import.importN": "Importar {n}",
+  "import.import": "Importar",
+  "import.host": "Servidor de GitLab (opcional)",
+  "import.query": "Busca o pega la direcci\xF3n de una incidencia",
+  "import.mine": "Solo incidencias asignadas a m\xED",
+  "import.searching": "Buscando\u2026",
+  "import.search": "Buscar",
+  "import.none": "No se encontraron incidencias abiertas.",
+  "import.found": "Incidencias encontradas",
+  "import.onBoard": "Ya en el tablero",
+  "import.truncated": "Solo se muestran las 20 primeras. Acota la b\xFAsqueda para ver otras.",
+  "import.column": "A\xF1adir a la columna",
+  // rules dialog and list
+  "rules.stale": "Esta regla se cambi\xF3 en otro sitio, as\xED que se descart\xF3 tu edici\xF3n sin guardar. El formulario muestra la regla tal como est\xE1 ahora.",
+  "rules.intro": "Cada regla activada inicia su agente con cada tarjeta que se mueve a {name}, una tarjeta cada vez. Una regla desactivada no inicia nada y sus ejecuciones en cola se omiten.",
+  "rules.add": "A\xF1adir regla",
+  "rules.edit": "Editar {name}",
+  "rules.newIn": "Nueva regla en {name}",
+  "rules.none": "Todav\xEDa no hay reglas.",
+  "rules.on": "Activada",
+  "rules.off": "Desactivada",
+  "rules.editNamed": "Editar {name}",
+  "rules.deleteNamed": "Eliminar {name}",
+  "rules.deleteAsk": "\xBFEliminar {name}?",
+  "rules.deleteThis": "\xBFEliminar esta regla?",
+  "rules.queuedOne": "Su ejecuci\xF3n en cola se descarta.",
+  "rules.queuedMany": "Sus {n} ejecuciones en cola se descartan.",
+  // rule form
+  "ruleForm.workspaceId": "El id del workspace",
+  "ruleForm.projectId": "El id del proyecto",
+  "ruleForm.loading": "Cargando\u2026",
+  "ruleForm.chooseWorkspace": "Elige un workspace",
+  "ruleForm.chooseProject": "Elige un proyecto",
+  "ruleForm.notListed": "{id} (Orca no lo lista)",
+  "ruleForm.workspacesFailed": "Orca no pudo listar los workspaces; escribe el id.",
+  "ruleForm.projectsFailed": "Orca no pudo listar los proyectos git; escribe el id.",
+  "ruleForm.noWorkspaces": "Orca no lista ning\xFAn workspace; escribe el id.",
+  "ruleForm.noProjects": "Orca no lista ning\xFAn proyecto git; escribe el id.",
+  "ruleForm.agentHint": "El id del agente, como lo nombra Orca.",
+  "ruleForm.agentsFailed": "Orca no pudo listar sus agentes; escribe el id del agente como lo nombra Orca.",
+  "ruleForm.agentsListed": "Sugeridos: los agentes que Orca lista en el workspace activo. Puedes escribir cualquier id de agente.",
+  "ruleForm.listsFailed": "No se pudieron listar los workspaces, proyectos y agentes de Orca: {reason} Escribe los ids a mano.",
+  "ruleForm.name": "Nombre",
+  "ruleForm.bot": "Bot (opcional)",
+  "ruleForm.botHint": "La regla se ejecuta en la carpeta propia del bot, as\xED que trabaja con sus propios archivos. Elegir un bot fija el agente y el workspace de abajo.",
+  "ruleForm.noBot": "Sin bot",
+  "ruleForm.agent": "Agente",
+  "ruleForm.prompt": "Prompt",
+  "ruleForm.promptHint": "Lo que debe hacer el agente. El t\xEDtulo y la descripci\xF3n de la tarjeta van despu\xE9s.",
+  "ruleForm.runsIn": "Se ejecuta en",
+  "ruleForm.existing": "Un workspace existente, en una terminal nueva",
+  "ruleForm.new": "Un workspace nuevo por cada tarjeta",
+  "ruleForm.workspace": "Workspace",
+  "ruleForm.project": "Proyecto",
+  "ruleForm.host": "Servidor (opcional)",
+  "ruleForm.hostHint": "D\xF3nde est\xE1 el proyecto, si Orca tiene m\xE1s de un servidor.",
+  "ruleForm.template": "Nombre del workspace (opcional)",
+  "ruleForm.templateHint": "{title} se sustituye por el t\xEDtulo de la tarjeta.",
+  "ruleForm.on": "Activada: las tarjetas que se muevan a {name} la inician",
+  "target.bot": "Como el bot {name}",
+  "target.workspace": "En el workspace {name}",
+  "target.project": "En un workspace nuevo de {name}"
+  // @end
+};
+
+// src/shared/i18n.ts
+var en = { ...enCore, ...enPanel, ...enRules };
+var es = { ...esCore, ...esPanel, ...esRules };
+var MESSAGES = { en, es };
+function resolveLang(locale) {
+  return typeof locale === "string" && /^es(?:[-_.@]|$)/i.test(locale.trim()) ? "es" : "en";
+}
+var current = "en";
+function setLang(next) {
+  current = next;
+}
+function inEnglish(run) {
+  const before = current;
+  current = "en";
+  try {
+    return run();
+  } finally {
+    current = before;
+  }
+}
+function t(key, vars) {
+  const text4 = MESSAGES[current][key];
+  return vars ? text4.replace(
+    /\{(\w+)\}/g,
+    (match, name) => name in vars ? String(vars[name]) : match
+  ) : text4;
+}
+function tn(n, one, other, vars) {
+  return t(n === 1 ? one : other, { n, ...vars });
+}
+
+// src/worker/system-port.ts
 var GLAB_MS = 2e4;
 var GLAB_MAX_BYTES = 8 * 1024 * 1024;
 function glabFailure(error, stderr) {
   if (error.code === "ENOENT") {
-    return "glab was not found. Install the GitLab CLI and sign in with it, then try again.";
+    return t("glab.notFound");
   }
   if (error.killed === true || error.signal) {
-    return `GitLab did not answer within ${GLAB_MS / 1e3} seconds. Check the connection and try again.`;
+    return t("glab.timeout", { s: GLAB_MS / 1e3 });
   }
   const line = stderr.split("\n").map((entry) => entry.replace(/[^\P{C}\t]/gu, " ").trim()).find((entry) => entry !== "");
-  return line ? `GitLab refused the request: ${line.slice(0, 300)}` : "glab failed. Try again.";
+  return line ? t("glab.refused", { line: line.slice(0, 300) }) : t("glab.failed");
 }
 function createSystemPort() {
   return {
@@ -204,16 +939,16 @@ function required(value, message) {
 var ENTITY_ID = /^[A-Za-z0-9_-]{1,64}$/;
 var isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 function record2(value, what) {
-  return isRecord(value) ? value : refuse(`${what} must be an object.`);
+  return isRecord(value) ? value : refuse(t("field.object", { what }));
 }
 function onlyKeys(value, allowed) {
   const extra = Object.keys(value).find((key) => value[key] !== void 0 && !allowed.includes(key));
   if (extra !== void 0) {
-    refuse("The command has a field that is not allowed.");
+    refuse(t("field.notAllowed"));
   }
 }
 function entityId(value, what) {
-  return typeof value === "string" && ENTITY_ID.test(value) ? value : refuse(`${what} is not a valid id.`);
+  return typeof value === "string" && ENTITY_ID.test(value) ? value : refuse(t("field.badId", { what }));
 }
 function hasControl(text4, keep = "") {
   for (const char of text4) {
@@ -225,28 +960,27 @@ function hasControl(text4, keep = "") {
   }
   return false;
 }
-var CONTROL_REFUSAL = "cannot contain control characters or text-direction marks.";
 function textOf(value, what, max, normalize, keep = "") {
   if (typeof value !== "string") {
-    return refuse(`${what} must be text.`);
+    return refuse(t("field.text", { what }));
   }
   const text4 = normalize(value);
   if (!text4) {
-    return refuse(`${what} cannot be empty.`);
+    return refuse(t("field.empty", { what }));
   }
   if (hasControl(text4, keep)) {
-    return refuse(`${what} ${CONTROL_REFUSAL}`);
+    return refuse(t("field.control", { what }));
   }
-  return text4.length > max ? refuse(`${what} is too long (at most ${max} characters).`) : text4;
+  return text4.length > max ? refuse(t("field.tooLong", { what, max })) : text4;
 }
 var oneLine = (value, what, max) => textOf(value, what, max, (text4) => text4.replace(/\s+/g, " ").trim());
 var multiLine = (value, what, max) => textOf(value, what, max, (text4) => text4.trim(), "\n	");
 var externalId = (value, what, max = LIMITS.externalId) => textOf(value, what, max, (raw) => raw.trim());
 var agentId = (value, what) => externalId(value, what, LIMITS.agentId);
 function position(value) {
-  return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : refuse("The position must be a whole number, zero or more.");
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : refuse(t("field.position"));
 }
-var flag = (value, what) => typeof value === "boolean" ? value : refuse(`${what} must be true or false.`);
+var flag = (value, what) => typeof value === "boolean" ? value : refuse(t("field.flag", { what }));
 var optional = (value, parse2) => value === void 0 ? void 0 : parse2(value);
 
 // src/shared/card-link.ts
@@ -254,7 +988,7 @@ var LINK_URL_MAX = 300;
 var LINK_REF_MAX = 200;
 function httpUrl(value, what) {
   if (typeof value !== "string" || value === "" || value.length > LINK_URL_MAX) {
-    return refuse(`${what} must be a web address of at most ${LINK_URL_MAX} characters.`);
+    return refuse(t("field.webAddress", { what, max: LINK_URL_MAX }));
   }
   try {
     const { protocol } = new URL(value);
@@ -263,14 +997,14 @@ function httpUrl(value, what) {
     }
   } catch {
   }
-  return refuse(`${what} must be an http or https address.`);
+  return refuse(t("field.httpAddress", { what }));
 }
 function cardLink(value) {
-  const raw = record2(value, "The card link");
+  const raw = record2(value, t("subject.cardLink"));
   onlyKeys(raw, ["url", "ref"]);
   return {
-    url: httpUrl(raw.url, "The card link"),
-    ref: oneLine(raw.ref, "The card link name", LINK_REF_MAX)
+    url: httpUrl(raw.url, t("subject.cardLink")),
+    ref: oneLine(raw.ref, t("subject.cardLinkName"), LINK_REF_MAX)
   };
 }
 
@@ -320,12 +1054,13 @@ function mapAgentStatus({ state, outcome }) {
 
 // src/worker/storage-port.ts
 var failure = (error, detail) => detail === void 0 ? { ok: false, error } : { ok: false, error, detail };
+var attemptText = (what) => t("storage.failed", { what: t(what) });
 async function attempt(what, action) {
   try {
     return { ok: true, value: await action() };
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
-    return failure(`Could not ${what}. Try again.`, reason);
+    return failure(attemptText(what), reason);
   }
 }
 
@@ -335,8 +1070,6 @@ var ROOM = {
   edit: BUDGETS.boardHard,
   run: ORCA_STORAGE.valueBytes
 };
-var FULL_ADD = "The board is full. Delete cards or rules you no longer need, then try again.";
-var FULL_EDIT = "The board is too large to save this change. Delete cards you no longer need, then try again.";
 var bytesOf = (value) => Buffer.byteLength(JSON.stringify(value));
 var clipMessages = (data) => {
   const long = (message) => (message?.length ?? 0) > LIMITS.runMessage;
@@ -372,7 +1105,7 @@ function trimRuns(data, limit) {
 function fitBoard(data, kind) {
   const fitted = trimRuns(clipMessages(data), BUDGETS.boardSoft);
   if (bytesOf(fitted) > ROOM[kind]) {
-    return failure(kind === "add" ? FULL_ADD : FULL_EDIT);
+    return failure(t(kind === "add" ? "budget.fullAdd" : "budget.fullEdit"));
   }
   return { ok: true, data: fitted };
 }
@@ -407,27 +1140,27 @@ function migrateBoard(stored, migrations = MIGRATIONS) {
 // src/shared/parse-command.ts
 var NAME_TEMPLATE_MAX = 200;
 var OTHER_PLACEHOLDER = /\{(?!title\})[^}]*\}/;
-var columnId = (value) => entityId(value, "The column");
-var cardId = (value) => entityId(value, "The card");
-var ruleId = (value) => entityId(value, "The rule");
-var cardTitle = (value) => oneLine(value, "The card title", LIMITS.title);
-var columnName = (value) => oneLine(value, "The column name", LIMITS.columnName);
-var ruleName = (value) => oneLine(value, "The rule name", LIMITS.ruleName);
-var agent = (value) => agentId(value, "The agent");
-var prompt = (value) => multiLine(value, "The prompt", LIMITS.prompt);
-var enabled = (value) => flag(value, "The enabled setting");
+var columnId = (value) => entityId(value, t("subject.column"));
+var cardId = (value) => entityId(value, t("subject.card"));
+var ruleId = (value) => entityId(value, t("subject.rule"));
+var cardTitle = (value) => oneLine(value, t("subject.cardTitle"), LIMITS.title);
+var columnName = (value) => oneLine(value, t("subject.columnName"), LIMITS.columnName);
+var ruleName = (value) => oneLine(value, t("subject.ruleName"), LIMITS.ruleName);
+var agent = (value) => agentId(value, t("subject.agent"));
+var prompt = (value) => multiLine(value, t("subject.prompt"), LIMITS.prompt);
+var enabled = (value) => flag(value, t("subject.enabled"));
 function nameTemplate(value) {
   if (value === void 0 || value === "") {
     return void 0;
   }
-  const template = oneLine(value, "The name template", NAME_TEMPLATE_MAX);
-  return OTHER_PLACEHOLDER.test(template) ? refuse("The name template only supports {title}.") : template;
+  const template = oneLine(value, t("subject.nameTemplate"), NAME_TEMPLATE_MAX);
+  return OTHER_PLACEHOLDER.test(template) ? refuse(t("template.onlyTitle")) : template;
 }
-var workspaceId = (value) => externalId(value, "The workspace");
-var projectId = (value) => externalId(value, "The project");
-var hostId = (value) => externalId(value, "The host");
+var workspaceId = (value) => externalId(value, t("subject.workspace"));
+var projectId = (value) => externalId(value, t("subject.project"));
+var hostId = (value) => externalId(value, t("subject.host"));
 function ruleTarget(value) {
-  const raw = record2(value, "The rule target");
+  const raw = record2(value, t("subject.ruleTarget"));
   if (raw.mode === "existing") {
     onlyKeys(raw, ["mode", "workspaceId"]);
     return { mode: "existing", workspaceId: workspaceId(raw.workspaceId) };
@@ -443,10 +1176,10 @@ function ruleTarget(value) {
       ...template === void 0 ? {} : { nameTemplate: template }
     };
   }
-  return refuse("The rule target must run in an existing workspace or a new one.");
+  return refuse(t("target.mustBe"));
 }
 function parseCommand(input) {
-  const raw = record2(input, "The command");
+  const raw = record2(input, t("subject.command"));
   switch (raw.type) {
     case "card.add":
       onlyKeys(raw, ["type", "columnId", "title"]);
@@ -524,23 +1257,23 @@ function parseCommand(input) {
       return { type: "rule.delete", ruleId: ruleId(raw.ruleId) };
     case "run.retry":
       onlyKeys(raw, ["type", "runId"]);
-      return { type: "run.retry", runId: entityId(raw.runId, "The run") };
+      return { type: "run.retry", runId: entityId(raw.runId, t("subject.run")) };
     case "run.dismiss":
       onlyKeys(raw, ["type", "runId"]);
-      return { type: "run.dismiss", runId: entityId(raw.runId, "The run") };
+      return { type: "run.dismiss", runId: entityId(raw.runId, t("subject.run")) };
     default:
-      return refuse("Unknown command.");
+      return refuse(t("command.unknown"));
   }
 }
 
 // src/shared/lookup.ts
 var findCard = (data, cardId2) => required(
   data.cards.find((card) => card.id === cardId2),
-  "Card not found."
+  t("refuse.cardNotFound")
 );
 var findColumn = (data, columnId2) => required(
   data.columns.find((column) => column.id === columnId2),
-  "Column not found."
+  t("refuse.columnNotFound")
 );
 function findRule(data, ruleId2) {
   for (const column of data.columns) {
@@ -549,7 +1282,7 @@ function findRule(data, ruleId2) {
       return { column, rule };
     }
   }
-  return refuse("Rule not found.");
+  return refuse(t("refuse.ruleNotFound"));
 }
 var isRuleOn = (data, ruleId2) => data.columns.some((column) => column.rules.some((rule) => rule.id === ruleId2 && rule.enabled));
 var hasRunInFlight = (data, cardId2) => data.runs.some((run) => run.cardId === cardId2 && isInFlight(run));
@@ -572,7 +1305,7 @@ var makeRun = (parts, ctx) => ({
 function checkQueueRoom(data, adding) {
   const waiting = data.runs.filter((run) => run.state === "queued").length;
   if (adding > 0 && waiting + adding > LIMITS.queuedRuns) {
-    refuse("Too many queued runs; dismiss some or wait.");
+    refuse(t("refuse.queueFull"));
   }
 }
 function enqueueForMove(data, cardId2, columnId2, ctx) {
@@ -804,7 +1537,7 @@ function parse(value) {
 }
 function parseBoard(value) {
   try {
-    return { ok: true, ...parse(value) };
+    return { ok: true, ...inEnglish(() => parse(value)) };
   } catch (error) {
     if (error instanceof Refusal) {
       return { ok: false, error: error.message };
@@ -815,8 +1548,8 @@ function parseBoard(value) {
 
 // src/worker/description-store.ts
 var DESCRIPTION_PREFIX = "desc:";
-var NO_ROOM = "There is no room left for descriptions. Shorten or delete some, then try again.";
-var UNREAD = "Could not read the description. Try again.";
+var noRoom = () => t("descStore.noRoom");
+var unread = () => attemptText("storage.readDescription");
 var isSeq = (value) => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 function readText(value) {
   if (!isRecord(value)) {
@@ -869,19 +1602,19 @@ var DescriptionStore = class {
     if (!named.ok) {
       return named;
     }
-    const read2 = await attempt("read the description", () => this.#storage.get(named.key));
+    const read2 = await attempt("storage.readDescription", () => this.#storage.get(named.key));
     if (!read2.ok) {
       return read2;
     }
     if (read2.value === null || read2.value === void 0) {
       if (this.#sizes.has(named.key)) {
-        return failure(UNREAD);
+        return failure(unread());
       }
-      const listed = await attempt("read the description", () => this.#storage.keys());
-      return !listed.ok || listed.value.length === 0 || listed.value.includes(named.key) ? failure(UNREAD) : { ok: true, text: "" };
+      const listed = await attempt("storage.readDescription", () => this.#storage.keys());
+      return !listed.ok || listed.value.length === 0 || listed.value.includes(named.key) ? failure(unread()) : { ok: true, text: "" };
     }
     const text4 = readText(read2.value);
-    return text4 === void 0 ? failure("The saved description is damaged.") : { ok: true, text: text4 };
+    return text4 === void 0 ? failure(t("descStore.damaged")) : { ok: true, text: text4 };
   }
   // `applied` is false when a newer save of the same page got there first. A save that makes the
   // descriptions bigger than the budget is refused; one that makes them smaller never is.
@@ -896,13 +1629,15 @@ var DescriptionStore = class {
         return failure(reason);
       }
       if (hasControl(text4, "\n	")) {
-        return failure(`The description ${CONTROL_REFUSAL}`);
+        return failure(t("field.control", { what: t("subject.description") }));
       }
       if (text4.length > LIMITS.description) {
-        return failure(`The description is too long (at most ${LIMITS.description} characters).`);
+        return failure(
+          t("field.tooLong", { what: t("subject.description"), max: LIMITS.description })
+        );
       }
       if (!isSeq(order.seq) || order.session === "") {
-        return failure("The description save number is not valid.");
+        return failure(t("descStore.badSeq"));
       }
       const last = this.#applied.get(cardId2);
       if (last?.session === order.session && order.seq <= last.seq) {
@@ -912,10 +1647,10 @@ var DescriptionStore = class {
       const bytes = bytesOf(value);
       const before = this.#sizes.get(named.key) ?? 0;
       if (bytes > before && this.#total - before + bytes > this.#budget) {
-        return failure(NO_ROOM);
+        return failure(noRoom());
       }
       const written = await attempt(
-        "save the description",
+        "storage.saveDescription",
         () => this.#storage.set(named.key, value)
       );
       if (!written.ok) {
@@ -936,7 +1671,10 @@ var DescriptionStore = class {
       if (reason !== void 0) {
         return failure(reason);
       }
-      const removed = await attempt("delete the description", () => this.#storage.delete(named.key));
+      const removed = await attempt(
+        "storage.deleteDescription",
+        () => this.#storage.delete(named.key)
+      );
       if (!removed.ok) {
         return removed;
       }
@@ -954,7 +1692,7 @@ var DescriptionStore = class {
       if (reason !== void 0) {
         return failure(reason);
       }
-      const listed = await attempt("list the saved keys", () => this.#storage.keys());
+      const listed = await attempt("storage.listKeys", () => this.#storage.keys());
       if (!listed.ok) {
         return listed;
       }
@@ -965,7 +1703,7 @@ var DescriptionStore = class {
       for (const key of listed.value.filter((entry) => entry.startsWith(DESCRIPTION_PREFIX))) {
         const orphan = !alive.has(key);
         const step = await attempt(
-          orphan && prune ? "delete an old description" : "read a description",
+          orphan && prune ? "storage.deleteOld" : "storage.readOne",
           () => orphan && prune ? this.#storage.delete(key) : this.#storage.get(key)
         );
         if (!step.ok) {
@@ -985,18 +1723,18 @@ var DescriptionStore = class {
 // src/worker/board-store.ts
 var BOARD_KEY = "board";
 var CORRUPT_PREFIX = "board.corrupt-";
-var NOT_LOADED = "The board has not been loaded yet.";
-var NEWER_VERSION = "This board was saved by a newer version of the plugin. Update the plugin to open it; until then it is not shown and nothing is changed.";
-var UNREADABLE = "Could not read the saved board. Try again.";
-var BOARD_APPEARED = "The saved board could not be read when the plugin started, so nothing was changed. Turn the plugin off and on under Settings \u2192 Plugins to open it.";
+var notLoaded = () => t("store.notLoaded");
+var newerVersion = () => t("notice.newerVersion");
+var unreadable = () => attemptText("storage.readBoard");
+var boardAppeared = () => t("store.appeared");
 var defaultBoard = () => ({
   version: CURRENT_VERSION,
   revision: 0,
   columns: [
-    { id: "col-todo", name: "Todo", rules: [] },
-    { id: "col-doing", name: "Doing", rules: [] },
-    { id: "col-review", name: "Review", rules: [] },
-    { id: "col-done", name: "Done", rules: [] }
+    { id: "col-todo", name: t("default.todo"), rules: [] },
+    { id: "col-doing", name: t("default.doing"), rules: [] },
+    { id: "col-review", name: t("default.review"), rules: [] },
+    { id: "col-done", name: t("default.done"), rules: [] }
   ],
   cards: [],
   runs: []
@@ -1007,7 +1745,7 @@ var BoardStore = class {
   #migrations;
   #descriptions;
   // Why writes are refused right now; undefined when they are allowed.
-  #blocked = NOT_LOADED;
+  #blocked = notLoaded();
   #revision = 0;
   // A damaged board was replaced this session; its cards' descriptions are kept for now.
   #recovered = false;
@@ -1026,23 +1764,23 @@ var BoardStore = class {
     return this.#blocked !== void 0;
   }
   async load() {
-    this.#blocked = NOT_LOADED;
+    this.#blocked = notLoaded();
     this.#recovered = false;
     this.#fresh = false;
-    const read2 = await attempt("read the saved board", () => this.#storage.get(BOARD_KEY));
+    const read2 = await attempt("storage.readBoard", () => this.#storage.get(BOARD_KEY));
     if (!read2.ok) {
       return read2;
     }
     const stored = read2.value;
     if (stored === null || stored === void 0) {
-      const listed = await attempt("read the saved board", () => this.#storage.keys());
+      const listed = await attempt("storage.readBoard", () => this.#storage.keys());
       if (!listed.ok) {
         return listed;
       }
       if (listed.value.some(
         (key) => key === BOARD_KEY || key.startsWith(DESCRIPTION_PREFIX) || key.startsWith(CORRUPT_PREFIX)
       )) {
-        return failure(UNREADABLE, "storage answered no board, but other keys of the board exist");
+        return failure(unreadable(), "storage answered no board, but other keys of the board exist");
       }
       this.#fresh = true;
       this.#open(0);
@@ -1050,7 +1788,7 @@ var BoardStore = class {
     }
     const migrated = migrateBoard(stored, this.#migrations);
     if (migrated.kind === "newer") {
-      this.#blocked = NEWER_VERSION;
+      this.#blocked = newerVersion();
       const notice = { kind: "newer-version", version: migrated.version };
       return { ok: true, data: defaultBoard(), readOnly: true, notice };
     }
@@ -1074,10 +1812,7 @@ var BoardStore = class {
     const backupKey = `${CORRUPT_PREFIX}${this.#now()}`;
     let kept = bytesOf(stored) <= ORCA_STORAGE.valueBytes;
     if (kept) {
-      const copied = await attempt(
-        "keep a copy of the damaged board",
-        () => this.#storage.set(backupKey, stored)
-      );
+      const copied = await attempt("storage.keepCopy", () => this.#storage.set(backupKey, stored));
       if (copied.ok) {
         await this.#dropOldCopies(backupKey);
       } else if (/exceeds/.test(copied.detail ?? "")) {
@@ -1094,10 +1829,10 @@ var BoardStore = class {
     return { ok: true, data, readOnly: false, notice };
   }
   async #dropOldCopies(keep) {
-    const listed = await attempt("list the saved keys", () => this.#storage.keys());
+    const listed = await attempt("storage.listKeys", () => this.#storage.keys());
     for (const key of listed.ok ? listed.value : []) {
       if (key.startsWith(CORRUPT_PREFIX) && key !== keep) {
-        await attempt("delete an old copy", () => this.#storage.delete(key));
+        await attempt("storage.deleteCopy", () => this.#storage.delete(key));
       }
     }
   }
@@ -1112,7 +1847,7 @@ var BoardStore = class {
     }
     const checked = parseBoard(data);
     if (!checked.ok) {
-      return failure(`The board was not saved because it is not valid: ${checked.error}`);
+      return failure(t("store.invalid", { reason: checked.error }));
     }
     const fitted = fitBoard({ ...checked.data, revision: this.#revision + 1 }, kind);
     if (!fitted.ok) {
@@ -1120,16 +1855,16 @@ var BoardStore = class {
     }
     const next = fitted.data;
     if (this.#fresh) {
-      const again = await attempt("save the board", () => this.#storage.get(BOARD_KEY));
+      const again = await attempt("storage.saveBoard", () => this.#storage.get(BOARD_KEY));
       if (!again.ok) {
         return again;
       }
       if (again.value !== null && again.value !== void 0) {
-        this.#blocked = BOARD_APPEARED;
-        return failure(BOARD_APPEARED, "the board was missing at load and is there now");
+        this.#blocked = boardAppeared();
+        return failure(boardAppeared(), "the board was missing at load and is there now");
       }
     }
-    const written = await attempt("save the board", () => this.#storage.set(BOARD_KEY, next));
+    const written = await attempt("storage.saveBoard", () => this.#storage.set(BOARD_KEY, next));
     if (!written.ok) {
       return written;
     }
@@ -1197,17 +1932,17 @@ var errorText = (error) => error instanceof Error ? error.stack ?? error.message
 function describeNotice(notice) {
   switch (notice.kind) {
     case "newer-version":
-      return NEWER_VERSION;
+      return newerVersion();
     case "recovered":
-      return notice.backupKey === void 0 ? `The saved board was damaged (${notice.reason}) and there was no room to keep a copy. A new board was started.` : `The saved board was damaged (${notice.reason}). A copy is kept under "${notice.backupKey}" and a new board was started.`;
+      return notice.backupKey === void 0 ? t("notice.recoveredNoCopy", { reason: notice.reason }) : t("notice.recovered", { reason: notice.reason, key: notice.backupKey });
     case "runs-dropped":
-      return `${notice.count === 1 ? "A queued run was" : `${notice.count} queued runs were`} dropped because its card or column no longer exists.`;
+      return tn(notice.count, "notice.runsDroppedOne", "notice.runsDroppedMany");
   }
 }
-var UNVERIFIED_RUNS = "Orca did not give the full list of its workspaces, so runs that were running keep that state. Dismiss the ones that have ended.";
-var STOPPING = "The plugin is shutting down.";
-var CARD_NOT_FOUND = "Card not found.";
-var UNEXPECTED = "The board hit an unexpected error. Try again.";
+var unverifiedRuns = () => t("notice.unverifiedRuns");
+var stopping = () => t("notice.stopping");
+var cardNotFound = () => t("refuse.cardNotFound");
+var unexpected = () => t("notice.unexpected");
 
 // src/shared/gitlab.ts
 var SEARCH_MAX = 20;
@@ -1306,10 +2041,10 @@ var GitlabSource = class {
     const target = issueTarget(query);
     const host = target?.host ?? input.host.trim();
     if (host !== "" && !isHostName(host)) {
-      return failure("The GitLab host is not a valid host name.");
+      return failure(t("gitlab.badHost"));
     }
     if (target === void 0 && query === "" && !input.mine) {
-      return failure("Type a search, paste an issue address, or choose Assigned to me.");
+      return failure(t("gitlab.needSearch"));
     }
     const endpoint = target ? issueEndpoint(target) : searchEndpoint(query, input.mine);
     let items2;
@@ -1322,10 +2057,10 @@ var GitlabSource = class {
       items2 = parseIssues(answer2);
     } catch (error) {
       if (error instanceof SyntaxError) {
-        return failure("GitLab answered with something that is not JSON.");
+        return failure(t("gitlab.notJson"));
       }
       this.#log(`The GitLab search failed: ${errorText(error)}`);
-      return failure(error instanceof Error ? error.message : UNEXPECTED);
+      return failure(error instanceof Error ? error.message : unexpected());
     }
     this.#found.clear();
     for (const item of items2) {
@@ -1391,6 +2126,11 @@ function invalid2(read2) {
     throw error instanceof Refusal ? new RequestError("invalid_params", error.message) : error;
   }
 }
+var loadRequest = (raw) => raw === void 0 || raw === null ? void 0 : invalid2(() => {
+  const input = record2(raw, "The request");
+  onlyKeys(input, ["locale"]);
+  return { locale: text3(input.locale, "The locale", 35) };
+});
 var wholeNumber = (value, what) => typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : refuse(`${what} must be a whole number, zero or more.`);
 var text3 = (value, what, max) => typeof value === "string" && value.length <= max ? value : refuse(`${what} must be text of at most ${max} characters.`);
 var gitlabSearchRequest = (raw) => invalid2(() => {
@@ -1447,7 +2187,7 @@ var descriptionSetRequest = (raw) => invalid2(() => {
 function addCard(data, command, ctx) {
   const column = findColumn(data, command.columnId);
   if (data.cards.length >= LIMITS.cards) {
-    refuse(`The board is full (at most ${LIMITS.cards} cards).`);
+    refuse(t("refuse.cardsFull", { max: LIMITS.cards }));
   }
   const card = {
     id: ctx.newId(),
@@ -1473,10 +2213,10 @@ function moveCard(data, command, ctx) {
   const siblings = cardsIn(rest, target.id);
   const sameColumn = card.columnId === target.id;
   if (command.toIndex > siblings.length) {
-    refuse("That position does not exist in the column.");
+    refuse(t("refuse.noSlotInColumn"));
   }
   if (sameColumn && command.toIndex === cardsIn(data.cards, target.id).indexOf(card)) {
-    refuse("The card is already there.");
+    refuse(t("refuse.cardThere"));
   }
   const moved = sameColumn ? { ...card, updatedAt: ctx.now } : { ...card, columnId: target.id, moveSeq: card.moveSeq + 1, updatedAt: ctx.now };
   const before = siblings[command.toIndex];
@@ -1487,7 +2227,7 @@ function moveCard(data, command, ctx) {
 function deleteCard(data, command) {
   findCard(data, command.cardId);
   if (hasRunInFlight(data, command.cardId)) {
-    refuse("This card has a run in progress. Dismiss it under Runs in the card first.");
+    refuse(t("refuse.cardBusy"));
   }
   const next = { ...data, cards: data.cards.filter((card) => card.id !== command.cardId) };
   return { data: dropQueuedRuns(next, (run) => run.cardId === command.cardId), queued: [] };
@@ -1499,12 +2239,12 @@ function checkNameFree(data, name, exceptId) {
     (column) => column.id !== exceptId && column.name.toLowerCase() === name.toLowerCase()
   );
   if (taken) {
-    refuse("A column with that name already exists.");
+    refuse(t("refuse.columnExists"));
   }
 }
 function addColumn(data, command, ctx) {
   if (data.columns.length >= LIMITS.columns) {
-    refuse(`The board is full (at most ${LIMITS.columns} columns).`);
+    refuse(t("refuse.columnsFull", { max: LIMITS.columns }));
   }
   checkNameFree(data, command.name);
   const column = { id: ctx.newId(), name: command.name, rules: [] };
@@ -1521,10 +2261,10 @@ function renameColumn(data, command) {
 function moveColumn(data, command) {
   const column = findColumn(data, command.columnId);
   if (command.toIndex >= data.columns.length) {
-    refuse("That position does not exist on the board.");
+    refuse(t("refuse.noSlotOnBoard"));
   }
   if (command.toIndex === data.columns.indexOf(column)) {
-    refuse("The column is already there.");
+    refuse(t("refuse.columnThere"));
   }
   const rest = data.columns.filter((entry) => entry.id !== column.id);
   return { data: { ...data, columns: rest.toSpliced(command.toIndex, 0, column) }, queued: [] };
@@ -1539,11 +2279,11 @@ function withoutColumn(data, columnId2) {
 function deleteColumn(data, command, ctx) {
   const column = findColumn(data, command.columnId);
   if (data.columns.length === 1) {
-    refuse("The last column cannot be deleted.");
+    refuse(t("refuse.lastColumn"));
   }
   const target = command.moveCardsTo === void 0 ? void 0 : findColumn(data, command.moveCardsTo);
   if (target?.id === column.id) {
-    refuse("The cards cannot be moved into the column being deleted.");
+    refuse(t("refuse.moveIntoDeleted"));
   }
   const ruleIds = new Set(column.rules.map((rule) => rule.id));
   const leaving = cardsIn(data.cards, column.id);
@@ -1584,7 +2324,7 @@ function checkNameFree2(column, name, exceptId) {
     (rule) => rule.id !== exceptId && rule.name.toLowerCase() === name.toLowerCase()
   );
   if (taken) {
-    refuse("This column already has a rule with that name.");
+    refuse(t("refuse.ruleExists"));
   }
 }
 var replaceColumn = (data, column) => ({
@@ -1594,7 +2334,7 @@ var replaceColumn = (data, column) => ({
 function addRule(data, command, ctx) {
   const column = findColumn(data, command.columnId);
   if (column.rules.length >= LIMITS.rulesPerColumn) {
-    refuse(`A column holds at most ${LIMITS.rulesPerColumn} rules.`);
+    refuse(t("rules.full", { max: LIMITS.rulesPerColumn }));
   }
   checkNameFree2(column, command.name);
   const rule = {
@@ -1611,7 +2351,7 @@ function updateRule(data, command) {
   const { column, rule } = findRule(data, command.ruleId);
   const changes = [command.name, command.agent, command.prompt, command.target, command.enabled];
   if (changes.every((value) => value === void 0)) {
-    refuse("There is nothing to update.");
+    refuse(t("refuse.nothingToUpdate"));
   }
   if (command.name !== void 0) {
     checkNameFree2(column, command.name, rule.id);
@@ -1637,22 +2377,22 @@ function deleteRule(data, command) {
 // src/shared/apply-run.ts
 var findRun = (data, runId) => required(
   data.runs.find((run) => run.id === runId),
-  "Run not found."
+  t("refuse.runNotFound")
 );
 function retryRun(data, command, ctx) {
   const run = findRun(data, command.runId);
   if (run.state !== "failed" && run.state !== "unknown") {
-    refuse("Only failed or unknown runs can be retried.");
+    refuse(t("refuse.retryState"));
   }
   findCard(data, run.cardId);
   if (!findRule(data, run.ruleId).rule.enabled) {
-    refuse("The rule is off; turn it on to retry.");
+    refuse(t("refuse.retryRuleOff"));
   }
   const ofRule = data.runs.filter(
     (entry) => entry.cardId === run.cardId && entry.ruleId === run.ruleId
   );
   if (ofRule.some((entry) => entry.moveSeq === run.moveSeq && entry.attempt > run.attempt)) {
-    refuse("This run was already retried.");
+    refuse(t("refuse.alreadyRetried"));
   }
   const attempt3 = 1 + Math.max(...ofRule.map((entry) => entry.attempt));
   checkQueueRoom(data, 1);
@@ -1662,7 +2402,7 @@ function retryRun(data, command, ctx) {
 function dismissRun(data, command, ctx) {
   const run = findRun(data, command.runId);
   if (run.state === "dismissed") {
-    refuse("This run is already dismissed.");
+    refuse(t("refuse.alreadyDismissed"));
   }
   const runs = data.runs.map(
     (entry) => entry.id === run.id ? { ...entry, state: "dismissed", updatedAt: ctx.now } : entry
@@ -1718,7 +2458,7 @@ var BoardState = class {
   // Empty and read-only until the board loads.
   data = defaultBoard();
   // Why every write is refused right now; undefined when writes are allowed.
-  readOnly = NOT_LOADED;
+  readOnly = notLoaded();
   notices = [];
   stopped = false;
   #store;
@@ -1770,7 +2510,7 @@ function importCards(data, columnId2, entries, ctx) {
   });
   const room = LIMITS.cards - data.cards.length;
   if (fresh.length > room) {
-    refuse(`The board has room for ${Math.max(room, 0)} more cards (at most ${LIMITS.cards}).`);
+    refuse(t("refuse.importRoom", { n: Math.max(room, 0), max: LIMITS.cards }));
   }
   const made = fresh.map((entry) => ({
     entry,
@@ -1801,7 +2541,7 @@ var IssueImport = class {
     const { state, store, log } = this.#deps;
     return state.serial(async () => {
       if (state.stopped) {
-        return failure(STOPPING);
+        return failure(stopping());
       }
       if (state.readOnly !== void 0) {
         return failure(state.readOnly);
@@ -1841,7 +2581,7 @@ var IssueImport = class {
         ok: true,
         added: applied.added.length,
         skipped: applied.skipped,
-        notice: unsaved.length === 0 ? null : `${unsaved.length} of the cards were added without their text. ${unsaved[0]}`
+        notice: unsaved.length === 0 ? null : t("import.noText", { n: unsaved.length, reason: unsaved[0] ?? "" })
       };
     });
   }
@@ -1910,52 +2650,52 @@ async function pickTargets(host, log, readText2 = () => Promise.reject(new Error
 
 // src/worker/launch-failure.ts
 var MAYBE_STARTED = /* @__PURE__ */ new Set(["timeout", "cancelled", "unavailable", "invalid_reply"]);
-var retryText = (ms) => ms === void 0 ? "Retry in a moment." : `Retry in ${Math.max(1, Math.ceil(ms / 1e3))} s.`;
+var retryText = (ms) => ms === void 0 ? t("launch.retryLater") : t("launch.retryIn", { s: Math.max(1, Math.ceil(ms / 1e3)) });
 function describeFailure(error, rule) {
   const { code, message } = error;
   if (MAYBE_STARTED.has(code)) {
     return {
       state: "unknown",
-      message: `Orca did not confirm whether the agent started (${code}). Check Orca, then retry if it did not.`
+      message: t("launch.unknown", { code })
     };
   }
   if (code === "not_permitted" || code === "capability_denied") {
     return {
       state: "failed",
-      message: "Orca did not allow this plugin to start agents. Check the plugin's permissions in Orca, then retry."
+      message: t("launch.notPermitted")
     };
   }
   if (code === "rate_limited") {
     return {
       state: "failed",
-      message: `Orca is limiting how fast the plugin may call it. ${retryText(error.retryAfterMs)}`
+      message: t("launch.rateLimited", { retry: retryText(error.retryAfterMs) })
     };
   }
   if (/unknown agent/i.test(message)) {
     return {
       state: "failed",
-      message: `Orca does not know the agent "${cutToLine(rule.agent, LIMITS.agentId)}". Fix the agent in the rule, then retry.`
+      message: t("launch.unknownAgent", { agent: cutToLine(rule.agent, LIMITS.agentId) })
     };
   }
   if (/setup script needs a decision/i.test(message)) {
     return {
       state: "failed",
-      message: "This project's setup script needs a decision in Orca. Create a workspace in that project from Orca once and choose what to do with the script, then retry."
+      message: t("launch.setupScript")
     };
   }
   if (/no workspace has this id/i.test(message)) {
     return {
       state: "failed",
-      message: "The workspace of this rule no longer exists. Pick another one in the rule, then retry."
+      message: t("launch.noWorkspace")
     };
   }
   if (/no project has this id/i.test(message)) {
     return {
       state: "failed",
-      message: "The project of this rule no longer exists. Pick another one in the rule, then retry."
+      message: t("launch.noProject")
     };
   }
-  return { state: "failed", message: `Orca could not start the agent: ${cutToLine(message, 150)}` };
+  return { state: "failed", message: t("launch.failed", { reason: cutToLine(message, 150) }) };
 }
 
 // src/worker/run-update.ts
@@ -2035,11 +2775,11 @@ async function launchRun(run, data, deps) {
   const rule = column?.rules.find((entry) => entry.id === run.ruleId);
   const card = data.cards.find((entry) => entry.id === run.cardId);
   if (!rule?.enabled) {
-    await deps.record(withState(run, "dismissed", deps.now(), "Rule disabled"), "queued");
+    await deps.record(withState(run, "dismissed", deps.now(), t("run.ruleDisabled")), "queued");
     return;
   }
   if (!column || !card) {
-    await deps.record(withState(run, "dismissed", deps.now(), "Card removed"), "queued");
+    await deps.record(withState(run, "dismissed", deps.now(), t("run.cardRemoved")), "queued");
     return;
   }
   const prompt2 = buildLaunchPrompt({
@@ -2088,7 +2828,7 @@ async function launchQueued(getData, deps) {
 // src/worker/run-tracker.ts
 var BUFFER_MAX = 50;
 var BUFFER_TTL_MS = 6e4;
-var OUTCOME_UNKNOWN = "The agent finished, but Orca did not say whether it succeeded.";
+var outcomeUnknown = () => t("run.outcomeUnknown");
 var update = (runs, change) => {
   const next = runs.map(change);
   return next.some((run, index) => run !== runs[index]) ? next : runs;
@@ -2101,7 +2841,7 @@ function stateOf(event) {
   if (state !== "failed") {
     return { state };
   }
-  return verdict?.outcome === void 0 ? { state: "unknown", message: OUTCOME_UNKNOWN } : { state, message: `The agent ended with outcome "${verdict.outcome}".` };
+  return verdict?.outcome === void 0 ? { state: "unknown", message: outcomeUnknown() } : { state, message: t("run.outcome", { outcome: verdict.outcome }) };
 }
 var reported = (run) => run.terminalId === void 0 || run.reported ? run : { ...run, reported: true };
 var isGone = (run, snapshot) => {
@@ -2121,7 +2861,7 @@ function listedState(run, snapshot, now) {
   }
   const seen = reported(run);
   if (listed === "done") {
-    return withState(seen, "unknown", now(), OUTCOME_UNKNOWN);
+    return withState(seen, "unknown", now(), outcomeUnknown());
   }
   const state = mapAgentStatus({ state: listed });
   return state === seen.state ? seen : withState(seen, state, now());
@@ -2164,42 +2904,32 @@ function createRunTracker(now = Date.now) {
       const ids = [event.workspaceListId, event.workspaceId];
       return update(
         runs,
-        (run) => isLive(run) && inWorkspace(run, ids) ? withState(run, "unknown", now(), "The workspace was removed.") : run
+        (run) => isLive(run) && inWorkspace(run, ids) ? withState(run, "unknown", now(), t("run.workspaceRemoved")) : run
       );
     },
     flush(runs) {
       const pending = fresh();
       buffer = [];
-      let current = runs;
+      let current2 = runs;
       for (const entry of pending) {
-        const result = apply(current, entry.event);
-        current = result.runs;
+        const result = apply(current2, entry.event);
+        current2 = result.runs;
         if (!result.matched) {
           buffer.push(entry);
         }
       }
-      return current;
+      return current2;
     },
     reconcile(runs, snapshot) {
       return update(runs, (run) => {
         if (run.state === "launching") {
-          return withState(
-            run,
-            "unknown",
-            now(),
-            "The plugin stopped while this run was starting; the agent may or may not have started. Retry if it did not."
-          );
+          return withState(run, "unknown", now(), t("run.pluginStopped"));
         }
         if (!isLive(run)) {
           return run;
         }
         if (isGone(run, snapshot)) {
-          return withState(
-            run,
-            "unknown",
-            now(),
-            "The terminal or workspace of this run no longer exists."
-          );
+          return withState(run, "unknown", now(), t("run.terminalGone"));
         }
         return listedState(run, snapshot, now);
       });
@@ -2302,7 +3032,7 @@ var RunQueue = class {
     this.#refreshedAt = this.#deps.now();
     const snapshot = await readSnapshot(this.#deps.host, runs, this.#deps.snapshotMs ?? SNAPSHOT_MS);
     if (snapshot.workspaceIds === null && runs.some(isLive)) {
-      this.#state.notices.push(UNVERIFIED_RUNS);
+      this.#state.notices.push(unverifiedRuns());
     }
     const reconciled = this.#tracker.reconcile(runs, snapshot);
     if (reconciled !== runs) {
@@ -2388,8 +3118,8 @@ var RunQueue = class {
   #record(next, expected) {
     return this.#state.serial(async () => {
       const { data } = this.#state;
-      const current = data.runs.find((run) => run.id === next.id);
-      if (current?.state !== expected || this.#state.readOnly !== void 0) {
+      const current2 = data.runs.find((run) => run.id === next.id);
+      if (current2?.state !== expected || this.#state.readOnly !== void 0) {
         return false;
       }
       const mayStart = !this.#state.stopped && isRuleOn(data, next.ruleId) && isRuleFree(data, next.ruleId, next.id);
@@ -2497,7 +3227,7 @@ var BoardService = class {
     state.notices = loaded.notice ? [describeNotice(loaded.notice)] : [];
     if (loaded.readOnly) {
       this.#newerVersion = loaded.notice?.kind === "newer-version";
-      state.readOnly = state.notices[0] ?? "The board is read-only.";
+      state.readOnly = state.notices[0] ?? t("service.readOnly");
       return true;
     }
     state.readOnly = void 0;
@@ -2513,10 +3243,14 @@ var BoardService = class {
   }
   // Rejects while the board has never been read, with the reason: the panel then says it could not
   // be loaded and offers to try again, where an empty board would look like lost cards.
-  async load() {
-    if (!await this.start()) {
-      throw new RequestError("action_failed", this.#state.readOnly ?? NOT_LOADED);
+  async load(locale) {
+    if (locale !== void 0) {
+      setLang(resolveLang(locale));
     }
+    if (!await this.start()) {
+      throw new RequestError("action_failed", this.#state.readOnly ?? notLoaded());
+    }
+    await this.#localizeNewBoard();
     this.#runs.refresh();
     const { data, readOnly, notices } = this.#state;
     return {
@@ -2526,6 +3260,16 @@ var BoardService = class {
       notices: [...notices],
       epoch: this.#epoch
     };
+  }
+  // A board nobody has saved yet was built before the panel said its language: its default
+  // columns are named again in it. Saving bumps the revision, so a board in use is never touched.
+  #localizeNewBoard() {
+    return this.#state.serial(async () => {
+      const state = this.#state;
+      if (state.data.revision === 0 && state.readOnly === void 0) {
+        state.data = defaultBoard();
+      }
+    });
   }
   // A notice the person has read is not sent again; the reason the board is read-only always is.
   async dismissNotice(notice) {
@@ -2546,7 +3290,7 @@ var BoardService = class {
       return await this.#state.serial(async () => {
         const state = this.#state;
         if (state.stopped) {
-          return refused(STOPPING);
+          return refused(stopping());
         }
         if (state.readOnly !== void 0) {
           return refused(state.readOnly);
@@ -2567,7 +3311,7 @@ var BoardService = class {
       });
     } catch (error) {
       this.#log(`A command failed: ${errorText(error)}`);
-      return refused(UNEXPECTED);
+      return refused(unexpected());
     }
   }
   // The text of a card that a command removed has nothing left to belong to.
@@ -2583,10 +3327,10 @@ var BoardService = class {
   async getDescription(cardId2) {
     await this.start();
     if (!this.#loaded) {
-      return failure(this.#state.readOnly ?? NOT_LOADED);
+      return failure(this.#state.readOnly ?? notLoaded());
     }
     if (!this.#state.data.cards.some((card) => card.id === cardId2)) {
-      return failure(CARD_NOT_FOUND);
+      return failure(cardNotFound());
     }
     const read2 = await this.#store.getDescription(cardId2);
     return read2.ok ? { ok: true, text: read2.text } : read2;
@@ -2602,13 +3346,13 @@ var BoardService = class {
           return failure(state.readOnly);
         }
         if (!state.data.cards.some((card) => card.id === cardId2)) {
-          return failure(CARD_NOT_FOUND);
+          return failure(cardNotFound());
         }
         return await this.#store.setDescription(cardId2, text4, order);
       });
     } catch (error) {
       this.#log(`A description was not saved: ${errorText(error)}`);
-      return failure(UNEXPECTED);
+      return failure(unexpected());
     }
   }
   // Cards for issues, at the foot of a column; they start no rules (see `importCards`).
@@ -2618,7 +3362,7 @@ var BoardService = class {
       return await this.#imports.run(columnId2, items2);
     } catch (error) {
       this.#log(`An import failed: ${errorText(error)}`);
-      return failure(UNEXPECTED);
+      return failure(unexpected());
     }
   }
   pickTargets() {
@@ -2664,7 +3408,7 @@ function answer(orca, name, parse2, run) {
         throw error;
       }
       orca.log(`${name} failed: ${errorText(error)}`);
-      throw new RequestError("action_failed", UNEXPECTED);
+      throw new RequestError("action_failed", unexpected());
     }
   });
 }
@@ -2683,7 +3427,7 @@ function wire(orca, host, system) {
   });
   const gitlab = new GitlabSource(system, orca.storage, (message) => orca.log(message));
   const subscriptions = [
-    answer(orca, "board.load", noInput, () => service.load()),
+    answer(orca, "board.load", loadRequest, (input) => service.load(input?.locale)),
     answer(orca, "board.command", commandRequest, (request) => service.command(request)),
     answer(orca, "board.description.get", descriptionGetRequest, async ({ cardId: cardId2 }) => {
       const read2 = await service.getDescription(cardId2);
@@ -2713,7 +3457,7 @@ function wire(orca, host, system) {
     answer(orca, "board.gitlab.import", gitlabImportRequest, async ({ columnId: columnId2, urls }) => {
       const items2 = gitlab.take(urls);
       if (items2 === void 0) {
-        throw new RequestError("action_failed", "Those issues are no longer listed. Search again.");
+        throw new RequestError("action_failed", t("gitlab.gone"));
       }
       const imported = await service.importIssues(columnId2, items2);
       if (!imported.ok) {

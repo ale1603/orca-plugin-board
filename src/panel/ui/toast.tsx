@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
+import { t } from '../../shared/i18n'
 import { AlertIcon, CloseIcon } from '../icons'
 import { EDGE } from './place'
 import {
@@ -41,7 +42,7 @@ export function Toast({ message }: { message: Message | undefined }) {
   return (
     <section
       className={top ? 'toast-region is-top' : 'toast-region'}
-      aria-label="Messages"
+      aria-label={t('toast.label')}
       aria-live="polite"
       aria-relevant="additions text"
     >
@@ -67,7 +68,7 @@ export function Toast({ message }: { message: Message | undefined }) {
           <button
             type="button"
             className="icon-button toast-dismiss"
-            aria-label="Dismiss message"
+            aria-label={t('toast.dismiss')}
             onClick={() => dispatch({ type: 'dismissed', id: shown.id })}
           >
             <CloseIcon />

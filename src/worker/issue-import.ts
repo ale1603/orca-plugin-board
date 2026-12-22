@@ -1,9 +1,10 @@
 import { Refusal } from '../shared/context'
 import type { GitlabItem } from '../shared/gitlab'
+import { t } from '../shared/i18n'
 import { importCards } from '../shared/import-cards'
 import type { BoardState } from './board-state'
 import type { BoardStore } from './board-store'
-import { STOPPING } from './notices'
+import { stopping } from './notices'
 import { failure, type Failure } from './storage-port'
 
 export type ImportReply = { added: number; skipped: number; notice: string | null }
@@ -32,7 +33,7 @@ export class IssueImport {
     const { state, store, log } = this.#deps
     return state.serial(async () => {
       if (state.stopped) {
-        return failure(STOPPING)
+        return failure(stopping())
       }
       if (state.readOnly !== undefined) {
         return failure(state.readOnly)
@@ -75,7 +76,7 @@ export class IssueImport {
         notice:
           unsaved.length === 0
             ? null
-            : `${unsaved.length} of the cards were added without their text. ${unsaved[0]}`
+            : t('import.noText', { n: unsaved.length, reason: unsaved[0] ?? '' })
       }
     })
   }

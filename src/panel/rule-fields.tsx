@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
+import { t } from '../shared/i18n'
 import { LIMITS } from '../shared/limits'
-import type { PickSource, PickTargets } from '../shared/protocol'
+import type { PickTargets } from '../shared/protocol'
 import { CharCount } from './inline-edit'
 import { botOf, botPatch, projectKey, type DraftField, type RuleDraft } from './rule-draft'
 import type { Targets } from './use-pick-targets'
@@ -63,12 +64,12 @@ function IdPicker(props: {
   // The id as the person knows it, when `value` is a key made from it.
   shown?: string
   options: Option[] | 'loading' | undefined
-  noun: string
+  kind: 'workspace' | 'project'
   problem: string | undefined
   hint: unknown
   onPick(value: string): void
 }) {
-  const { value, options, noun } = props
+  const { value, options, kind } = props
   const shown = props.shown ?? value
   const common = aria(props.id, props.problem, props.hint)
   if (options === undefined) {
@@ -77,7 +78,7 @@ function IdPicker(props: {
         {...common}
         className="field"
         value={value}
-        placeholder={`The ${noun} id`}
+        placeholder={t(kind === 'workspace' ? 'ruleForm.workspaceId' : 'ruleForm.projectId')}
         spellCheck={false}
         onChange={(event) => props.onPick(event.target.value)}
       />
@@ -94,10 +95,12 @@ function IdPicker(props: {
       onChange={(event) => props.onPick(event.target.value)}
     >
       <option value="" disabled>
-        {loading ? 'Loading…' : `Choose a ${noun}`}
+        {loading
+          ? t('ruleForm.loading')
+          : t(kind === 'workspace' ? 'ruleForm.chooseWorkspace' : 'ruleForm.chooseProject')}
       </option>
       {value !== '' && !listed.some((option) => option.value === value) ? (
-        <option value={value}>{loading ? shown : `${shown} (not listed by Orca)`}</option>
+        <option value={value}>{loading ? shown : t('ruleForm.notListed', { id: shown })}</option>
       ) : null}
       {listed.map((option) => (
         <option key={option.value} value={option.value}>
@@ -126,11 +129,13 @@ function optionsOf<T>(
 export function RuleFields({ draft, problems, targets, isNew, columnName, idOf, onChange }: Props) {
   const lists = targets.status === 'ready' ? targets.lists : undefined
   // Said when one list could not be read or is empty (a whole failed request is said once, above).
-  const typed = (source: PickSource, what: string, options: unknown): string | undefined => {
+  const typed = (source: 'workspaces' | 'projects', options: unknown): string | undefined => {
     if (lists?.failed.includes(source)) {
-      return `Orca could not list ${what}; type the id.`
+      return t(source === 'workspaces' ? 'ruleForm.workspacesFailed' : 'ruleForm.projectsFailed')
     }
-    return lists && options === undefined ? `Orca lists no ${what}; type the id.` : undefined
+    return lists && options === undefined
+      ? t(source === 'workspaces' ? 'ruleForm.noWorkspaces' : 'ruleForm.noProjects')
+      : undefined
   }
   const projects = lists?.projects ?? []
   const manyHosts = new Set(projects.map((project) => project.hostId)).size > 1
@@ -160,12 +165,11 @@ export function RuleFields({ draft, problems, targets, isNew, columnName, idOf, 
   const botId = `${idOf('agent')}-bot`
   const bots = lists?.bots ?? []
   const bot = botOf(draft, lists)
-  let agentHint = 'The agent id, as Orca names it.'
+  let agentHint = t('ruleForm.agentHint')
   if (lists?.failed.includes('agents')) {
-    agentHint = 'Orca could not list its agents; type the agent id as Orca names it.'
+    agentHint = t('ruleForm.agentsFailed')
   } else if ((lists?.agents.length ?? 0) > 0) {
-    agentHint =
-      'Suggested: the agents Orca lists in the focused workspace. Any agent id can be typed.'
+    agentHint = t('ruleForm.agentsListed')
   }
   const promptLength = draft.prompt.trim().length
   const fieldOf = (field: DraftField) => ({ id: idOf(field), problem: problems[field] })
@@ -173,14 +177,11 @@ export function RuleFields({ draft, problems, targets, isNew, columnName, idOf, 
   return (
     <div className="form-fields">
       {targets.status === 'failed' ? (
-        <p className="form-note">
-          Orca’s workspaces, projects and agents could not be listed: {targets.error} Type the ids
-          instead.
-        </p>
+        <p className="form-note">{t('ruleForm.listsFailed', { reason: targets.error })}</p>
       ) : null}
       <Field
         {...fieldOf('name')}
-        label="Name"
+        label={t('ruleForm.name')}
         extra={<CharCount id={`${idOf('name')}-count`} text={draft.name} max={LIMITS.ruleName} />}
       >
         <input
@@ -195,8 +196,8 @@ export function RuleFields({ draft, problems, targets, isNew, columnName, idOf, 
         <Field
           id={botId}
           problem={undefined}
-          label="Bot (optional)"
-          hint="The rule runs in the bot’s own folder, so it works from its own files. Picking a bot sets the agent and the workspace below."
+          label={t('ruleForm.bot')}
+          hint={t('ruleForm.botHint')}
         >
           <select
             {...aria(botId, undefined, true)}
@@ -207,7 +208,7 @@ export function RuleFields({ draft, problems, targets, isNew, columnName, idOf, 
               onChange(picked ? botPatch(picked) : bot ? { workspaceId: '' } : {})
             }}
           >
-            <option value="">No bot</option>
+            <option value="">{t('ruleForm.noBot')}</option>
             {bots.map((entry) => (
               <option key={entry.workspaceId} value={entry.workspaceId}>
                 {entry.name}
@@ -216,7 +217,7 @@ export function RuleFields({ draft, problems, targets, isNew, columnName, idOf, 
           </select>
         </Field>
       ) : null}
-      <Field {...fieldOf('agent')} label="Agent" hint={agentHint}>
+      <Field {...fieldOf('agent')} label={t('ruleForm.agent')} hint={agentHint}>
         <input
           {...aria(idOf('agent'), problems.agent, agentHint)}
           className="field"
@@ -236,8 +237,8 @@ export function RuleFields({ draft, problems, targets, isNew, columnName, idOf, 
       </Field>
       <Field
         {...fieldOf('prompt')}
-        label="Prompt"
-        hint="What the agent should do. The card’s title and description follow it."
+        label={t('ruleForm.prompt')}
+        hint={t('ruleForm.promptHint')}
         extra={
           <span className={promptLength > LIMITS.prompt ? 'char-count is-over' : 'char-count'}>
             {promptLength}/{LIMITS.prompt}
@@ -253,7 +254,7 @@ export function RuleFields({ draft, problems, targets, isNew, columnName, idOf, 
         />
       </Field>
       <fieldset className="form-choices">
-        <legend className="form-label">Runs in</legend>
+        <legend className="form-label">{t('ruleForm.runsIn')}</legend>
         <label className="choice">
           <input
             type="radio"
@@ -261,7 +262,7 @@ export function RuleFields({ draft, problems, targets, isNew, columnName, idOf, 
             checked={draft.mode === 'existing'}
             onChange={() => onChange({ mode: 'existing' })}
           />
-          <span>An existing workspace, in a new terminal</span>
+          <span>{t('ruleForm.existing')}</span>
         </label>
         <label className="choice">
           <input
@@ -270,21 +271,21 @@ export function RuleFields({ draft, problems, targets, isNew, columnName, idOf, 
             checked={draft.mode === 'new'}
             onChange={() => onChange({ mode: 'new' })}
           />
-          <span>A new workspace for each card</span>
+          <span>{t('ruleForm.new')}</span>
         </label>
       </fieldset>
       {draft.mode === 'existing' ? (
         <Field
           {...fieldOf('workspaceId')}
-          label="Workspace"
-          hint={typed('workspaces', 'workspaces', workspaceOptions)}
+          label={t('ruleForm.workspace')}
+          hint={typed('workspaces', workspaceOptions)}
         >
           <IdPicker
             {...fieldOf('workspaceId')}
-            hint={typed('workspaces', 'workspaces', workspaceOptions)}
+            hint={typed('workspaces', workspaceOptions)}
             value={draft.workspaceId}
             options={workspaceOptions}
-            noun="workspace"
+            kind="workspace"
             onPick={(workspaceId) => onChange({ workspaceId })}
           />
         </Field>
@@ -292,16 +293,16 @@ export function RuleFields({ draft, problems, targets, isNew, columnName, idOf, 
         <>
           <Field
             {...fieldOf('projectId')}
-            label="Project"
-            hint={typed('projects', 'git projects', projectOptions)}
+            label={t('ruleForm.project')}
+            hint={typed('projects', projectOptions)}
           >
             <IdPicker
               {...fieldOf('projectId')}
-              hint={typed('projects', 'git projects', projectOptions)}
+              hint={typed('projects', projectOptions)}
               value={projectOptions === undefined ? draft.projectId : projectValue}
               shown={draft.projectId}
               options={projectOptions}
-              noun="project"
+              kind="project"
               onPick={(value) => {
                 const project = projects.find(
                   (entry) => projectKey(entry.id, entry.hostId) === value
@@ -313,11 +314,7 @@ export function RuleFields({ draft, problems, targets, isNew, columnName, idOf, 
             />
           </Field>
           {projectOptions === undefined ? (
-            <Field
-              {...fieldOf('hostId')}
-              label="Host (optional)"
-              hint="Where the project is, if Orca has more than one host."
-            >
+            <Field {...fieldOf('hostId')} label={t('ruleForm.host')} hint={t('ruleForm.hostHint')}>
               <input
                 {...aria(idOf('hostId'), problems.hostId, true)}
                 className="field"
@@ -329,8 +326,8 @@ export function RuleFields({ draft, problems, targets, isNew, columnName, idOf, 
           ) : null}
           <Field
             {...fieldOf('nameTemplate')}
-            label="Workspace name (optional)"
-            hint="{title} becomes the card’s title."
+            label={t('ruleForm.template')}
+            hint={t('ruleForm.templateHint')}
           >
             <input
               {...aria(idOf('nameTemplate'), problems.nameTemplate, true)}
@@ -352,7 +349,7 @@ export function RuleFields({ draft, problems, targets, isNew, columnName, idOf, 
             checked={draft.enabled}
             onChange={(event) => onChange({ enabled: event.target.checked })}
           />
-          <span>On: cards moved into {columnName} start it</span>
+          <span>{t('ruleForm.on', { name: columnName })}</span>
         </label>
       ) : null}
     </div>

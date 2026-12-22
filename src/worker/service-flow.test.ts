@@ -10,7 +10,7 @@ import {
 } from '../../test/service-harness'
 import { createFakeHost } from '../../test/fake-host'
 import { HostError } from './host-port'
-import { STOPPING } from './notices'
+import { stopping as stoppingText } from './notices'
 
 const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
 
@@ -268,7 +268,7 @@ describe('stopping the plugin', () => {
     const reply = await h.service.command({
       command: { type: 'card.add', columnId: 'col-todo', title: 'Plan the demo' }
     })
-    expect(reply).toMatchObject({ ok: false, error: STOPPING })
+    expect(reply).toMatchObject({ ok: false, error: stoppingText() })
     await h.service.onAgentStatus(done('term-1'))
     expect((await h.runOf('card-notes', 'rule-review'))?.state).toBe('running')
   })

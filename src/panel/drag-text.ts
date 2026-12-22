@@ -1,3 +1,4 @@
+import { t } from '../shared/i18n'
 import type { BoardData } from '../shared/types'
 import { slotOf, type DropColumn } from './drag-slots'
 
@@ -19,20 +20,19 @@ export function positionText(
   const others = board.cards.filter(
     (card) => card.columnId === slot.columnId && card.id !== cardId
   ).length
-  return `Column ${name}, position ${slot.index + 1} of ${count}${others + 1 > count ? ' shown' : ''}.`
+  const where = { column: name, position: slot.index + 1, count }
+  return t(others + 1 > count ? 'drag.positionShown' : 'drag.position', where)
 }
 
 export const titleOf = (board: BoardData, cardId: string): string =>
-  board.cards.find((card) => card.id === cardId)?.title ?? 'The card'
+  board.cards.find((card) => card.id === cardId)?.title ?? t('drag.theCard')
 
 export const DRAG_TEXT = {
-  pickedUp: (title: string, where: string) => `Picked up ${title}. ${where}`,
-  dropped: (title: string, where: string) => `Dropped ${title}. ${where}`,
-  cancelled: (title: string, where: string) => `Move cancelled. ${title} is back. ${where}`,
-  gone: (title: string) => `Move cancelled: ${title} changed on the board meanwhile.`,
-  readOnly: 'The board is read-only, so cards cannot be moved.',
-  busy: 'The last change is still being saved. Try again in a moment.',
-  instructions:
-    'To move the card, press Space, then the arrow keys. Press Space to drop it or Escape to cancel. ' +
-    'F2 renames it, Delete deletes it, Shift+F10 opens its menu, Enter opens its details.'
+  pickedUp: (title: string, where: string) => t('drag.pickedUp', { title, where }),
+  dropped: (title: string, where: string) => t('drag.dropped', { title, where }),
+  cancelled: (title: string, where: string) => t('drag.cancelled', { title, where }),
+  gone: (title: string) => t('drag.gone', { title }),
+  readOnly: () => t('drag.readOnly'),
+  busy: () => t('drag.busy'),
+  instructions: () => t('drag.instructions')
 }

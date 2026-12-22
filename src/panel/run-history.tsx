@@ -1,10 +1,12 @@
 import { useId, type RefObject } from 'react'
 import type { BoardCommand } from '../shared/commands'
+import { dateLocale, t } from '../shared/i18n'
 import { focusSoon, type BoardActions } from './actions'
-import { historyOf, RUN_HELP, RUN_LABEL, type HistoryRow } from './run-view'
+import { historyOf, runHelp, runLabel, type HistoryRow } from './run-view'
 
-// English month names, as the rest of the panel is in English.
-const WHEN = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' })
+// Month names in Orca's language, as the rest of the panel is.
+const whenText = (time: number): string =>
+  new Intl.DateTimeFormat(dateLocale(), { dateStyle: 'medium', timeStyle: 'short' }).format(time)
 
 // After a retry or a dismiss the button pressed goes: the focus moves to the next button of that
 // run, else of a later run, else of an earlier one, else to `root` itself.
@@ -32,14 +34,14 @@ export function RunHistory({
 }) {
   const rows = historyOf(actions.board, cardId)
   if (rows.length === 0) {
-    return <p className="runs-empty">No runs yet.</p>
+    return <p className="runs-empty">{t('runs.none')}</p>
   }
   const act = (row: HistoryRow, command: BoardCommand): void => {
     void actions.act(command)
     focusAfter(root.current, row.run.id)
   }
   return (
-    <ul className="run-list" aria-label="Runs">
+    <ul className="run-list" aria-label={t('drawer.runs')}>
       {rows.map((row) => (
         <RunRow key={row.run.id} row={row} actions={actions} act={act} />
       ))}
@@ -64,15 +66,15 @@ function RunRow(props: {
           <span className="run-rule" dir="auto">
             {row.rule}
           </span>{' '}
-          <span className={`run-state is-${run.state}`}>{RUN_LABEL[run.state]}</span>
+          <span className={`run-state is-${run.state}`}>{runLabel(run.state)}</span>
         </p>
         <p className="run-note" dir="auto">
-          {run.message ?? RUN_HELP[run.state]}
+          {run.message ?? runHelp(run.state)}
         </p>
         <p className="run-when">
           {row.column}
-          {run.attempt > 0 ? ` · retry ${run.attempt}` : ''} ·{' '}
-          <time dateTime={new Date(run.updatedAt).toISOString()}>{WHEN.format(run.updatedAt)}</time>
+          {run.attempt > 0 ? ` · ${t('runs.retryN', { n: run.attempt })}` : ''} ·{' '}
+          <time dateTime={new Date(run.updatedAt).toISOString()}>{whenText(run.updatedAt)}</time>
         </p>
       </div>
       {!actions.readOnly && (retry || dismiss) ? (
@@ -88,7 +90,7 @@ function RunRow(props: {
                 retry.off ? actions.tell(retry.off) : act(row, { type: 'run.retry', runId: run.id })
               }
             >
-              Retry
+              {t('common.retry')}
             </button>
           ) : null}
           {dismiss ? (
@@ -99,7 +101,7 @@ function RunRow(props: {
               title={dismiss}
               onClick={() => act(row, { type: 'run.dismiss', runId: run.id })}
             >
-              Dismiss
+              {t('common.dismiss')}
             </button>
           ) : null}
           <span id={dismissId} hidden>

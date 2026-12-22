@@ -1,6 +1,7 @@
 import type { Cmd } from './command-types'
 import { refuse, type Applied, type Ctx } from './context'
 import { LIMITS } from './limits'
+import { t } from './i18n'
 import { cardsIn, findColumn, hasRunInFlight } from './lookup'
 import { dropQueuedRuns, enqueueForMove } from './queue'
 import type { BoardData } from './types'
@@ -10,13 +11,13 @@ function checkNameFree(data: BoardData, name: string, exceptId?: string): void {
     (column) => column.id !== exceptId && column.name.toLowerCase() === name.toLowerCase()
   )
   if (taken) {
-    refuse('A column with that name already exists.')
+    refuse(t('refuse.columnExists'))
   }
 }
 
 export function addColumn(data: BoardData, command: Cmd<'column.add'>, ctx: Ctx): Applied {
   if (data.columns.length >= LIMITS.columns) {
-    refuse(`The board is full (at most ${LIMITS.columns} columns).`)
+    refuse(t('refuse.columnsFull', { max: LIMITS.columns }))
   }
   checkNameFree(data, command.name)
   const column = { id: ctx.newId(), name: command.name, rules: [] }
@@ -35,10 +36,10 @@ export function renameColumn(data: BoardData, command: Cmd<'column.rename'>): Ap
 export function moveColumn(data: BoardData, command: Cmd<'column.move'>): Applied {
   const column = findColumn(data, command.columnId)
   if (command.toIndex >= data.columns.length) {
-    refuse('That position does not exist on the board.')
+    refuse(t('refuse.noSlotOnBoard'))
   }
   if (command.toIndex === data.columns.indexOf(column)) {
-    refuse('The column is already there.')
+    refuse(t('refuse.columnThere'))
   }
   const rest = data.columns.filter((entry) => entry.id !== column.id)
   return { data: { ...data, columns: rest.toSpliced(command.toIndex, 0, column) }, queued: [] }
@@ -59,12 +60,12 @@ function withoutColumn(data: BoardData, columnId: string): BoardData {
 export function deleteColumn(data: BoardData, command: Cmd<'column.delete'>, ctx: Ctx): Applied {
   const column = findColumn(data, command.columnId)
   if (data.columns.length === 1) {
-    refuse('The last column cannot be deleted.')
+    refuse(t('refuse.lastColumn'))
   }
   const target =
     command.moveCardsTo === undefined ? undefined : findColumn(data, command.moveCardsTo)
   if (target?.id === column.id) {
-    refuse('The cards cannot be moved into the column being deleted.')
+    refuse(t('refuse.moveIntoDeleted'))
   }
   const ruleIds = new Set(column.rules.map((rule) => rule.id))
   const leaving = cardsIn(data.cards, column.id)

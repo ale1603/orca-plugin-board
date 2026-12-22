@@ -103,7 +103,7 @@ describe('quickAddStep', () => {
 })
 
 describe('editOutcome', () => {
-  const limit = { what: 'The column name', max: MAX }
+  const limit = { tooLong: 'limit.columnName', max: MAX } as const
 
   it('Escape always closes, putting the old text back', () => {
     expect(editOutcome('Changed', 'Todo', 'escape', limit)).toEqual({ kind: 'close' })

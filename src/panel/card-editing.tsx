@@ -4,9 +4,10 @@ import {
   cardSelector,
   columnSelector,
   focusSoon,
-  READ_ONLY_TEXT,
+  readOnlyText,
   type BoardActions
 } from './actions'
+import { t, tn } from '../shared/i18n'
 import type { DropColumn } from './drag-slots'
 import { isPreviewId } from './drop-target'
 import { cardKey } from './shortcuts'
@@ -29,7 +30,7 @@ export function useCardEditing(actions: BoardActions, shown: readonly DropColumn
   const [deleting, setDeleting] = useState<string>()
   const allowed = (cardId: string): boolean => {
     if (actions.readOnly) {
-      actions.tell(READ_ONLY_TEXT)
+      actions.tell(readOnlyText())
     }
     return !actions.readOnly && !isPreviewId(cardId)
   }
@@ -59,7 +60,7 @@ export function useCardEditing(actions: BoardActions, shown: readonly DropColumn
     if (key === 'menu') {
       target.querySelector<HTMLElement>('.card-menu')?.click()
       if (actions.readOnly) {
-        actions.tell(READ_ONLY_TEXT)
+        actions.tell(readOnlyText())
       }
     } else if (key === 'rename') {
       editing.rename(cardId)
@@ -102,18 +103,19 @@ function DeleteCardDialog(props: {
   onClose(): void
   onConfirm(): void
 }) {
-  const runs = props.queued === 1 ? 'Its queued run is' : `Its ${props.queued} queued runs are`
   return (
     <Dialog
-      title="Delete the card?"
+      title={t('deleteCard.title')}
       description={
         <>
           <p className="dialog-quote" dir="auto">
             <span>{props.title}</span>
           </p>
           <p>
-            Its description and run history go with it.
-            {props.queued > 0 ? ` ${runs} dropped.` : ''}
+            {t('deleteCard.body')}
+            {props.queued > 0
+              ? ` ${tn(props.queued, 'deleteCard.queuedOne', 'deleteCard.queuedMany')}`
+              : ''}
           </p>
         </>
       }
@@ -121,10 +123,10 @@ function DeleteCardDialog(props: {
       actions={
         <>
           <button type="button" className="button" data-autofocus="" onClick={props.onClose}>
-            Cancel
+            {t('common.cancel')}
           </button>
           <button type="button" className="button is-danger" onClick={props.onConfirm}>
-            Delete card
+            {t('deleteCard.confirm')}
           </button>
         </>
       }

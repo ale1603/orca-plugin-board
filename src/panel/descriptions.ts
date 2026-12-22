@@ -1,3 +1,4 @@
+import { t } from '../shared/i18n'
 import { LIMITS } from '../shared/limits'
 import { errorText, request } from './orca-bridge'
 import { session } from './session'
@@ -11,7 +12,7 @@ let seq = 0
 export async function sendDescription(cardId: string, text: string): Promise<void> {
   if (text.length > LIMITS.description) {
     // The worker refuses it too, and over the request size limit with a less useful reason.
-    throw new Error(tooLongText('The description', LIMITS.description))
+    throw new Error(tooLongText('limit.description', LIMITS.description))
   }
   seq += 1
   const reply = await request('board.description.set', { cardId, text, session, seq })
@@ -22,4 +23,4 @@ export async function sendDescription(cardId: string, text: string): Promise<voi
 }
 
 export const notSavedText = (error: unknown): string =>
-  `The description was not saved. ${errorText(error)}`
+  t('desc.notSaved', { reason: errorText(error) })

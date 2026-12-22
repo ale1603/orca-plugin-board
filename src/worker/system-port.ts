@@ -1,6 +1,7 @@
 // oxlint-disable-next-line no-restricted-imports -- the one place that runs a program: the GitLab CLI, for importing issues
 import { execFile } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
+import { t } from '../shared/i18n'
 
 // What the worker uses outside Orca's host API: a small file read (a bot's `bot.json`) and the
 // GitLab CLI. Kept behind a port so tests never touch the disk or run a program.
@@ -20,16 +21,16 @@ type ExecFailure = { code?: unknown; killed?: boolean; signal?: unknown }
 // the HTTP status or the host it could not reach); anything beyond that stays out of the panel.
 export function glabFailure(error: ExecFailure, stderr: string): string {
   if (error.code === 'ENOENT') {
-    return 'glab was not found. Install the GitLab CLI and sign in with it, then try again.'
+    return t('glab.notFound')
   }
   if (error.killed === true || error.signal) {
-    return `GitLab did not answer within ${GLAB_MS / 1000} seconds. Check the connection and try again.`
+    return t('glab.timeout', { s: GLAB_MS / 1000 })
   }
   const line = stderr
     .split('\n')
     .map((entry) => entry.replace(/[^\P{C}\t]/gu, ' ').trim())
     .find((entry) => entry !== '')
-  return line ? `GitLab refused the request: ${line.slice(0, 300)}` : 'glab failed. Try again.'
+  return line ? t('glab.refused', { line: line.slice(0, 300) }) : t('glab.failed')
 }
 
 export function createSystemPort(): SystemPort {

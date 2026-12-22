@@ -1,6 +1,7 @@
 import type { Cmd } from './command-types'
 import { refuse, type Applied, type Ctx } from './context'
 import { LIMITS } from './limits'
+import { t } from './i18n'
 import { findColumn, findRule } from './lookup'
 import { dropQueuedRuns } from './queue'
 import type { BoardData, Column, Rule } from './types'
@@ -10,7 +11,7 @@ function checkNameFree(column: Column, name: string, exceptId?: string): void {
     (rule) => rule.id !== exceptId && rule.name.toLowerCase() === name.toLowerCase()
   )
   if (taken) {
-    refuse('This column already has a rule with that name.')
+    refuse(t('refuse.ruleExists'))
   }
 }
 
@@ -22,7 +23,7 @@ const replaceColumn = (data: BoardData, column: Column): BoardData => ({
 export function addRule(data: BoardData, command: Cmd<'rule.add'>, ctx: Ctx): Applied {
   const column = findColumn(data, command.columnId)
   if (column.rules.length >= LIMITS.rulesPerColumn) {
-    refuse(`A column holds at most ${LIMITS.rulesPerColumn} rules.`)
+    refuse(t('rules.full', { max: LIMITS.rulesPerColumn }))
   }
   checkNameFree(column, command.name)
   const rule: Rule = {
@@ -42,7 +43,7 @@ export function updateRule(data: BoardData, command: Cmd<'rule.update'>): Applie
   const { column, rule } = findRule(data, command.ruleId)
   const changes = [command.name, command.agent, command.prompt, command.target, command.enabled]
   if (changes.every((value) => value === undefined)) {
-    refuse('There is nothing to update.')
+    refuse(t('refuse.nothingToUpdate'))
   }
   if (command.name !== undefined) {
     checkNameFree(column, command.name, rule.id)

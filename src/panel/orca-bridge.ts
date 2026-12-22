@@ -1,9 +1,13 @@
+import { t } from '../shared/i18n'
 import type { BoardPushes, BoardRequests } from '../shared/protocol'
 
 type Disposable = { dispose(): void }
 
 // The part of the frame API the panel uses, typed the way Orca's author typings type it.
 export type FrameOrca = {
+  // Orca's interface language as a BCP-47 tag; the typings say it is always there, so an Orca
+  // that lacks it is covered by the browser's.
+  locale?: string
   plugin: {
     // Rejects with an error that has a `code` (`timeout`, `unavailable`, or the one the worker
     // threw) and a message.
@@ -27,7 +31,8 @@ declare global {
 // Orca's default. The first load can wait for the worker to start and check its runs.
 const TIMEOUT_MS = 30_000
 
-const NOT_IN_ORCA = 'The board runs only inside Orca.'
+// Orca's language, else the browser's.
+export const frameLocale = (): string => globalThis.orca?.locale ?? navigator.language
 
 export function request<K extends keyof BoardRequests>(
   name: K,
@@ -36,7 +41,7 @@ export function request<K extends keyof BoardRequests>(
   const frame = globalThis.orca
   return frame
     ? frame.plugin.request(name, input, { timeoutMs: TIMEOUT_MS })
-    : Promise.reject(new Error(NOT_IN_ORCA))
+    : Promise.reject(new Error(t('bridge.notInOrca')))
 }
 
 // Returns the function that stops listening.
@@ -57,12 +62,10 @@ export const errorCode = (error: unknown): string | undefined => field(error, 'c
 export function errorText(error: unknown): string {
   switch (errorCode(error)) {
     case 'timeout':
-      return 'The board did not answer in time.'
+      return t('bridge.timeout')
     case 'unavailable':
-      return 'The board could not start. Reopen the panel to try again.'
+      return t('bridge.unavailable')
   }
   const message = field(error, 'message')
-  return message !== undefined && message.trim() !== ''
-    ? message
-    : 'Something went wrong. Try again.'
+  return message !== undefined && message.trim() !== '' ? message : t('bridge.generic')
 }

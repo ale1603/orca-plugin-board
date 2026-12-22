@@ -1,3 +1,4 @@
+import { t } from '../shared/i18n'
 import { buildLaunchPrompt } from '../shared/launch-text'
 import { nextToLaunch } from '../shared/queue'
 import type { BoardData, Rule, Run, RunState } from '../shared/types'
@@ -60,11 +61,11 @@ export async function launchRun(run: Run, data: BoardData, deps: LauncherDeps): 
   const rule = column?.rules.find((entry) => entry.id === run.ruleId)
   const card = data.cards.find((entry) => entry.id === run.cardId)
   if (!rule?.enabled) {
-    await deps.record(withState(run, 'dismissed', deps.now(), 'Rule disabled'), 'queued')
+    await deps.record(withState(run, 'dismissed', deps.now(), t('run.ruleDisabled')), 'queued')
     return
   }
   if (!column || !card) {
-    await deps.record(withState(run, 'dismissed', deps.now(), 'Card removed'), 'queued')
+    await deps.record(withState(run, 'dismissed', deps.now(), t('run.cardRemoved')), 'queued')
     return
   }
   // Within `launchPromptCap`, which is not above the 4096 characters Orca accepts.

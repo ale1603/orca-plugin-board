@@ -4,7 +4,7 @@ import { createFakeHost, statusEvent } from '../../test/fake-host'
 import { FakeStorage } from '../../test/fake-storage'
 import { createServiceHarness, moveToReview, singleRuleBoard } from '../../test/service-harness'
 import { HostError } from './host-port'
-import { UNVERIFIED_RUNS } from './notices'
+import { unverifiedRuns } from './notices'
 
 const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
 
@@ -96,7 +96,7 @@ describe('after a restart', () => {
 
     const loaded = await h.service.load()
     expect(loaded.data.runs).toMatchObject([{ state: 'running' }, { state: 'needs-you' }])
-    expect(loaded.notices).toContain(UNVERIFIED_RUNS)
+    expect(loaded.notices).toContain(unverifiedRuns())
     expect(loaded.readOnly).toBe(false)
     expect(h.pushed).toEqual([])
     expect((await h.send({ type: 'card.rename', cardId: 'card-notes', title: 'Notes' })).ok).toBe(
@@ -140,11 +140,11 @@ describe('after a restart', () => {
     })
     const h = createServiceHarness({ data: board({ runs: [queuedForNothing, live] }), host })
     const { notices } = await h.service.load()
-    expect(notices).toEqual([expect.stringContaining('dropped'), UNVERIFIED_RUNS])
+    expect(notices).toEqual([expect.stringContaining('dropped'), unverifiedRuns()])
 
     await h.service.dismissNotice('A notice nobody was shown.')
     expect((await h.service.load()).notices).toEqual(notices)
-    await h.service.dismissNotice(UNVERIFIED_RUNS)
+    await h.service.dismissNotice(unverifiedRuns())
     expect((await h.service.load()).notices).toEqual([notices[0]])
   })
 

@@ -8,8 +8,9 @@ import {
   type MouseEvent,
   type PointerEvent
 } from 'react'
+import { t } from '../shared/i18n'
 import type { Card, Run } from '../shared/types'
-import { READ_ONLY_TEXT, type BoardActions } from './actions'
+import { readOnlyText, type BoardActions } from './actions'
 import { AddColumn } from './add-column'
 import { useCardEditing } from './card-editing'
 import { CardBody } from './card-view'
@@ -69,7 +70,7 @@ export function BoardView(props: Props) {
     }
   }, [board])
   const openRules = (columnId: string): void =>
-    props.actions.readOnly ? props.actions.tell(READ_ONLY_TEXT) : setRulesOf(columnId)
+    props.actions.readOnly ? props.actions.tell(readOnlyText()) : setRulesOf(columnId)
   // Cards a search hides never move during a drag, so a column's total is what it shows plus them.
   const home = drag?.home ?? props.shown
   const hidden = (columnId: string): number =>
@@ -105,7 +106,7 @@ export function BoardView(props: Props) {
     <main
       ref={mainRef}
       className={classes.join(' ').trim()}
-      aria-label="Board"
+      aria-label={t('board.label')}
       inert={props.inert}
       onPointerDown={(event) => {
         pressed.current = { x: event.clientX, y: event.clientY, far: false }
@@ -121,7 +122,7 @@ export function BoardView(props: Props) {
       onFocus={handlers.onFocus}
     >
       <div className="board-row">
-        <div className="board-columns" role="list" aria-label="Columns">
+        <div className="board-columns" role="list" aria-label={t('board.columns')}>
           {board.columns.map((column, index) => {
             const ids = columns.find((entry) => entry.id === column.id)?.cardIds ?? []
             const total = ids.length + hidden(column.id)
@@ -160,7 +161,7 @@ export function BoardView(props: Props) {
         </div>
       ) : null}
       <p id={instructionsId} hidden>
-        {DRAG_TEXT.instructions}
+        {DRAG_TEXT.instructions()}
       </p>
       <p className="visually-hidden drag-live" aria-live="polite" aria-atomic="true">
         {announcement}

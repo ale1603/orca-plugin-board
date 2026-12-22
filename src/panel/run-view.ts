@@ -1,47 +1,25 @@
 import { applyCommand } from '../shared/commands'
+import { t } from '../shared/i18n'
 import { deriveCardState, isInFlight, latestRuns, type CardState } from '../shared/run-state'
 import type { BoardData, Run, RunState } from '../shared/types'
 import { isPreviewId } from './drop-target'
 
-export const RUN_LABEL: Record<RunState, string> = {
-  queued: 'Queued',
-  launching: 'Launching',
-  running: 'Running',
-  'needs-you': 'Needs you',
-  done: 'Done',
-  failed: 'Failed',
-  unknown: 'Unknown',
-  dismissed: 'Dismissed'
-}
+export const runLabel = (state: RunState): string => t(`run.label.${state}`)
 
 // What a state means. A running run is followed only through what Orca reports for its terminal
 // (or its new workspace), so the text promises no more than that.
-export const RUN_HELP: Record<RunState, string> = {
-  queued: 'Waiting for its turn: a rule runs one card at a time.',
-  launching: 'Asking Orca to start the agent.',
-  running:
-    'The agent was started. This changes when Orca reports on it; if it stays after the agent is done, dismiss it.',
-  'needs-you': 'The agent is blocked or waiting for you.',
-  done: 'The agent finished and reported success.',
-  failed: 'The run did not succeed.',
-  unknown: 'The board cannot tell how this run ended.',
-  dismissed: 'The board no longer follows this run.'
-}
+export const runHelp = (state: RunState): string => t(`run.help.${state}`)
 
-export const DISMISS_HELP: Record<'queued' | 'in-flight' | 'finished', string> = {
-  queued: 'Takes it out of the queue.',
-  'in-flight':
-    "The board stops following it; the agent keeps going in Orca, and the rule's next queued card can start.",
-  finished: 'Hides it from the card.'
-}
+export const dismissHelp = (kind: 'queued' | 'in-flight' | 'finished'): string =>
+  t(`run.dismiss.${kind}`)
 
 export const ruleNameOf = (board: BoardData, ruleId: string): string =>
   board.columns.flatMap((column) => column.rules).find((rule) => rule.id === ruleId)?.name ??
-  'A deleted rule'
+  t('run.deletedRule')
 
 // The worker's message (why it failed, or ended unknown) says more than the generic text.
 const lineOf = (board: BoardData, run: Run): string =>
-  `${ruleNameOf(board, run.ruleId)}: ${RUN_LABEL[run.state]}. ${run.message ?? RUN_HELP[run.state]}`
+  `${ruleNameOf(board, run.ruleId)}: ${runLabel(run.state)}. ${run.message ?? runHelp(run.state)}`
 
 // A card's chip: the state that needs the most attention, explained rule by rule. `runs` may be
 // any list holding the card's runs, in enqueue order.
@@ -90,9 +68,9 @@ const dismissOf = (run: Run): string | undefined => {
     return undefined
   }
   if (run.state === 'queued') {
-    return DISMISS_HELP.queued
+    return dismissHelp('queued')
   }
-  return isInFlight(run) ? DISMISS_HELP['in-flight'] : DISMISS_HELP.finished
+  return dismissHelp(isInFlight(run) ? 'in-flight' : 'finished')
 }
 
 // A card's runs, newest first.
@@ -104,7 +82,7 @@ export const historyOf = (board: BoardData, cardId: string): HistoryRow[] =>
       run,
       rule: ruleNameOf(board, run.ruleId),
       column:
-        board.columns.find((column) => column.id === run.columnId)?.name ?? 'A deleted column',
+        board.columns.find((column) => column.id === run.columnId)?.name ?? t('run.deletedColumn'),
       retry: retryOf(board, run),
       dismiss: dismissOf(run)
     }))
@@ -121,8 +99,9 @@ export function runNews(before: BoardData, after: BoardData): string {
       return state !== undefined && state !== run.state && NEWS.includes(run.state)
     })
     .map((run) => {
-      const title = after.cards.find((card) => card.id === run.cardId)?.title ?? 'A deleted card'
-      return `${title}: ${ruleNameOf(after, run.ruleId)}, ${RUN_LABEL[run.state]}.`
+      const title =
+        after.cards.find((card) => card.id === run.cardId)?.title ?? t('run.deletedCard')
+      return `${title}: ${ruleNameOf(after, run.ruleId)}, ${runLabel(run.state)}.`
     })
     .join(' ')
 }

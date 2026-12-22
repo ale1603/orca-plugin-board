@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import type { GitlabHit } from '../shared/gitlab'
+import { t, tn } from '../shared/i18n'
 import type { BoardActions } from './actions'
 import { errorText, request } from './orca-bridge'
 import { Dialog } from './ui/dialog'
@@ -8,8 +9,8 @@ type Found = { items: GitlabHit[]; truncated: boolean }
 
 // What the toast says once the cards are in.
 export function importedText(done: { added: number; skipped: number; notice: string | null }) {
-  const added = `Added ${done.added} ${done.added === 1 ? 'card' : 'cards'}.`
-  const skipped = done.skipped > 0 ? ` ${done.skipped} already on the board.` : ''
+  const added = tn(done.added, 'import.addedOne', 'import.addedMany')
+  const skipped = done.skipped > 0 ? ` ${t('import.skipped', { n: done.skipped })}` : ''
   return `${added}${skipped}${done.notice ? ` ${done.notice}` : ''}`
 }
 
@@ -71,13 +72,13 @@ export function ImportDialog({ actions, onClose }: { actions: BoardActions; onCl
 
   return (
     <Dialog
-      title="Import GitLab issues"
-      description="Finds open issues with the GitLab CLI (glab). The cards you pick are added at the foot of a column and start none of its rules: move a card to start them."
+      title={t('import.title')}
+      description={t('import.description')}
       onClose={onClose}
       actions={
         <>
           <button type="button" className="button" onClick={onClose}>
-            Close
+            {t('common.close')}
           </button>
           <button
             key="import"
@@ -86,7 +87,7 @@ export function ImportDialog({ actions, onClose }: { actions: BoardActions; onCl
             aria-disabled={picked.size === 0 || busy !== undefined ? 'true' : undefined}
             onClick={() => picked.size > 0 && busy === undefined && void add()}
           >
-            {picked.size > 0 ? `Import ${picked.size}` : 'Import'}
+            {picked.size > 0 ? t('import.importN', { n: picked.size }) : t('import.import')}
           </button>
         </>
       }
@@ -105,7 +106,7 @@ export function ImportDialog({ actions, onClose }: { actions: BoardActions; onCl
       >
         <div className="form-field">
           <label className="form-label" htmlFor={`${formId}-host`}>
-            GitLab host (optional)
+            {t('import.host')}
           </label>
           <input
             id={`${formId}-host`}
@@ -119,7 +120,7 @@ export function ImportDialog({ actions, onClose }: { actions: BoardActions; onCl
         </div>
         <div className="form-field">
           <label className="form-label" htmlFor={`${formId}-query`}>
-            Search, or paste an issue address
+            {t('import.query')}
           </label>
           <input
             id={`${formId}-query`}
@@ -137,11 +138,11 @@ export function ImportDialog({ actions, onClose }: { actions: BoardActions; onCl
             checked={mine}
             onChange={(event) => setMine(event.target.checked)}
           />
-          <span>Only issues assigned to me</span>
+          <span>{t('import.mine')}</span>
         </label>
         <div>
           <button type="submit" className="button" aria-disabled={busy ? 'true' : undefined}>
-            {busy === 'search' ? 'Searching…' : 'Search'}
+            {busy === 'search' ? t('import.searching') : t('import.search')}
           </button>
         </div>
       </form>
@@ -151,9 +152,9 @@ export function ImportDialog({ actions, onClose }: { actions: BoardActions; onCl
       {found ? (
         <div className="import-results">
           {found.items.length === 0 ? (
-            <p className="form-hint">No open issues found.</p>
+            <p className="form-hint">{t('import.none')}</p>
           ) : (
-            <ul className="import-list" aria-label="Issues found">
+            <ul className="import-list" aria-label={t('import.found')}>
               {found.items.map((item) => {
                 const already = onBoard.has(item.url)
                 return (
@@ -170,9 +171,11 @@ export function ImportDialog({ actions, onClose }: { actions: BoardActions; onCl
                           {item.title}
                         </span>
                         <span className="import-meta" dir="auto">
-                          {[item.ref, ...item.labels, ...(already ? ['On the board'] : [])].join(
-                            ' · '
-                          )}
+                          {[
+                            item.ref,
+                            ...item.labels,
+                            ...(already ? [t('import.onBoard')] : [])
+                          ].join(' · ')}
                         </span>
                       </span>
                     </label>
@@ -181,14 +184,10 @@ export function ImportDialog({ actions, onClose }: { actions: BoardActions; onCl
               })}
             </ul>
           )}
-          {found.truncated ? (
-            <p className="form-hint">
-              Only the first 20 are shown. Narrow the search to see others.
-            </p>
-          ) : null}
+          {found.truncated ? <p className="form-hint">{t('import.truncated')}</p> : null}
           <div className="form-field">
             <label className="form-label" htmlFor={`${formId}-column`}>
-              Add to column
+              {t('import.column')}
             </label>
             <select
               id={`${formId}-column`}

@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { t, tn } from '../shared/i18n'
 import { afterRemoval, columnSelector, focusSoon, type BoardActions } from './actions'
 import {
   deleteColumnCommand,
@@ -8,8 +9,6 @@ import {
   type CardsChoice
 } from './delete-column'
 import { Dialog } from './ui/dialog'
-
-const count = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`
 
 // Asks before a column goes, and what becomes of its cards: moved to another column (the one
 // before it by default) or deleted with it. Says what else goes: its rules and their queued runs.
@@ -39,7 +38,6 @@ export function DeleteColumnDialog({
   const queued = choice.cards === 'move' ? runsQueuedByMove(board, columnId, choice.to) : 0
   const toName = targets.find((target) => target.id === to)?.name ?? ''
   const rules = column.rules.length
-  const them = cards === 1 ? 'it' : 'them'
 
   function confirm(): void {
     const next = afterRemoval(
@@ -53,11 +51,9 @@ export function DeleteColumnDialog({
 
   return (
     <Dialog
-      title={`Delete the column “${column.name}”?`}
+      title={t('delColumn.title', { name: column.name })}
       description={
-        cards === 0
-          ? 'It has no cards.'
-          : `It holds ${count(cards, 'card', 'cards')}. Choose what happens to ${them}.`
+        cards === 0 ? t('delColumn.empty') : tn(cards, 'delColumn.holdsOne', 'delColumn.holdsMany')
       }
       onClose={onClose}
       actions={
@@ -68,17 +64,17 @@ export function DeleteColumnDialog({
             data-autofocus={cards === 0 ? '' : undefined}
             onClick={onClose}
           >
-            Cancel
+            {t('common.cancel')}
           </button>
           <button type="button" className="button is-danger" onClick={confirm}>
-            Delete column
+            {t('delColumn.confirm')}
           </button>
         </>
       }
     >
       {cards > 0 ? (
         <fieldset className="choices">
-          <legend className="visually-hidden">What happens to the cards</legend>
+          <legend className="visually-hidden">{t('delColumn.choice')}</legend>
           <label className="choice">
             <input
               type="radio"
@@ -87,11 +83,11 @@ export function DeleteColumnDialog({
               data-autofocus={keep ? '' : undefined}
               onChange={() => setKeep(true)}
             />
-            <span>Move {cards === 1 ? 'the card' : `the ${cards} cards`} to</span>
+            <span>{tn(cards, 'delColumn.moveOne', 'delColumn.moveMany')}</span>
           </label>
           <select
             className="field choice-select"
-            aria-label="Column to move the cards to"
+            aria-label={t('delColumn.target')}
             value={to}
             disabled={!keep}
             onChange={(event) => setPicked(event.target.value)}
@@ -110,20 +106,18 @@ export function DeleteColumnDialog({
               data-autofocus={keep ? undefined : ''}
               onChange={() => setKeep(false)}
             />
-            <span>Delete {cards === 1 ? 'the card' : `the ${cards} cards`} too</span>
+            <span>{tn(cards, 'delColumn.deleteOne', 'delColumn.deleteMany')}</span>
           </label>
         </fieldset>
       ) : null}
       {rules > 0 || dropped > 0 || queued > 0 ? (
         <ul className="dialog-notes">
-          {rules > 0 ? <li>Its {count(rules, 'rule goes', 'rules go')} with it.</li> : null}
+          {rules > 0 ? <li>{tn(rules, 'delColumn.rulesOne', 'delColumn.rulesMany')}</li> : null}
           {dropped > 0 ? (
-            <li>{count(dropped, 'queued run is', 'queued runs are')} dropped.</li>
+            <li>{tn(dropped, 'delColumn.droppedOne', 'delColumn.droppedMany')}</li>
           ) : null}
           {queued > 0 ? (
-            <li>
-              Moving {them} into {toName} queues {count(queued, 'run', 'runs')} of its rules.
-            </li>
+            <li>{tn(queued, 'delColumn.queuesOne', 'delColumn.queuesMany', { to: toName })}</li>
           ) : null}
         </ul>
       ) : null}

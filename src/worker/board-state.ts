@@ -1,7 +1,7 @@
 import { pruneRuns } from '../shared/queue'
 import type { BoardData } from '../shared/types'
 import type { SaveKind } from './board-budget'
-import { defaultBoard, NOT_LOADED, type BoardStore } from './board-store'
+import { defaultBoard, notLoaded, type BoardStore } from './board-store'
 import { errorText } from './error-text'
 import type { Failure } from './storage-port'
 
@@ -12,7 +12,7 @@ export class BoardState {
   // Empty and read-only until the board loads.
   data: BoardData = defaultBoard()
   // Why every write is refused right now; undefined when writes are allowed.
-  readOnly: string | undefined = NOT_LOADED
+  readOnly: string | undefined = notLoaded()
   notices: string[] = []
   stopped = false
   readonly #store: BoardStore

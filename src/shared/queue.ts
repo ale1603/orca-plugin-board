@@ -1,5 +1,6 @@
 import { refuse, type Ctx } from './context'
 import { LIMITS } from './limits'
+import { t } from './i18n'
 import { findCard, findColumn } from './lookup'
 import { isInFlight, isOpen } from './run-state'
 import type { BoardData, Run } from './types'
@@ -27,7 +28,7 @@ export const makeRun = (parts: RunParts, ctx: Ctx): Run => ({
 export function checkQueueRoom(data: BoardData, adding: number): void {
   const waiting = data.runs.filter((run) => run.state === 'queued').length
   if (adding > 0 && waiting + adding > LIMITS.queuedRuns) {
-    refuse('Too many queued runs; dismiss some or wait.')
+    refuse(t('refuse.queueFull'))
   }
 }
 

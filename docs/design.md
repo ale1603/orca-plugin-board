@@ -32,7 +32,13 @@ This repository is public and installable by anyone, so:
   only file that starts a program, with `execFile` and a list of arguments, never a shell).
 - Nothing is read from outside the plugin's own `storage` and the host API methods the manifest declares, apart
   from each bot's `bot.json` (to learn its agent) and what `glab` returns.
-- All user-visible text and code comments are in English. Translations may ship later as a language pack.
+- Code comments and docs are in English. The panel's text is in English or Spanish, whichever Orca's
+  language (`orca.locale`, read once at start) is; any other language gets English. The text lives in
+  `src/shared/messages/`, one file per area and language, and `src/shared/i18n.ts` looks it up. The
+  worker has no locale of its own: the panel sends it with `board.load`, and a board that has never been
+  changed gets its default column names in that language. What was stored keeps the words it was stored
+  with (column names, a run's message). The agent prompt (`launch-text.ts`) and the manifest stay in
+  English. A new language is one more `Record<MessageKey, string>`; the compiler lists what is missing.
 - The author, repository and license fields in the manifest are public. Git commits use a public identity.
 
 ## 3. Behavior

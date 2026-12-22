@@ -28,6 +28,7 @@ import {
   quickAddScrollFixture
 } from './quick-add-fixtures'
 import { staleRuleDraftFixture } from './rule-draft-fixtures'
+import { spanishFixture } from './spanish-fixtures'
 import { ruleEditorFixture } from './rule-fixtures'
 import {
   ruleKeyboardOfflineFixture,
@@ -110,7 +111,8 @@ const FIXTURES: Fixture[] = [
   descriptionFixture,
   descriptionLeaveFixture,
   descriptionClaimFixture,
-  hostileMarkdownFixture
+  hostileMarkdownFixture,
+  spanishFixture
 ]
 
 // `pnpm fixtures <words>` runs only the fixtures whose name holds one of the words.

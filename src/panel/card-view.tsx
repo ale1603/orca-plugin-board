@@ -1,11 +1,12 @@
 import { useId } from 'react'
+import { t } from '../shared/i18n'
 import { LIMITS } from '../shared/limits'
 import type { Card } from '../shared/types'
 import type { CardEditing } from './card-editing'
 import { isPreviewId } from './drop-target'
 import { MoreIcon, PencilIcon, TrashIcon } from './icons'
 import { InlineEdit } from './inline-edit'
-import { RUN_LABEL, type RunChip } from './run-view'
+import { runLabel, type RunChip } from './run-view'
 import { Menu } from './ui/menu'
 
 // A card's title and, below it, the chip of where its runs stand (the rule by rule explanation is
@@ -26,7 +27,7 @@ export function CardBody({ card, chip }: { card: Card; chip: RunChip }) {
         <p className="card-meta" title={chip.text}>
           <span className={`run-chip is-${chip.state}`}>
             <span className={`run-dot run-${chip.state}`} aria-hidden="true" />
-            {RUN_LABEL[chip.state]}
+            {runLabel(chip.state)}
           </span>
         </p>
       )}
@@ -56,7 +57,7 @@ export function CardView({ card, chip, tabStop, carried, describedBy, editing }:
       className={carried ? `card is-${carried}` : 'card'}
       tabIndex={tabStop ? 0 : -1}
       data-card-id={card.id}
-      aria-roledescription={describedBy ? 'draggable card' : undefined}
+      aria-roledescription={describedBy ? t('card.draggable') : undefined}
       aria-describedby={described.length > 0 ? described.join(' ') : undefined}
     >
       {renaming ? (
@@ -64,8 +65,8 @@ export function CardView({ card, chip, tabStop, carried, describedBy, editing }:
           multiline
           className="field card-title-field"
           initial={card.title}
-          label="Card title"
-          limit={{ what: 'The card title', max: LIMITS.title }}
+          label={t('card.titleLabel')}
+          limit={{ tooLong: 'limit.cardTitle', max: LIMITS.title }}
           onSubmit={(title) => actions.act({ type: 'card.rename', cardId: card.id, title })}
           onClose={(refocus) => editing.renamed(card.id, refocus)}
           tell={actions.tell}
@@ -79,14 +80,18 @@ export function CardView({ card, chip, tabStop, carried, describedBy, editing }:
       {/* Off the Tab order (the card is one stop): F2, Delete and Shift+F10 reach it too. */}
       {renaming || actions.readOnly || isPreviewId(card.id) ? null : (
         <Menu
-          label={`Actions for ${card.title}`}
+          label={t('menu.cardActions', { title: card.title })}
           className="icon-button card-menu"
           tabIndex={-1}
           items={[
-            { label: 'Rename', icon: <PencilIcon />, onSelect: () => editing.rename(card.id) },
+            {
+              label: t('menu.rename'),
+              icon: <PencilIcon />,
+              onSelect: () => editing.rename(card.id)
+            },
             'separator',
             {
-              label: 'Delete card…',
+              label: t('menu.deleteCard'),
               icon: <TrashIcon />,
               danger: true,
               onSelect: () => editing.askDelete(card.id)

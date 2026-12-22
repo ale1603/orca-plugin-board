@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
 import type { BoardCommand } from '../shared/commands'
+import { t } from '../shared/i18n'
 import type { BoardData } from '../shared/types'
 import { initialModel, isBehind, reduceBoard, shownBoard, type BoardModel } from './board-model'
-import { errorCode, errorText, onBoardChanged, request } from './orca-bridge'
+import { errorCode, errorText, frameLocale, onBoardChanged, request } from './orca-bridge'
 import { singleFlight } from './single-flight'
 
 export type Board = {
@@ -21,9 +22,7 @@ export type Board = {
 }
 
 const failedText = (error: unknown): string =>
-  errorCode(error) === 'timeout'
-    ? `${errorText(error)} The change may have been made; the board was reloaded.`
-    : errorText(error)
+  errorCode(error) === 'timeout' ? `${errorText(error)} ${t('board.timedOut')}` : errorText(error)
 
 // The board as the worker holds it. Orca may close the page while the panel is hidden (keeping it
 // is only a hint), so all of it comes from the worker on every mount.
@@ -43,7 +42,10 @@ export function useBoard(): Board {
     () =>
       singleFlight(async () => {
         try {
-          dispatch({ type: 'loaded', reply: await request('board.load', undefined) })
+          dispatch({
+            type: 'loaded',
+            reply: await request('board.load', { locale: frameLocale() })
+          })
         } catch (error) {
           dispatch({ type: 'load-failed', error: errorText(error) })
         }

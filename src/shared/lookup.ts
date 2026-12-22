@@ -1,17 +1,18 @@
 import { refuse, required } from './context'
+import { t } from './i18n'
 import { isInFlight } from './run-state'
 import type { BoardData, Card, Column, Rule } from './types'
 
 export const findCard = (data: BoardData, cardId: string): Card =>
   required(
     data.cards.find((card) => card.id === cardId),
-    'Card not found.'
+    t('refuse.cardNotFound')
   )
 
 export const findColumn = (data: BoardData, columnId: string): Column =>
   required(
     data.columns.find((column) => column.id === columnId),
-    'Column not found.'
+    t('refuse.columnNotFound')
   )
 
 export function findRule(data: BoardData, ruleId: string): { column: Column; rule: Rule } {
@@ -21,7 +22,7 @@ export function findRule(data: BoardData, ruleId: string): { column: Column; rul
       return { column, rule }
     }
   }
-  return refuse('Rule not found.')
+  return refuse(t('refuse.ruleNotFound'))
 }
 
 export const isRuleOn = (data: BoardData, ruleId: string): boolean =>

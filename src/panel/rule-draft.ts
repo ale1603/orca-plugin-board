@@ -9,6 +9,7 @@ import {
   ruleName,
   workspaceId
 } from '../shared/parse-command'
+import { t } from '../shared/i18n'
 import type { PickTargets } from '../shared/protocol'
 import type { Rule, RuleTarget } from '../shared/types'
 
@@ -170,15 +171,15 @@ export function targetText(target: RuleTarget, lists: PickTargets | undefined): 
   if (target.mode === 'existing') {
     const bot = lists?.bots.find((entry) => entry.workspaceId === target.workspaceId)
     if (bot) {
-      return `As the bot ${bot.name}`
+      return t('target.bot', { name: bot.name })
     }
     const found = lists?.workspaces.find((entry) => entry.id === target.workspaceId)
-    return `In the workspace ${found?.name ?? target.workspaceId}`
+    return t('target.workspace', { name: found?.name ?? target.workspaceId })
   }
   const found = lists?.projects.find(
     (entry) =>
       entry.id === target.projectId &&
       (target.hostId === undefined || entry.hostId === target.hostId)
   )
-  return `In a new workspace of ${found?.name ?? target.projectId}`
+  return t('target.project', { name: found?.name ?? target.projectId })
 }

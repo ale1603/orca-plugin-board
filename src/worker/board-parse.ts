@@ -10,6 +10,7 @@ import {
   record
 } from '../shared/fields'
 import { cardLink } from '../shared/card-link'
+import { inEnglish } from '../shared/i18n'
 import { cut } from '../shared/launch-text'
 import { LIMITS } from '../shared/limits'
 import { ruleTarget } from '../shared/parse-command'
@@ -221,7 +222,7 @@ function parse(value: unknown): { data: BoardData; droppedRuns: number } {
 
 export function parseBoard(value: unknown): ParsedBoard {
   try {
-    return { ok: true, ...parse(value) }
+    return { ok: true, ...inEnglish(() => parse(value)) }
   } catch (error) {
     if (error instanceof Refusal) {
       return { ok: false, error: error.message }

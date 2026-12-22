@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
-import { NEWER_VERSION } from '../../src/worker/board-store'
+import { newerVersion } from '../../src/worker/board-store'
 import { HostError } from '../../src/worker/host-port'
-import { UNVERIFIED_RUNS } from '../../src/worker/notices'
+import { unverifiedRuns } from '../../src/worker/notices'
 import type { Fixture } from './checks'
 import { commandsSent } from './drag-helpers'
 import { quickAddButton, quickAddField, until } from './edit-helpers'
@@ -49,7 +49,7 @@ export const noticesFixture: Fixture = {
     const banner = notices(page)
     await check('both notices are shown above the board', async () => {
       await banner.getByText('A queued run was dropped').waitFor()
-      await banner.getByText(UNVERIFIED_RUNS).waitFor()
+      await banner.getByText(unverifiedRuns()).waitFor()
     })
     await scenario.shot('notices-light-320')
     await scenario.setTheme('dark')
@@ -58,7 +58,7 @@ export const noticesFixture: Fixture = {
     await check('a dismissed notice goes and the other stays', async () => {
       await banner.getByRole('button', { name: 'Dismiss notice' }).first().click()
       await banner.getByText('A queued run was dropped').waitFor({ state: 'detached' })
-      await banner.getByText(UNVERIFIED_RUNS).waitFor()
+      await banner.getByText(unverifiedRuns()).waitFor()
     })
     await check(
       'the worker is told once, so the notice stays gone when the page opens again',
@@ -71,7 +71,7 @@ export const noticesFixture: Fixture = {
         )
         await page.reload()
         await waitForBoard(page)
-        await banner.getByText(UNVERIFIED_RUNS).waitFor()
+        await banner.getByText(unverifiedRuns()).waitFor()
         assert.equal(await banner.getByText('A queued run was dropped').count(), 0)
       }
     )
@@ -93,7 +93,7 @@ export const newerVersionFixture: Fixture = {
     const { page } = scenario
     await check('no board is shown, only what happened and what to do', async () => {
       await page.getByRole('heading', { name: 'Update the plugin to open this board' }).waitFor()
-      await page.getByText(NEWER_VERSION).waitFor()
+      await page.getByText(newerVersion()).waitFor()
       assert.equal(await columnsList(page).count(), 0)
       assert.equal(await page.getByRole('searchbox').count(), 0)
       assert.equal(await page.getByRole('button').count(), 0)

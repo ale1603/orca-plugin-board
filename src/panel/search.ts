@@ -1,3 +1,4 @@
+import { t, tn } from '../shared/i18n'
 import type { BoardData } from '../shared/types'
 import { columnsOf, type DropColumn } from './drag-slots'
 
@@ -35,7 +36,7 @@ export function shownColumns(board: BoardData, query: string): DropColumn[] {
 export function matchText(shown: readonly DropColumn[]): string {
   const count = shown.reduce((sum, column) => sum + column.cardIds.length, 0)
   if (count === 0) {
-    return 'No cards match.'
+    return t('search.matchNone')
   }
-  return count === 1 ? '1 card matches.' : `${count} cards match.`
+  return tn(count, 'search.matchOne', 'search.matchMany')
 }

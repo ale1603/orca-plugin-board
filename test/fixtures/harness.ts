@@ -48,7 +48,8 @@ export type ScenarioOptions = {
   reducedMotion?: 'reduce' | 'no-preference'
   // Puts the page's timers on Playwright's clock (running as usual until `stopClock`).
   clock?: boolean
-  // Pins how dates are written (the README images), else the machine's.
+  // Orca's UI language (`orca.locale`) and the browser's: pins how dates are written (the README
+  // images). Without one the panel is English, whatever the machine's language.
   locale?: string
   timezoneId?: string
   // Fills storage and the fake host before the worker starts.
@@ -154,6 +155,7 @@ export async function createScenario(browser: Browser, options: ScenarioOptions 
   await page.addInitScript(installFrame, {
     theme,
     tokens: TOKENS[theme],
+    locale: options.locale ?? 'en',
     pushEvent: PUSH_EVENT,
     binding: REQUEST_BINDING
   })

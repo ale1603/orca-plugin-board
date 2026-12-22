@@ -54,7 +54,9 @@ export type PickTargets = {
 }
 
 export type BoardRequests = {
-  'board.load': { input: undefined; output: LoadReply }
+  // `locale`: Orca's interface language, so the worker's own texts (refusals, a new board's column
+  // names) come in it. Without it they are in English.
+  'board.load': { input: { locale: string } | undefined; output: LoadReply }
   'board.command': { input: CommandRequest; output: CommandReply }
   'board.description.get': { input: { cardId: string }; output: { text: string } }
   // `session` is a random id the page makes when it loads and `seq` counts its saves of this

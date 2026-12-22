@@ -6,7 +6,7 @@ import type { BoardStore } from './board-store'
 import { errorText } from './error-text'
 import type { HostPort } from './host-port'
 import { launchQueued, type LauncherDeps } from './launcher'
-import { UNVERIFIED_RUNS } from './notices'
+import { unverifiedRuns } from './notices'
 import type { AgentStatusEvent, WorkspaceRemovedEvent } from './orca-worker'
 import { createRunTracker, type RunTracker } from './run-tracker'
 import { isLive } from './run-update'
@@ -60,7 +60,7 @@ export class RunQueue {
     this.#refreshedAt = this.#deps.now()
     const snapshot = await readSnapshot(this.#deps.host, runs, this.#deps.snapshotMs ?? SNAPSHOT_MS)
     if (snapshot.workspaceIds === null && runs.some(isLive)) {
-      this.#state.notices.push(UNVERIFIED_RUNS)
+      this.#state.notices.push(unverifiedRuns())
     }
     const reconciled = this.#tracker.reconcile(runs, snapshot)
     if (reconciled !== runs) {

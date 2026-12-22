@@ -130,6 +130,13 @@ Tick what behaves as written; note anything else in the table at the end.
 33. [ ] **Forced colors** (Windows contrast theme). Expect: the focus shows on fields, buttons and
         menu items.
 
+33a. [ ] **Language.** Do: set Orca to Spanish, restart it, open the panel on a new board (disable and
+enable the plugin only if the board has been changed). Expect: the columns are Por hacer, En
+progreso, En revisión, Hecho; the toolbar, menus, drawer, rules and import dialogs and a
+refused action (a duplicate column name) read in Spanish; dates in the runs follow Spanish.
+Set Orca to English, or to a language the plugin does not have: English. Record the language
+setting used and whether `orca.locale` was given: ___
+
 ## Bots and GitLab
 
 Needs an Orca bot with a home under `~/.orca/bots/`, and the GitLab CLI (`glab`) signed in to a

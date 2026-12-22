@@ -1,9 +1,10 @@
+import { t } from '../shared/i18n'
 import type { BoardRequests } from '../shared/protocol'
 import { BoardStore } from './board-store'
 import { coalescePosts } from './changed-posts'
 import { errorText } from './error-text'
 import type { HostPort } from './host-port'
-import { UNEXPECTED } from './notices'
+import { unexpected } from './notices'
 import type { OrcaWorker } from './orca-worker'
 import { GitlabSource } from './gitlab-source'
 import {
@@ -13,6 +14,7 @@ import {
   descriptionSetRequest,
   gitlabImportRequest,
   gitlabSearchRequest,
+  loadRequest,
   noInput,
   noticeDismissRequest,
   RequestError
@@ -37,7 +39,7 @@ function answer<K extends keyof BoardRequests>(
         throw error
       }
       orca.log(`${name} failed: ${errorText(error)}`)
-      throw new RequestError('action_failed', UNEXPECTED)
+      throw new RequestError('action_failed', unexpected())
     }
   })
 }
@@ -63,7 +65,7 @@ export function wire(
   })
   const gitlab = new GitlabSource(system, orca.storage, (message) => orca.log(message))
   const subscriptions = [
-    answer(orca, 'board.load', noInput, () => service.load()),
+    answer(orca, 'board.load', loadRequest, (input) => service.load(input?.locale)),
     answer(orca, 'board.command', commandRequest, (request) => service.command(request)),
     answer(orca, 'board.description.get', descriptionGetRequest, async ({ cardId }) => {
       const read = await service.getDescription(cardId)
@@ -95,7 +97,7 @@ export function wire(
     answer(orca, 'board.gitlab.import', gitlabImportRequest, async ({ columnId, urls }) => {
       const items = gitlab.take(urls)
       if (items === undefined) {
-        throw new RequestError('action_failed', 'Those issues are no longer listed. Search again.')
+        throw new RequestError('action_failed', t('gitlab.gone'))
       }
       const imported = await service.importIssues(columnId, items)
       if (!imported.ok) {

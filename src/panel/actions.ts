@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { BoardCommand } from '../shared/commands'
+import { t } from '../shared/i18n'
 import type { BoardData } from '../shared/types'
 import type { Message } from './ui/toast-state'
 
@@ -26,7 +27,7 @@ export function useNewMessage(actions: BoardActions): { text: string | undefined
   }
 }
 
-export const READ_ONLY_TEXT = 'The board is read-only: changes are turned off.'
+export const readOnlyText = (): string => t('board.readOnly')
 
 export const cardSelector = (cardId: string): string => `[data-card-id="${CSS.escape(cardId)}"]`
 export const columnSelector = (columnId: string): string =>

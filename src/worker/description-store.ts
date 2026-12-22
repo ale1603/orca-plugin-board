@@ -1,9 +1,10 @@
 import { Refusal } from '../shared/context'
-import { CONTROL_REFUSAL, entityId, hasControl, isRecord } from '../shared/fields'
+import { entityId, hasControl, isRecord } from '../shared/fields'
+import { t } from '../shared/i18n'
 import { BUDGETS, LIMITS } from '../shared/limits'
 import type { BoardData } from '../shared/types'
 import { bytesOf } from './board-budget'
-import { attempt, failure, type Failure, type StoragePort } from './storage-port'
+import { attempt, attemptText, failure, type Failure, type StoragePort } from './storage-port'
 
 export const DESCRIPTION_PREFIX = 'desc:'
 
@@ -11,8 +12,8 @@ export const DESCRIPTION_PREFIX = 'desc:'
 // its count of saves in that page. Counts of different sessions are never compared.
 export type DescriptionOrder = { session: string; seq: number }
 
-const NO_ROOM = 'There is no room left for descriptions. Shorten or delete some, then try again.'
-const UNREAD = 'Could not read the description. Try again.'
+const noRoom = (): string => t('descStore.noRoom')
+const unread = (): string => attemptText('storage.readDescription')
 
 const isSeq = (value: unknown): value is number =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
@@ -82,7 +83,7 @@ export class DescriptionStore {
     if (!named.ok) {
       return named
     }
-    const read = await attempt('read the description', () => this.#storage.get(named.key))
+    const read = await attempt('storage.readDescription', () => this.#storage.get(named.key))
     if (!read.ok) {
       return read
     }
@@ -90,15 +91,15 @@ export class DescriptionStore {
       // Orca answers null for a store it cannot read for a moment. A key the scan saw is there; so
       // is one listed now, and a store with a card in it is never empty (its board is a key).
       if (this.#sizes.has(named.key)) {
-        return failure(UNREAD)
+        return failure(unread())
       }
-      const listed = await attempt('read the description', () => this.#storage.keys())
+      const listed = await attempt('storage.readDescription', () => this.#storage.keys())
       return !listed.ok || listed.value.length === 0 || listed.value.includes(named.key)
-        ? failure(UNREAD)
+        ? failure(unread())
         : { ok: true, text: '' }
     }
     const text = readText(read.value)
-    return text === undefined ? failure('The saved description is damaged.') : { ok: true, text }
+    return text === undefined ? failure(t('descStore.damaged')) : { ok: true, text }
   }
 
   // `applied` is false when a newer save of the same page got there first. A save that makes the
@@ -118,13 +119,15 @@ export class DescriptionStore {
         return failure(reason)
       }
       if (hasControl(text, '\n\t')) {
-        return failure(`The description ${CONTROL_REFUSAL}`)
+        return failure(t('field.control', { what: t('subject.description') }))
       }
       if (text.length > LIMITS.description) {
-        return failure(`The description is too long (at most ${LIMITS.description} characters).`)
+        return failure(
+          t('field.tooLong', { what: t('subject.description'), max: LIMITS.description })
+        )
       }
       if (!isSeq(order.seq) || order.session === '') {
-        return failure('The description save number is not valid.')
+        return failure(t('descStore.badSeq'))
       }
       const last = this.#applied.get(cardId)
       if (last?.session === order.session && order.seq <= last.seq) {
@@ -134,9 +137,9 @@ export class DescriptionStore {
       const bytes = bytesOf(value)
       const before = this.#sizes.get(named.key) ?? 0
       if (bytes > before && this.#total - before + bytes > this.#budget) {
-        return failure(NO_ROOM)
+        return failure(noRoom())
       }
-      const written = await attempt('save the description', () =>
+      const written = await attempt('storage.saveDescription', () =>
         this.#storage.set(named.key, value)
       )
       if (!written.ok) {
@@ -158,7 +161,9 @@ export class DescriptionStore {
       if (reason !== undefined) {
         return failure(reason)
       }
-      const removed = await attempt('delete the description', () => this.#storage.delete(named.key))
+      const removed = await attempt('storage.deleteDescription', () =>
+        this.#storage.delete(named.key)
+      )
       if (!removed.ok) {
         return removed
       }
@@ -177,7 +182,7 @@ export class DescriptionStore {
       if (reason !== undefined) {
         return failure(reason)
       }
-      const listed = await attempt('list the saved keys', () => this.#storage.keys())
+      const listed = await attempt('storage.listKeys', () => this.#storage.keys())
       if (!listed.ok) {
         return listed
       }
@@ -187,9 +192,8 @@ export class DescriptionStore {
       let removed = 0
       for (const key of listed.value.filter((entry) => entry.startsWith(DESCRIPTION_PREFIX))) {
         const orphan = !alive.has(key)
-        const step = await attempt(
-          orphan && prune ? 'delete an old description' : 'read a description',
-          () => (orphan && prune ? this.#storage.delete(key) : this.#storage.get(key))
+        const step = await attempt(orphan && prune ? 'storage.deleteOld' : 'storage.readOne', () =>
+          orphan && prune ? this.#storage.delete(key) : this.#storage.get(key)
         )
         if (!step.ok) {
           return step

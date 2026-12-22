@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './app'
+import { startLanguage } from './language'
 import './base.css'
 import './board.css'
 import './edit.css'
@@ -11,6 +12,7 @@ import './rules.css'
 import './states.css'
 import './ui/ui.css'
 
+startLanguage()
 const root = document.getElementById('root')
 if (root) {
   createRoot(root).render(

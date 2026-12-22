@@ -230,9 +230,9 @@
       }
       function mapChildren(children, func, context) {
         if (null == children) return children;
-        var result = [], count2 = 0;
+        var result = [], count = 0;
         mapIntoArray(children, result, "", "", function(child) {
-          return func.call(context, child, count2++);
+          return func.call(context, child, count++);
         });
         return result;
       }
@@ -2981,33 +2981,33 @@
         Component = Component.prototype;
         return !(!Component || !Component.isReactComponent);
       }
-      function createWorkInProgress(current, pendingProps) {
-        var workInProgress2 = current.alternate;
+      function createWorkInProgress(current2, pendingProps) {
+        var workInProgress2 = current2.alternate;
         null === workInProgress2 ? (workInProgress2 = createFiberImplClass(
-          current.tag,
+          current2.tag,
           pendingProps,
-          current.key,
-          current.mode
-        ), workInProgress2.elementType = current.elementType, workInProgress2.type = current.type, workInProgress2.stateNode = current.stateNode, workInProgress2.alternate = current, current.alternate = workInProgress2) : (workInProgress2.pendingProps = pendingProps, workInProgress2.type = current.type, workInProgress2.flags = 0, workInProgress2.subtreeFlags = 0, workInProgress2.deletions = null);
-        workInProgress2.flags = current.flags & 1206910976;
-        workInProgress2.childLanes = current.childLanes;
-        workInProgress2.lanes = current.lanes;
-        workInProgress2.child = current.child;
-        workInProgress2.memoizedProps = current.memoizedProps;
-        workInProgress2.memoizedState = current.memoizedState;
-        workInProgress2.updateQueue = current.updateQueue;
-        pendingProps = current.dependencies;
+          current2.key,
+          current2.mode
+        ), workInProgress2.elementType = current2.elementType, workInProgress2.type = current2.type, workInProgress2.stateNode = current2.stateNode, workInProgress2.alternate = current2, current2.alternate = workInProgress2) : (workInProgress2.pendingProps = pendingProps, workInProgress2.type = current2.type, workInProgress2.flags = 0, workInProgress2.subtreeFlags = 0, workInProgress2.deletions = null);
+        workInProgress2.flags = current2.flags & 1206910976;
+        workInProgress2.childLanes = current2.childLanes;
+        workInProgress2.lanes = current2.lanes;
+        workInProgress2.child = current2.child;
+        workInProgress2.memoizedProps = current2.memoizedProps;
+        workInProgress2.memoizedState = current2.memoizedState;
+        workInProgress2.updateQueue = current2.updateQueue;
+        pendingProps = current2.dependencies;
         workInProgress2.dependencies = null === pendingProps ? null : { lanes: pendingProps.lanes, firstContext: pendingProps.firstContext };
-        workInProgress2.sibling = current.sibling;
-        workInProgress2.index = current.index;
-        workInProgress2.ref = current.ref;
-        workInProgress2.refCleanup = current.refCleanup;
+        workInProgress2.sibling = current2.sibling;
+        workInProgress2.index = current2.index;
+        workInProgress2.ref = current2.ref;
+        workInProgress2.refCleanup = current2.refCleanup;
         return workInProgress2;
       }
       function resetWorkInProgress(workInProgress2, renderLanes2) {
         workInProgress2.flags &= 1206910978;
-        var current = workInProgress2.alternate;
-        null === current ? (workInProgress2.childLanes = 0, workInProgress2.lanes = renderLanes2, workInProgress2.child = null, workInProgress2.subtreeFlags = 0, workInProgress2.memoizedProps = null, workInProgress2.memoizedState = null, workInProgress2.updateQueue = null, workInProgress2.dependencies = null, workInProgress2.stateNode = null) : (workInProgress2.childLanes = current.childLanes, workInProgress2.lanes = current.lanes, workInProgress2.child = current.child, workInProgress2.subtreeFlags = 0, workInProgress2.deletions = null, workInProgress2.memoizedProps = current.memoizedProps, workInProgress2.memoizedState = current.memoizedState, workInProgress2.updateQueue = current.updateQueue, workInProgress2.type = current.type, renderLanes2 = current.dependencies, workInProgress2.dependencies = null === renderLanes2 ? null : {
+        var current2 = workInProgress2.alternate;
+        null === current2 ? (workInProgress2.childLanes = 0, workInProgress2.lanes = renderLanes2, workInProgress2.child = null, workInProgress2.subtreeFlags = 0, workInProgress2.memoizedProps = null, workInProgress2.memoizedState = null, workInProgress2.updateQueue = null, workInProgress2.dependencies = null, workInProgress2.stateNode = null) : (workInProgress2.childLanes = current2.childLanes, workInProgress2.lanes = current2.lanes, workInProgress2.child = current2.child, workInProgress2.subtreeFlags = 0, workInProgress2.deletions = null, workInProgress2.memoizedProps = current2.memoizedProps, workInProgress2.memoizedState = current2.memoizedState, workInProgress2.updateQueue = current2.updateQueue, workInProgress2.type = current2.type, renderLanes2 = current2.dependencies, workInProgress2.dependencies = null === renderLanes2 ? null : {
           lanes: renderLanes2.lanes,
           firstContext: renderLanes2.firstContext
         });
@@ -3385,8 +3385,8 @@
           fiber = nextFiber;
         }
       }
-      function propagateParentContextChanges(current, workInProgress2, renderLanes2, forcePropagateEntireTree) {
-        current = null;
+      function propagateParentContextChanges(current2, workInProgress2, renderLanes2, forcePropagateEntireTree) {
+        current2 = null;
         for (var parent = workInProgress2, isInsidePropagationBailout = false; null !== parent; ) {
           if (!isInsidePropagationBailout) {
             if (0 !== (parent.flags & 524288)) isInsidePropagationBailout = true;
@@ -3398,23 +3398,23 @@
             currentParent = currentParent.memoizedProps;
             if (null !== currentParent) {
               var context = parent.type;
-              objectIs(parent.pendingProps.value, currentParent.value) || (null !== current ? current.push(context) : current = [context]);
+              objectIs(parent.pendingProps.value, currentParent.value) || (null !== current2 ? current2.push(context) : current2 = [context]);
             }
           } else if (parent === hostTransitionProviderCursor.current) {
             currentParent = parent.alternate;
             if (null === currentParent) throw Error(formatProdErrorMessage(387));
-            currentParent.memoizedState.memoizedState !== parent.memoizedState.memoizedState && (null !== current ? current.push(HostTransitionContext) : current = [HostTransitionContext]);
+            currentParent.memoizedState.memoizedState !== parent.memoizedState.memoizedState && (null !== current2 ? current2.push(HostTransitionContext) : current2 = [HostTransitionContext]);
           }
           parent = parent.return;
         }
-        null !== current && propagateContextChanges(
+        null !== current2 && propagateContextChanges(
           workInProgress2,
-          current,
+          current2,
           renderLanes2,
           forcePropagateEntireTree
         );
         workInProgress2.flags |= 262144;
-        return null !== current;
+        return null !== current2;
       }
       function checkIfContextChanged(currentDependencies) {
         for (currentDependencies = currentDependencies.firstContext; null !== currentDependencies; ) {
@@ -3731,26 +3731,26 @@
           shouldTrackSideEffects && null === newFiber.alternate && (newFiber.flags |= 134217730);
           return newFiber;
         }
-        function updateTextNode(returnFiber, current, textContent, lanes) {
-          if (null === current || 6 !== current.tag)
-            return current = createFiberFromText(textContent, returnFiber.mode, lanes), current.return = returnFiber, current;
-          current = useFiber(current, textContent);
-          current.return = returnFiber;
-          return current;
+        function updateTextNode(returnFiber, current2, textContent, lanes) {
+          if (null === current2 || 6 !== current2.tag)
+            return current2 = createFiberFromText(textContent, returnFiber.mode, lanes), current2.return = returnFiber, current2;
+          current2 = useFiber(current2, textContent);
+          current2.return = returnFiber;
+          return current2;
         }
-        function updateElement(returnFiber, current, element, lanes) {
+        function updateElement(returnFiber, current2, element, lanes) {
           var elementType = element.type;
           if (elementType === REACT_FRAGMENT_TYPE)
             return returnFiber = updateFragment(
               returnFiber,
-              current,
+              current2,
               element.props.children,
               lanes,
               element.key
             ), coerceRef(returnFiber, element), returnFiber;
-          if (null !== current && (current.elementType === elementType || "object" === typeof elementType && null !== elementType && elementType.$$typeof === REACT_LAZY_TYPE && resolveLazy(elementType) === current.type))
-            return current = useFiber(current, element.props), coerceRef(current, element), current.return = returnFiber, current;
-          current = createFiberFromTypeAndProps(
+          if (null !== current2 && (current2.elementType === elementType || "object" === typeof elementType && null !== elementType && elementType.$$typeof === REACT_LAZY_TYPE && resolveLazy(elementType) === current2.type))
+            return current2 = useFiber(current2, element.props), coerceRef(current2, element), current2.return = returnFiber, current2;
+          current2 = createFiberFromTypeAndProps(
             element.type,
             element.key,
             element.props,
@@ -3758,28 +3758,28 @@
             returnFiber.mode,
             lanes
           );
-          coerceRef(current, element);
-          current.return = returnFiber;
-          return current;
+          coerceRef(current2, element);
+          current2.return = returnFiber;
+          return current2;
         }
-        function updatePortal(returnFiber, current, portal, lanes) {
-          if (null === current || 4 !== current.tag || current.stateNode.containerInfo !== portal.containerInfo || current.stateNode.implementation !== portal.implementation)
-            return current = createFiberFromPortal(portal, returnFiber.mode, lanes), current.return = returnFiber, current;
-          current = useFiber(current, portal.children || []);
-          current.return = returnFiber;
-          return current;
+        function updatePortal(returnFiber, current2, portal, lanes) {
+          if (null === current2 || 4 !== current2.tag || current2.stateNode.containerInfo !== portal.containerInfo || current2.stateNode.implementation !== portal.implementation)
+            return current2 = createFiberFromPortal(portal, returnFiber.mode, lanes), current2.return = returnFiber, current2;
+          current2 = useFiber(current2, portal.children || []);
+          current2.return = returnFiber;
+          return current2;
         }
-        function updateFragment(returnFiber, current, fragment, lanes, key) {
-          if (null === current || 7 !== current.tag)
-            return current = createFiberFromFragment(
+        function updateFragment(returnFiber, current2, fragment, lanes, key) {
+          if (null === current2 || 7 !== current2.tag)
+            return current2 = createFiberFromFragment(
               fragment,
               returnFiber.mode,
               lanes,
               key
-            ), current.return = returnFiber, current;
-          current = useFiber(current, fragment);
-          current.return = returnFiber;
-          return current;
+            ), current2.return = returnFiber, current2;
+          current2 = useFiber(current2, fragment);
+          current2.return = returnFiber;
+          return current2;
         }
         function createChild(returnFiber, newChild, lanes) {
           if ("string" === typeof newChild && "" !== newChild || "number" === typeof newChild || "bigint" === typeof newChild)
@@ -4143,13 +4143,13 @@
           callbacks: null
         };
       }
-      function cloneUpdateQueue(current, workInProgress2) {
-        current = current.updateQueue;
-        workInProgress2.updateQueue === current && (workInProgress2.updateQueue = {
-          baseState: current.baseState,
-          firstBaseUpdate: current.firstBaseUpdate,
-          lastBaseUpdate: current.lastBaseUpdate,
-          shared: current.shared,
+      function cloneUpdateQueue(current2, workInProgress2) {
+        current2 = current2.updateQueue;
+        workInProgress2.updateQueue === current2 && (workInProgress2.updateQueue = {
+          baseState: current2.baseState,
+          firstBaseUpdate: current2.firstBaseUpdate,
+          lastBaseUpdate: current2.lastBaseUpdate,
+          shared: current2.shared,
           callbacks: null
         });
       }
@@ -4182,8 +4182,8 @@
         }
       }
       function enqueueCapturedUpdate(workInProgress2, capturedUpdate) {
-        var queue = workInProgress2.updateQueue, current = workInProgress2.alternate;
-        if (null !== current && (current = current.updateQueue, queue === current)) {
+        var queue = workInProgress2.updateQueue, current2 = workInProgress2.alternate;
+        if (null !== current2 && (current2 = current2.updateQueue, queue === current2)) {
           var newFirst = null, newLast = null;
           queue = queue.firstBaseUpdate;
           if (null !== queue) {
@@ -4201,11 +4201,11 @@
             null === newLast ? newFirst = newLast = capturedUpdate : newLast = newLast.next = capturedUpdate;
           } else newFirst = newLast = capturedUpdate;
           queue = {
-            baseState: current.baseState,
+            baseState: current2.baseState,
             firstBaseUpdate: newFirst,
             lastBaseUpdate: newLast,
-            shared: current.shared,
-            callbacks: current.callbacks
+            shared: current2.shared,
+            callbacks: current2.callbacks
           };
           workInProgress2.updateQueue = queue;
           return;
@@ -4232,19 +4232,19 @@
           lastPendingUpdate.next = null;
           null === lastBaseUpdate ? firstBaseUpdate = firstPendingUpdate : lastBaseUpdate.next = firstPendingUpdate;
           lastBaseUpdate = lastPendingUpdate;
-          var current = workInProgress$jscomp$0.alternate;
-          null !== current && (current = current.updateQueue, pendingQueue = current.lastBaseUpdate, pendingQueue !== lastBaseUpdate && (null === pendingQueue ? current.firstBaseUpdate = firstPendingUpdate : pendingQueue.next = firstPendingUpdate, current.lastBaseUpdate = lastPendingUpdate));
+          var current2 = workInProgress$jscomp$0.alternate;
+          null !== current2 && (current2 = current2.updateQueue, pendingQueue = current2.lastBaseUpdate, pendingQueue !== lastBaseUpdate && (null === pendingQueue ? current2.firstBaseUpdate = firstPendingUpdate : pendingQueue.next = firstPendingUpdate, current2.lastBaseUpdate = lastPendingUpdate));
         }
         if (null !== firstBaseUpdate) {
           var newState = queue.baseState;
           lastBaseUpdate = 0;
-          current = firstPendingUpdate = lastPendingUpdate = null;
+          current2 = firstPendingUpdate = lastPendingUpdate = null;
           pendingQueue = firstBaseUpdate;
           do {
             var updateLane = pendingQueue.lane & -536870913, isHiddenUpdate = updateLane !== pendingQueue.lane;
             if (isHiddenUpdate ? (workInProgressRootRenderLanes & updateLane) === updateLane : (renderLanes2 & updateLane) === updateLane) {
               0 !== updateLane && updateLane === currentEntangledLane && (didReadFromEntangledAsyncAction = true);
-              null !== current && (current = current.next = {
+              null !== current2 && (current2 = current2.next = {
                 lane: 0,
                 tag: pendingQueue.tag,
                 payload: pendingQueue.payload,
@@ -4285,7 +4285,7 @@
                 payload: pendingQueue.payload,
                 callback: pendingQueue.callback,
                 next: null
-              }, null === current ? (firstPendingUpdate = current = isHiddenUpdate, lastPendingUpdate = newState) : current = current.next = isHiddenUpdate, lastBaseUpdate |= updateLane;
+              }, null === current2 ? (firstPendingUpdate = current2 = isHiddenUpdate, lastPendingUpdate = newState) : current2 = current2.next = isHiddenUpdate, lastBaseUpdate |= updateLane;
             pendingQueue = pendingQueue.next;
             if (null === pendingQueue)
               if (pendingQueue = queue.shared.pending, null === pendingQueue)
@@ -4293,10 +4293,10 @@
               else
                 isHiddenUpdate = pendingQueue, pendingQueue = isHiddenUpdate.next, isHiddenUpdate.next = null, queue.lastBaseUpdate = isHiddenUpdate, queue.shared.pending = null;
           } while (1);
-          null === current && (lastPendingUpdate = newState);
+          null === current2 && (lastPendingUpdate = newState);
           queue.baseState = lastPendingUpdate;
           queue.firstBaseUpdate = firstPendingUpdate;
-          queue.lastBaseUpdate = current;
+          queue.lastBaseUpdate = current2;
           null === firstBaseUpdate && (queue.shared.lanes = 0);
           workInProgressRootSkippedLanes |= lastBaseUpdate;
           workInProgress$jscomp$0.lanes = lastBaseUpdate;
@@ -4334,10 +4334,10 @@
       var suspenseHandlerStackCursor = createCursor(null);
       var shellBoundary = null;
       function pushPrimaryTreeSuspenseHandler(handler) {
-        var current = handler.alternate;
+        var current2 = handler.alternate;
         push(suspenseStackCursor, suspenseStackCursor.current & 1);
         push(suspenseHandlerStackCursor, handler);
-        null === shellBoundary && (null === current || null !== currentTreeHiddenStackCursor.current ? shellBoundary = handler : null !== current.memoizedState && (shellBoundary = handler));
+        null === shellBoundary && (null === current2 || null !== currentTreeHiddenStackCursor.current ? shellBoundary = handler : null !== current2.memoizedState && (shellBoundary = handler));
       }
       function pushDehydratedActivitySuspenseHandler(fiber) {
         push(suspenseStackCursor, suspenseStackCursor.current);
@@ -4409,13 +4409,13 @@
           if (!objectIs(nextDeps[i], prevDeps[i])) return false;
         return true;
       }
-      function renderWithHooks(current, workInProgress2, Component, props, secondArg, nextRenderLanes) {
+      function renderWithHooks(current2, workInProgress2, Component, props, secondArg, nextRenderLanes) {
         renderLanes = nextRenderLanes;
         currentlyRenderingFiber = workInProgress2;
         workInProgress2.memoizedState = null;
         workInProgress2.updateQueue = null;
         workInProgress2.lanes = 0;
-        ReactSharedInternals.H = null === current || null === current.memoizedState ? HooksDispatcherOnMount : HooksDispatcherOnUpdate;
+        ReactSharedInternals.H = null === current2 || null === current2.memoizedState ? HooksDispatcherOnMount : HooksDispatcherOnUpdate;
         shouldDoubleInvokeUserFnsInHooksDEV = false;
         nextRenderLanes = Component(props, secondArg);
         shouldDoubleInvokeUserFnsInHooksDEV = false;
@@ -4425,10 +4425,10 @@
           props,
           secondArg
         ));
-        finishRenderingHooks(current);
+        finishRenderingHooks(current2);
         return nextRenderLanes;
       }
-      function finishRenderingHooks(current) {
+      function finishRenderingHooks(current2) {
         ReactSharedInternals.H = ContextOnlyDispatcher;
         var didRenderTooFewHooks = null !== currentHook && null !== currentHook.next;
         renderLanes = 0;
@@ -4437,7 +4437,7 @@
         thenableIndexCounter = 0;
         thenableState = null;
         if (didRenderTooFewHooks) throw Error(formatProdErrorMessage(300));
-        null === current || didReceiveUpdate || (current = current.dependencies, null !== current && checkIfContextChanged(current) && (didReceiveUpdate = true));
+        null === current2 || didReceiveUpdate || (current2 = current2.dependencies, null !== current2 && checkIfContextChanged(current2) && (didReceiveUpdate = true));
       }
       function renderWithHooksAgain(workInProgress2, Component, props, secondArg) {
         currentlyRenderingFiber = workInProgress2;
@@ -4473,10 +4473,10 @@
         localIdCounter = 0;
         return didRenderIdHook;
       }
-      function bailoutHooks(current, workInProgress2, lanes) {
-        workInProgress2.updateQueue = current.updateQueue;
+      function bailoutHooks(current2, workInProgress2, lanes) {
+        workInProgress2.updateQueue = current2.updateQueue;
         workInProgress2.flags &= -2053;
-        current.lanes &= ~lanes;
+        current2.lanes &= ~lanes;
       }
       function resetHooksOnUnwind(workInProgress2) {
         if (didScheduleRenderPhaseUpdate) {
@@ -4554,9 +4554,9 @@
         var memoCache = null, updateQueue = currentlyRenderingFiber.updateQueue;
         null !== updateQueue && (memoCache = updateQueue.memoCache);
         if (null == memoCache) {
-          var current = currentlyRenderingFiber.alternate;
-          null !== current && (current = current.updateQueue, null !== current && (current = current.memoCache, null != current && (memoCache = {
-            data: current.data.map(function(array) {
+          var current2 = currentlyRenderingFiber.alternate;
+          null !== current2 && (current2 = current2.updateQueue, null !== current2 && (current2 = current2.memoCache, null != current2 && (memoCache = {
+            data: current2.data.map(function(array) {
               return array.slice();
             }),
             index: 0
@@ -4567,8 +4567,8 @@
         updateQueue.memoCache = memoCache;
         updateQueue = memoCache.data[memoCache.index];
         if (void 0 === updateQueue)
-          for (updateQueue = memoCache.data[memoCache.index] = Array(size), current = 0; current < size; current++)
-            updateQueue[current] = REACT_MEMO_CACHE_SENTINEL;
+          for (updateQueue = memoCache.data[memoCache.index] = Array(size), current2 = 0; current2 < size; current2++)
+            updateQueue[current2] = REACT_MEMO_CACHE_SENTINEL;
         memoCache.index++;
         return updateQueue;
       }
@@ -4579,7 +4579,7 @@
         var hook = updateWorkInProgressHook();
         return updateReducerImpl(hook, currentHook, reducer);
       }
-      function updateReducerImpl(hook, current, reducer) {
+      function updateReducerImpl(hook, current2, reducer) {
         var queue = hook.queue;
         if (null === queue) throw Error(formatProdErrorMessage(311));
         queue.lastRenderedReducer = reducer;
@@ -4590,14 +4590,14 @@
             baseQueue.next = pendingQueue.next;
             pendingQueue.next = baseFirst;
           }
-          current.baseQueue = baseQueue = pendingQueue;
+          current2.baseQueue = baseQueue = pendingQueue;
           queue.pending = null;
         }
         pendingQueue = hook.baseState;
         if (null === baseQueue) hook.memoizedState = pendingQueue;
         else {
-          current = baseQueue.next;
-          var newBaseQueueFirst = baseFirst = null, newBaseQueueLast = null, update = current, didReadFromEntangledAsyncAction$64 = false;
+          current2 = baseQueue.next;
+          var newBaseQueueFirst = baseFirst = null, newBaseQueueLast = null, update = current2, didReadFromEntangledAsyncAction$64 = false;
           do {
             var updateLane = update.lane & -536870913;
             if (updateLane !== update.lane ? (workInProgressRootRenderLanes & updateLane) === updateLane : (renderLanes & updateLane) === updateLane) {
@@ -4640,7 +4640,7 @@
                 next: null
               }, null === newBaseQueueLast ? (newBaseQueueFirst = newBaseQueueLast = revertLane, baseFirst = pendingQueue) : newBaseQueueLast = newBaseQueueLast.next = revertLane, currentlyRenderingFiber.lanes |= updateLane, workInProgressRootSkippedLanes |= updateLane;
             update = update.next;
-          } while (null !== update && update !== current);
+          } while (null !== update && update !== current2);
           null === newBaseQueueLast ? baseFirst = pendingQueue : newBaseQueueLast.next = newBaseQueueFirst;
           if (!objectIs(pendingQueue, hook.memoizedState) && (didReceiveUpdate = true, didReadFromEntangledAsyncAction$64 && (reducer = currentEntangledActionThenable, null !== reducer)))
             throw reducer;
@@ -4753,7 +4753,7 @@
         };
         return hook;
       }
-      function updateOptimisticImpl(hook, current, passthrough, reducer) {
+      function updateOptimisticImpl(hook, current2, passthrough, reducer) {
         hook.baseState = passthrough;
         return updateReducerImpl(
           hook,
@@ -5809,15 +5809,15 @@
       }
       var SelectiveHydrationException = Error(formatProdErrorMessage(461));
       var didReceiveUpdate = false;
-      function reconcileChildren(current, workInProgress2, nextChildren, renderLanes2) {
-        workInProgress2.child = null === current ? mountChildFibers(workInProgress2, null, nextChildren, renderLanes2) : reconcileChildFibers(
+      function reconcileChildren(current2, workInProgress2, nextChildren, renderLanes2) {
+        workInProgress2.child = null === current2 ? mountChildFibers(workInProgress2, null, nextChildren, renderLanes2) : reconcileChildFibers(
           workInProgress2,
-          current.child,
+          current2.child,
           nextChildren,
           renderLanes2
         );
       }
-      function updateForwardRef(current, workInProgress2, Component, nextProps, renderLanes2) {
+      function updateForwardRef(current2, workInProgress2, Component, nextProps, renderLanes2) {
         Component = Component.render;
         var ref = workInProgress2.ref;
         if ("ref" in nextProps) {
@@ -5827,7 +5827,7 @@
         } else propsWithoutRef = nextProps;
         prepareToReadContext(workInProgress2);
         nextProps = renderWithHooks(
-          current,
+          current2,
           workInProgress2,
           Component,
           propsWithoutRef,
@@ -5835,25 +5835,25 @@
           renderLanes2
         );
         key = checkDidRenderIdHook();
-        if (null !== current && !didReceiveUpdate)
-          return bailoutHooks(current, workInProgress2, renderLanes2), bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2);
+        if (null !== current2 && !didReceiveUpdate)
+          return bailoutHooks(current2, workInProgress2, renderLanes2), bailoutOnAlreadyFinishedWork(current2, workInProgress2, renderLanes2);
         isHydrating && key && pushMaterializedTreeId(workInProgress2);
         workInProgress2.flags |= 1;
-        reconcileChildren(current, workInProgress2, nextProps, renderLanes2);
+        reconcileChildren(current2, workInProgress2, nextProps, renderLanes2);
         return workInProgress2.child;
       }
-      function updateMemoComponent(current, workInProgress2, Component, nextProps, renderLanes2) {
-        if (null === current) {
+      function updateMemoComponent(current2, workInProgress2, Component, nextProps, renderLanes2) {
+        if (null === current2) {
           var type = Component.type;
           if ("function" === typeof type && !shouldConstruct(type) && void 0 === type.defaultProps && null === Component.compare)
             return workInProgress2.tag = 15, workInProgress2.type = type, updateSimpleMemoComponent(
-              current,
+              current2,
               workInProgress2,
               type,
               nextProps,
               renderLanes2
             );
-          current = createFiberFromTypeAndProps(
+          current2 = createFiberFromTypeAndProps(
             Component.type,
             null,
             nextProps,
@@ -5861,44 +5861,44 @@
             workInProgress2.mode,
             renderLanes2
           );
-          current.ref = workInProgress2.ref;
-          current.return = workInProgress2;
-          return workInProgress2.child = current;
+          current2.ref = workInProgress2.ref;
+          current2.return = workInProgress2;
+          return workInProgress2.child = current2;
         }
-        type = current.child;
-        if (!checkScheduledUpdateOrContext(current, renderLanes2)) {
+        type = current2.child;
+        if (!checkScheduledUpdateOrContext(current2, renderLanes2)) {
           var prevProps = type.memoizedProps;
           Component = Component.compare;
           Component = null !== Component ? Component : shallowEqual;
-          if (Component(prevProps, nextProps) && current.ref === workInProgress2.ref)
-            return bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2);
+          if (Component(prevProps, nextProps) && current2.ref === workInProgress2.ref)
+            return bailoutOnAlreadyFinishedWork(current2, workInProgress2, renderLanes2);
         }
         workInProgress2.flags |= 1;
-        current = createWorkInProgress(type, nextProps);
-        current.ref = workInProgress2.ref;
-        current.return = workInProgress2;
-        return workInProgress2.child = current;
+        current2 = createWorkInProgress(type, nextProps);
+        current2.ref = workInProgress2.ref;
+        current2.return = workInProgress2;
+        return workInProgress2.child = current2;
       }
-      function updateSimpleMemoComponent(current, workInProgress2, Component, nextProps, renderLanes2) {
-        if (null !== current) {
-          var prevProps = current.memoizedProps;
-          if (shallowEqual(prevProps, nextProps) && current.ref === workInProgress2.ref)
-            if (didReceiveUpdate = false, workInProgress2.pendingProps = nextProps = prevProps, checkScheduledUpdateOrContext(current, renderLanes2))
-              0 !== (current.flags & 131072) && (didReceiveUpdate = true);
+      function updateSimpleMemoComponent(current2, workInProgress2, Component, nextProps, renderLanes2) {
+        if (null !== current2) {
+          var prevProps = current2.memoizedProps;
+          if (shallowEqual(prevProps, nextProps) && current2.ref === workInProgress2.ref)
+            if (didReceiveUpdate = false, workInProgress2.pendingProps = nextProps = prevProps, checkScheduledUpdateOrContext(current2, renderLanes2))
+              0 !== (current2.flags & 131072) && (didReceiveUpdate = true);
             else
-              return workInProgress2.lanes = current.lanes, bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2);
+              return workInProgress2.lanes = current2.lanes, bailoutOnAlreadyFinishedWork(current2, workInProgress2, renderLanes2);
         }
         return updateFunctionComponent(
-          current,
+          current2,
           workInProgress2,
           Component,
           nextProps,
           renderLanes2
         );
       }
-      function updateOffscreenComponent(current, workInProgress2, renderLanes2, nextProps) {
-        var nextChildren = nextProps.children, prevState = null !== current ? current.memoizedState : null;
-        null === current && null === workInProgress2.stateNode && (workInProgress2.stateNode = {
+      function updateOffscreenComponent(current2, workInProgress2, renderLanes2, nextProps) {
+        var nextChildren = nextProps.children, prevState = null !== current2 ? current2.memoizedState : null;
+        null === current2 && null === workInProgress2.stateNode && (workInProgress2.stateNode = {
           _visibility: 1,
           _pendingMarkers: null,
           _retryCache: null,
@@ -5907,14 +5907,14 @@
         if ("hidden" === nextProps.mode) {
           if (0 !== (workInProgress2.flags & 128)) {
             prevState = null !== prevState ? prevState.baseLanes | renderLanes2 : renderLanes2;
-            if (null !== current) {
-              nextProps = workInProgress2.child = current.child;
+            if (null !== current2) {
+              nextProps = workInProgress2.child = current2.child;
               for (nextChildren = 0; null !== nextProps; )
                 nextChildren = nextChildren | nextProps.lanes | nextProps.childLanes, nextProps = nextProps.sibling;
               nextProps = nextChildren & ~prevState;
             } else nextProps = 0, workInProgress2.child = null;
             return deferHiddenOffscreenComponent(
-              current,
+              current2,
               workInProgress2,
               prevState,
               renderLanes2,
@@ -5922,25 +5922,25 @@
             );
           }
           if (0 !== (renderLanes2 & 536870912))
-            workInProgress2.memoizedState = { baseLanes: 0, cachePool: null }, null !== current && pushTransition(
+            workInProgress2.memoizedState = { baseLanes: 0, cachePool: null }, null !== current2 && pushTransition(
               workInProgress2,
               null !== prevState ? prevState.cachePool : null
             ), null !== prevState ? pushHiddenContext(workInProgress2, prevState) : reuseHiddenContextOnStack(), pushOffscreenSuspenseHandler(workInProgress2);
           else
             return nextProps = workInProgress2.lanes = 536870912, deferHiddenOffscreenComponent(
-              current,
+              current2,
               workInProgress2,
               null !== prevState ? prevState.baseLanes | renderLanes2 : renderLanes2,
               renderLanes2,
               nextProps
             );
         } else
-          null !== prevState ? (pushTransition(workInProgress2, prevState.cachePool), pushHiddenContext(workInProgress2, prevState), reuseSuspenseHandlerOnStack(), workInProgress2.memoizedState = null) : (null !== current && pushTransition(workInProgress2, null), reuseHiddenContextOnStack(), reuseSuspenseHandlerOnStack());
-        reconcileChildren(current, workInProgress2, nextChildren, renderLanes2);
+          null !== prevState ? (pushTransition(workInProgress2, prevState.cachePool), pushHiddenContext(workInProgress2, prevState), reuseSuspenseHandlerOnStack(), workInProgress2.memoizedState = null) : (null !== current2 && pushTransition(workInProgress2, null), reuseHiddenContextOnStack(), reuseSuspenseHandlerOnStack());
+        reconcileChildren(current2, workInProgress2, nextChildren, renderLanes2);
         return workInProgress2.child;
       }
-      function bailoutOffscreenComponent(current, workInProgress2) {
-        null !== current && 22 === current.tag || null !== workInProgress2.stateNode || (workInProgress2.stateNode = {
+      function bailoutOffscreenComponent(current2, workInProgress2) {
+        null !== current2 && 22 === current2.tag || null !== workInProgress2.stateNode || (workInProgress2.stateNode = {
           _visibility: 1,
           _pendingMarkers: null,
           _retryCache: null,
@@ -5948,17 +5948,17 @@
         });
         return workInProgress2.sibling;
       }
-      function deferHiddenOffscreenComponent(current, workInProgress2, nextBaseLanes, renderLanes2, remainingChildLanes) {
+      function deferHiddenOffscreenComponent(current2, workInProgress2, nextBaseLanes, renderLanes2, remainingChildLanes) {
         var JSCompiler_inline_result = peekCacheFromPool();
         JSCompiler_inline_result = null === JSCompiler_inline_result ? null : { parent: CacheContext._currentValue, pool: JSCompiler_inline_result };
         workInProgress2.memoizedState = {
           baseLanes: nextBaseLanes,
           cachePool: JSCompiler_inline_result
         };
-        null !== current && pushTransition(workInProgress2, null);
+        null !== current2 && pushTransition(workInProgress2, null);
         reuseHiddenContextOnStack();
         pushOffscreenSuspenseHandler(workInProgress2);
-        null !== current && propagateParentContextChanges(current, workInProgress2, renderLanes2, true);
+        null !== current2 && propagateParentContextChanges(current2, workInProgress2, renderLanes2, true);
         workInProgress2.childLanes = remainingChildLanes;
         return null;
       }
@@ -5972,91 +5972,91 @@
         nextProps.return = workInProgress2;
         return nextProps;
       }
-      function retryActivityComponentWithoutHydrating(current, workInProgress2, renderLanes2) {
-        reconcileChildFibers(workInProgress2, current.child, null, renderLanes2);
-        current = mountActivityChildren(workInProgress2, workInProgress2.pendingProps);
-        current.flags |= 2;
+      function retryActivityComponentWithoutHydrating(current2, workInProgress2, renderLanes2) {
+        reconcileChildFibers(workInProgress2, current2.child, null, renderLanes2);
+        current2 = mountActivityChildren(workInProgress2, workInProgress2.pendingProps);
+        current2.flags |= 2;
         popSuspenseHandler(workInProgress2);
         workInProgress2.memoizedState = null;
-        return current;
+        return current2;
       }
-      function updateActivityComponent(current, workInProgress2, renderLanes2) {
+      function updateActivityComponent(current2, workInProgress2, renderLanes2) {
         var nextProps = workInProgress2.pendingProps, didSuspend = 0 !== (workInProgress2.flags & 128);
         workInProgress2.flags &= -129;
-        if (null === current) {
+        if (null === current2) {
           if (isHydrating) {
             if ("hidden" === nextProps.mode)
-              return current = mountActivityChildren(workInProgress2, nextProps), workInProgress2.lanes = 536870912, current.memoizedState = { baseLanes: 0, cachePool: null }, bailoutOffscreenComponent(null, current);
+              return current2 = mountActivityChildren(workInProgress2, nextProps), workInProgress2.lanes = 536870912, current2.memoizedState = { baseLanes: 0, cachePool: null }, bailoutOffscreenComponent(null, current2);
             pushDehydratedActivitySuspenseHandler(workInProgress2);
-            (current = nextHydratableInstance) ? (current = canHydrateHydrationBoundary(
-              current,
+            (current2 = nextHydratableInstance) ? (current2 = canHydrateHydrationBoundary(
+              current2,
               rootOrSingletonContext
-            ), current = null !== current && "&" === current.data ? current : null, null !== current && (workInProgress2.memoizedState = {
-              dehydrated: current,
+            ), current2 = null !== current2 && "&" === current2.data ? current2 : null, null !== current2 && (workInProgress2.memoizedState = {
+              dehydrated: current2,
               treeContext: null !== treeContextProvider ? { id: treeContextId, overflow: treeContextOverflow } : null,
               retryLane: 536870912,
               hydrationErrors: null
-            }, renderLanes2 = createFiberFromDehydratedFragment(current), renderLanes2.return = workInProgress2, workInProgress2.child = renderLanes2, hydrationParentFiber = workInProgress2, nextHydratableInstance = null)) : current = null;
-            if (null === current) throw throwOnHydrationMismatch(workInProgress2);
+            }, renderLanes2 = createFiberFromDehydratedFragment(current2), renderLanes2.return = workInProgress2, workInProgress2.child = renderLanes2, hydrationParentFiber = workInProgress2, nextHydratableInstance = null)) : current2 = null;
+            if (null === current2) throw throwOnHydrationMismatch(workInProgress2);
             workInProgress2.lanes = 536870912;
             return null;
           }
           return mountActivityChildren(workInProgress2, nextProps);
         }
-        var prevState = current.memoizedState;
+        var prevState = current2.memoizedState;
         if (null !== prevState) {
           var dehydrated = prevState.dehydrated;
           pushDehydratedActivitySuspenseHandler(workInProgress2);
           if (didSuspend)
             if (workInProgress2.flags & 256)
               workInProgress2.flags &= -257, workInProgress2 = retryActivityComponentWithoutHydrating(
-                current,
+                current2,
                 workInProgress2,
                 renderLanes2
               );
             else if (null !== workInProgress2.memoizedState)
-              workInProgress2.child = current.child, workInProgress2.flags |= 128, workInProgress2 = null;
+              workInProgress2.child = current2.child, workInProgress2.flags |= 128, workInProgress2 = null;
             else throw Error(formatProdErrorMessage(558));
-          else if (didReceiveUpdate || propagateParentContextChanges(current, workInProgress2, renderLanes2, false), didSuspend = 0 !== (renderLanes2 & current.childLanes), didReceiveUpdate || didSuspend) {
+          else if (didReceiveUpdate || propagateParentContextChanges(current2, workInProgress2, renderLanes2, false), didSuspend = 0 !== (renderLanes2 & current2.childLanes), didReceiveUpdate || didSuspend) {
             if (null === currentTreeHiddenStackCursor.current) {
               nextProps = workInProgressRoot;
               if (null !== nextProps && (dehydrated = getBumpedLaneForHydration(nextProps, renderLanes2), 0 !== dehydrated && dehydrated !== prevState.retryLane))
-                throw prevState.retryLane = dehydrated, enqueueConcurrentRenderForLane(current, dehydrated), scheduleUpdateOnFiber(nextProps, current, dehydrated), SelectiveHydrationException;
+                throw prevState.retryLane = dehydrated, enqueueConcurrentRenderForLane(current2, dehydrated), scheduleUpdateOnFiber(nextProps, current2, dehydrated), SelectiveHydrationException;
               renderDidSuspendDelayIfPossible();
             }
             workInProgress2 = retryActivityComponentWithoutHydrating(
-              current,
+              current2,
               workInProgress2,
               renderLanes2
             );
           } else
-            current = prevState.treeContext, nextHydratableInstance = getNextHydratable(dehydrated.nextSibling), hydrationParentFiber = workInProgress2, isHydrating = true, hydrationErrors = null, rootOrSingletonContext = false, null !== current && restoreSuspendedTreeContext(workInProgress2, current), workInProgress2 = mountActivityChildren(workInProgress2, nextProps), workInProgress2.flags |= 134221824;
+            current2 = prevState.treeContext, nextHydratableInstance = getNextHydratable(dehydrated.nextSibling), hydrationParentFiber = workInProgress2, isHydrating = true, hydrationErrors = null, rootOrSingletonContext = false, null !== current2 && restoreSuspendedTreeContext(workInProgress2, current2), workInProgress2 = mountActivityChildren(workInProgress2, nextProps), workInProgress2.flags |= 134221824;
           return workInProgress2;
         }
-        current = createWorkInProgress(current.child, {
+        current2 = createWorkInProgress(current2.child, {
           mode: nextProps.mode,
           children: nextProps.children
         });
-        current.ref = workInProgress2.ref;
-        workInProgress2.child = current;
-        current.return = workInProgress2;
-        return current;
+        current2.ref = workInProgress2.ref;
+        workInProgress2.child = current2;
+        current2.return = workInProgress2;
+        return current2;
       }
-      function markRef(current, workInProgress2) {
+      function markRef(current2, workInProgress2) {
         var ref = workInProgress2.ref;
         if (null === ref)
-          null !== current && null !== current.ref && (workInProgress2.flags |= 4194816);
+          null !== current2 && null !== current2.ref && (workInProgress2.flags |= 4194816);
         else {
           if ("function" !== typeof ref && "object" !== typeof ref)
             throw Error(formatProdErrorMessage(284));
-          if (null === current || current.ref !== ref)
+          if (null === current2 || current2.ref !== ref)
             workInProgress2.flags |= 4194816;
         }
       }
-      function updateFunctionComponent(current, workInProgress2, Component, nextProps, renderLanes2) {
+      function updateFunctionComponent(current2, workInProgress2, Component, nextProps, renderLanes2) {
         prepareToReadContext(workInProgress2);
         Component = renderWithHooks(
-          current,
+          current2,
           workInProgress2,
           Component,
           nextProps,
@@ -6064,14 +6064,14 @@
           renderLanes2
         );
         nextProps = checkDidRenderIdHook();
-        if (null !== current && !didReceiveUpdate)
-          return bailoutHooks(current, workInProgress2, renderLanes2), bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2);
+        if (null !== current2 && !didReceiveUpdate)
+          return bailoutHooks(current2, workInProgress2, renderLanes2), bailoutOnAlreadyFinishedWork(current2, workInProgress2, renderLanes2);
         isHydrating && nextProps && pushMaterializedTreeId(workInProgress2);
         workInProgress2.flags |= 1;
-        reconcileChildren(current, workInProgress2, Component, renderLanes2);
+        reconcileChildren(current2, workInProgress2, Component, renderLanes2);
         return workInProgress2.child;
       }
-      function replayFunctionComponent(current, workInProgress2, nextProps, Component, secondArg, renderLanes2) {
+      function replayFunctionComponent(current2, workInProgress2, nextProps, Component, secondArg, renderLanes2) {
         prepareToReadContext(workInProgress2);
         workInProgress2.updateQueue = null;
         nextProps = renderWithHooksAgain(
@@ -6080,16 +6080,16 @@
           nextProps,
           secondArg
         );
-        finishRenderingHooks(current);
+        finishRenderingHooks(current2);
         Component = checkDidRenderIdHook();
-        if (null !== current && !didReceiveUpdate)
-          return bailoutHooks(current, workInProgress2, renderLanes2), bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2);
+        if (null !== current2 && !didReceiveUpdate)
+          return bailoutHooks(current2, workInProgress2, renderLanes2), bailoutOnAlreadyFinishedWork(current2, workInProgress2, renderLanes2);
         isHydrating && Component && pushMaterializedTreeId(workInProgress2);
         workInProgress2.flags |= 1;
-        reconcileChildren(current, workInProgress2, nextProps, renderLanes2);
+        reconcileChildren(current2, workInProgress2, nextProps, renderLanes2);
         return workInProgress2.child;
       }
-      function updateClassComponent(current, workInProgress2, Component, nextProps, renderLanes2) {
+      function updateClassComponent(current2, workInProgress2, Component, nextProps, renderLanes2) {
         prepareToReadContext(workInProgress2);
         if (null === workInProgress2.stateNode) {
           var context = emptyContextObject, contextType = Component.contextType;
@@ -6117,7 +6117,7 @@
           "function" === typeof Component.getDerivedStateFromProps || "function" === typeof context.getSnapshotBeforeUpdate || "function" !== typeof context.UNSAFE_componentWillMount && "function" !== typeof context.componentWillMount || (contextType = context.state, "function" === typeof context.componentWillMount && context.componentWillMount(), "function" === typeof context.UNSAFE_componentWillMount && context.UNSAFE_componentWillMount(), contextType !== context.state && classComponentUpdater.enqueueReplaceState(context, context.state, null), processUpdateQueue(workInProgress2, nextProps, context, renderLanes2), suspendIfUpdateReadFromEntangledAsyncAction(), context.state = workInProgress2.memoizedState);
           "function" === typeof context.componentDidMount && (workInProgress2.flags |= 4194308);
           nextProps = true;
-        } else if (null === current) {
+        } else if (null === current2) {
           context = workInProgress2.stateNode;
           var unresolvedOldProps = workInProgress2.memoizedProps, oldProps = resolveClassComponentProps(Component, unresolvedOldProps);
           context.props = oldProps;
@@ -6155,7 +6155,7 @@
           )) ? (contextType$jscomp$0 || "function" !== typeof context.UNSAFE_componentWillMount && "function" !== typeof context.componentWillMount || ("function" === typeof context.componentWillMount && context.componentWillMount(), "function" === typeof context.UNSAFE_componentWillMount && context.UNSAFE_componentWillMount()), "function" === typeof context.componentDidMount && (workInProgress2.flags |= 4194308)) : ("function" === typeof context.componentDidMount && (workInProgress2.flags |= 4194308), workInProgress2.memoizedProps = nextProps, workInProgress2.memoizedState = oldContext), context.props = nextProps, context.state = oldContext, context.context = contextType, nextProps = oldProps) : ("function" === typeof context.componentDidMount && (workInProgress2.flags |= 4194308), nextProps = false);
         } else {
           context = workInProgress2.stateNode;
-          cloneUpdateQueue(current, workInProgress2);
+          cloneUpdateQueue(current2, workInProgress2);
           contextType = workInProgress2.memoizedProps;
           contextType$jscomp$0 = resolveClassComponentProps(Component, contextType);
           context.props = contextType$jscomp$0;
@@ -6177,7 +6177,7 @@
           processUpdateQueue(workInProgress2, nextProps, context, renderLanes2);
           suspendIfUpdateReadFromEntangledAsyncAction();
           var newState = workInProgress2.memoizedState;
-          contextType !== getDerivedStateFromProps || oldState !== newState || hasForceUpdate || null !== current && null !== current.dependencies && checkIfContextChanged(current.dependencies) ? ("function" === typeof unresolvedOldProps && (applyDerivedStateFromProps(
+          contextType !== getDerivedStateFromProps || oldState !== newState || hasForceUpdate || null !== current2 && null !== current2.dependencies && checkIfContextChanged(current2.dependencies) ? ("function" === typeof unresolvedOldProps && (applyDerivedStateFromProps(
             workInProgress2,
             Component,
             unresolvedOldProps,
@@ -6190,18 +6190,18 @@
             oldState,
             newState,
             oldProps
-          ) || null !== current && null !== current.dependencies && checkIfContextChanged(current.dependencies)) ? (oldContext || "function" !== typeof context.UNSAFE_componentWillUpdate && "function" !== typeof context.componentWillUpdate || ("function" === typeof context.componentWillUpdate && context.componentWillUpdate(nextProps, newState, oldProps), "function" === typeof context.UNSAFE_componentWillUpdate && context.UNSAFE_componentWillUpdate(
+          ) || null !== current2 && null !== current2.dependencies && checkIfContextChanged(current2.dependencies)) ? (oldContext || "function" !== typeof context.UNSAFE_componentWillUpdate && "function" !== typeof context.componentWillUpdate || ("function" === typeof context.componentWillUpdate && context.componentWillUpdate(nextProps, newState, oldProps), "function" === typeof context.UNSAFE_componentWillUpdate && context.UNSAFE_componentWillUpdate(
             nextProps,
             newState,
             oldProps
-          )), "function" === typeof context.componentDidUpdate && (workInProgress2.flags |= 4), "function" === typeof context.getSnapshotBeforeUpdate && (workInProgress2.flags |= 1024)) : ("function" !== typeof context.componentDidUpdate || contextType === current.memoizedProps && oldState === current.memoizedState || (workInProgress2.flags |= 4), "function" !== typeof context.getSnapshotBeforeUpdate || contextType === current.memoizedProps && oldState === current.memoizedState || (workInProgress2.flags |= 1024), workInProgress2.memoizedProps = nextProps, workInProgress2.memoizedState = newState), context.props = nextProps, context.state = newState, context.context = oldProps, nextProps = contextType$jscomp$0) : ("function" !== typeof context.componentDidUpdate || contextType === current.memoizedProps && oldState === current.memoizedState || (workInProgress2.flags |= 4), "function" !== typeof context.getSnapshotBeforeUpdate || contextType === current.memoizedProps && oldState === current.memoizedState || (workInProgress2.flags |= 1024), nextProps = false);
+          )), "function" === typeof context.componentDidUpdate && (workInProgress2.flags |= 4), "function" === typeof context.getSnapshotBeforeUpdate && (workInProgress2.flags |= 1024)) : ("function" !== typeof context.componentDidUpdate || contextType === current2.memoizedProps && oldState === current2.memoizedState || (workInProgress2.flags |= 4), "function" !== typeof context.getSnapshotBeforeUpdate || contextType === current2.memoizedProps && oldState === current2.memoizedState || (workInProgress2.flags |= 1024), workInProgress2.memoizedProps = nextProps, workInProgress2.memoizedState = newState), context.props = nextProps, context.state = newState, context.context = oldProps, nextProps = contextType$jscomp$0) : ("function" !== typeof context.componentDidUpdate || contextType === current2.memoizedProps && oldState === current2.memoizedState || (workInProgress2.flags |= 4), "function" !== typeof context.getSnapshotBeforeUpdate || contextType === current2.memoizedProps && oldState === current2.memoizedState || (workInProgress2.flags |= 1024), nextProps = false);
         }
         context = nextProps;
-        markRef(current, workInProgress2);
+        markRef(current2, workInProgress2);
         nextProps = 0 !== (workInProgress2.flags & 128);
-        context || nextProps ? (context = workInProgress2.stateNode, Component = nextProps && "function" !== typeof Component.getDerivedStateFromError ? null : context.render(), workInProgress2.flags |= 1, null !== current && nextProps ? (workInProgress2.child = reconcileChildFibers(
+        context || nextProps ? (context = workInProgress2.stateNode, Component = nextProps && "function" !== typeof Component.getDerivedStateFromError ? null : context.render(), workInProgress2.flags |= 1, null !== current2 && nextProps ? (workInProgress2.child = reconcileChildFibers(
           workInProgress2,
-          current.child,
+          current2.child,
           null,
           renderLanes2
         ), workInProgress2.child = reconcileChildFibers(
@@ -6209,17 +6209,17 @@
           null,
           Component,
           renderLanes2
-        )) : reconcileChildren(current, workInProgress2, Component, renderLanes2), workInProgress2.memoizedState = context.state, current = workInProgress2.child) : current = bailoutOnAlreadyFinishedWork(
-          current,
+        )) : reconcileChildren(current2, workInProgress2, Component, renderLanes2), workInProgress2.memoizedState = context.state, current2 = workInProgress2.child) : current2 = bailoutOnAlreadyFinishedWork(
+          current2,
           workInProgress2,
           renderLanes2
         );
-        return current;
+        return current2;
       }
-      function mountHostRootWithoutHydrating(current, workInProgress2, nextChildren, renderLanes2) {
+      function mountHostRootWithoutHydrating(current2, workInProgress2, nextChildren, renderLanes2) {
         resetHydrationState();
         workInProgress2.flags |= 256;
-        reconcileChildren(current, workInProgress2, nextChildren, renderLanes2);
+        reconcileChildren(current2, workInProgress2, nextChildren, renderLanes2);
         return workInProgress2.child;
       }
       var SUSPENDED_MARKER = {
@@ -6231,31 +6231,31 @@
       function mountSuspenseOffscreenState(renderLanes2) {
         return { baseLanes: renderLanes2, cachePool: getSuspendedCache() };
       }
-      function getRemainingWorkInPrimaryTree(current, primaryTreeDidDefer, renderLanes2) {
-        current = null !== current ? current.childLanes & ~renderLanes2 : 0;
-        primaryTreeDidDefer && (current |= workInProgressDeferredLane);
-        return current;
+      function getRemainingWorkInPrimaryTree(current2, primaryTreeDidDefer, renderLanes2) {
+        current2 = null !== current2 ? current2.childLanes & ~renderLanes2 : 0;
+        primaryTreeDidDefer && (current2 |= workInProgressDeferredLane);
+        return current2;
       }
-      function updateSuspenseComponent(current, workInProgress2, renderLanes2) {
+      function updateSuspenseComponent(current2, workInProgress2, renderLanes2) {
         var nextProps = workInProgress2.pendingProps, showFallback = false, didSuspend = 0 !== (workInProgress2.flags & 128), JSCompiler_temp;
-        (JSCompiler_temp = didSuspend) || (JSCompiler_temp = null !== current && null === current.memoizedState ? false : 0 !== (suspenseStackCursor.current & 2));
+        (JSCompiler_temp = didSuspend) || (JSCompiler_temp = null !== current2 && null === current2.memoizedState ? false : 0 !== (suspenseStackCursor.current & 2));
         JSCompiler_temp && (showFallback = true, workInProgress2.flags &= -129);
         JSCompiler_temp = 0 !== (workInProgress2.flags & 32);
         workInProgress2.flags &= -33;
-        if (null === current) {
+        if (null === current2) {
           if (isHydrating) {
             showFallback ? pushPrimaryTreeSuspenseHandler(workInProgress2) : reuseSuspenseHandlerOnStack();
-            (current = nextHydratableInstance) ? (current = canHydrateHydrationBoundary(
-              current,
+            (current2 = nextHydratableInstance) ? (current2 = canHydrateHydrationBoundary(
+              current2,
               rootOrSingletonContext
-            ), current = null !== current && "&" !== current.data ? current : null, null !== current && (workInProgress2.memoizedState = {
-              dehydrated: current,
+            ), current2 = null !== current2 && "&" !== current2.data ? current2 : null, null !== current2 && (workInProgress2.memoizedState = {
+              dehydrated: current2,
               treeContext: null !== treeContextProvider ? { id: treeContextId, overflow: treeContextOverflow } : null,
               retryLane: 536870912,
               hydrationErrors: null
-            }, renderLanes2 = createFiberFromDehydratedFragment(current), renderLanes2.return = workInProgress2, workInProgress2.child = renderLanes2, hydrationParentFiber = workInProgress2, nextHydratableInstance = null)) : current = null;
-            if (null === current) throw throwOnHydrationMismatch(workInProgress2);
-            isSuspenseInstanceFallback(current) ? workInProgress2.lanes = 32 : workInProgress2.lanes = 536870912;
+            }, renderLanes2 = createFiberFromDehydratedFragment(current2), renderLanes2.return = workInProgress2, workInProgress2.child = renderLanes2, hydrationParentFiber = workInProgress2, nextHydratableInstance = null)) : current2 = null;
+            if (null === current2) throw throwOnHydrationMismatch(workInProgress2);
+            isSuspenseInstanceFallback(current2) ? workInProgress2.lanes = 32 : workInProgress2.lanes = 536870912;
             return null;
           }
           didSuspend = nextProps.children;
@@ -6270,19 +6270,19 @@
               renderLanes2,
               null
             ), didSuspend.return = workInProgress2, nextProps.return = workInProgress2, didSuspend.sibling = nextProps, workInProgress2.child = didSuspend, nextProps = workInProgress2.child, nextProps.memoizedState = mountSuspenseOffscreenState(renderLanes2), nextProps.childLanes = getRemainingWorkInPrimaryTree(
-              current,
+              current2,
               JSCompiler_temp,
               renderLanes2
             ), workInProgress2.memoizedState = SUSPENDED_MARKER, bailoutOffscreenComponent(null, nextProps);
           pushPrimaryTreeSuspenseHandler(workInProgress2);
           return mountSuspensePrimaryChildren(workInProgress2, didSuspend);
         }
-        var prevState = current.memoizedState;
+        var prevState = current2.memoizedState;
         if (null !== prevState) {
           var dehydrated$96 = prevState.dehydrated;
           if (null !== dehydrated$96)
             return updateDehydratedSuspenseComponent(
-              current,
+              current2,
               workInProgress2,
               didSuspend,
               JSCompiler_temp,
@@ -6293,7 +6293,7 @@
             );
         }
         if (showFallback)
-          return reuseSuspenseHandlerOnStack(), showFallback = nextProps.fallback, didSuspend = workInProgress2.mode, prevState = current.child, dehydrated$96 = prevState.sibling, nextProps = createWorkInProgress(prevState, {
+          return reuseSuspenseHandlerOnStack(), showFallback = nextProps.fallback, didSuspend = workInProgress2.mode, prevState = current2.child, dehydrated$96 = prevState.sibling, nextProps = createWorkInProgress(prevState, {
             mode: "hidden",
             children: nextProps.children
           }), nextProps.subtreeFlags = prevState.subtreeFlags & 1206910976, null !== dehydrated$96 ? showFallback = createWorkInProgress(dehydrated$96, showFallback) : (showFallback = createFiberFromFragment(
@@ -6301,24 +6301,24 @@
             didSuspend,
             renderLanes2,
             null
-          ), showFallback.flags |= 2), showFallback.return = workInProgress2, nextProps.return = workInProgress2, nextProps.sibling = showFallback, workInProgress2.child = nextProps, bailoutOffscreenComponent(null, nextProps), nextProps = workInProgress2.child, showFallback = current.child.memoizedState, null === showFallback ? showFallback = mountSuspenseOffscreenState(renderLanes2) : (didSuspend = showFallback.cachePool, null !== didSuspend ? (prevState = CacheContext._currentValue, didSuspend = didSuspend.parent !== prevState ? { parent: prevState, pool: prevState } : didSuspend) : didSuspend = getSuspendedCache(), showFallback = {
+          ), showFallback.flags |= 2), showFallback.return = workInProgress2, nextProps.return = workInProgress2, nextProps.sibling = showFallback, workInProgress2.child = nextProps, bailoutOffscreenComponent(null, nextProps), nextProps = workInProgress2.child, showFallback = current2.child.memoizedState, null === showFallback ? showFallback = mountSuspenseOffscreenState(renderLanes2) : (didSuspend = showFallback.cachePool, null !== didSuspend ? (prevState = CacheContext._currentValue, didSuspend = didSuspend.parent !== prevState ? { parent: prevState, pool: prevState } : didSuspend) : didSuspend = getSuspendedCache(), showFallback = {
             baseLanes: showFallback.baseLanes | renderLanes2,
             cachePool: didSuspend
           }), nextProps.memoizedState = showFallback, nextProps.childLanes = getRemainingWorkInPrimaryTree(
-            current,
+            current2,
             JSCompiler_temp,
             renderLanes2
-          ), workInProgress2.memoizedState = SUSPENDED_MARKER, bailoutOffscreenComponent(current.child, nextProps);
+          ), workInProgress2.memoizedState = SUSPENDED_MARKER, bailoutOffscreenComponent(current2.child, nextProps);
         pushPrimaryTreeSuspenseHandler(workInProgress2);
-        renderLanes2 = current.child;
-        current = renderLanes2.sibling;
+        renderLanes2 = current2.child;
+        current2 = renderLanes2.sibling;
         renderLanes2 = createWorkInProgress(renderLanes2, {
           mode: "visible",
           children: nextProps.children
         });
         renderLanes2.return = workInProgress2;
         renderLanes2.sibling = null;
-        null !== current && (JSCompiler_temp = workInProgress2.deletions, null === JSCompiler_temp ? (workInProgress2.deletions = [current], workInProgress2.flags |= 16) : JSCompiler_temp.push(current));
+        null !== current2 && (JSCompiler_temp = workInProgress2.deletions, null === JSCompiler_temp ? (workInProgress2.deletions = [current2], workInProgress2.flags |= 16) : JSCompiler_temp.push(current2));
         workInProgress2.child = renderLanes2;
         workInProgress2.memoizedState = null;
         return renderLanes2;
@@ -6336,26 +6336,26 @@
         offscreenProps.lanes = 0;
         return offscreenProps;
       }
-      function retrySuspenseComponentWithoutHydrating(current, workInProgress2, renderLanes2) {
-        reconcileChildFibers(workInProgress2, current.child, null, renderLanes2);
-        current = mountSuspensePrimaryChildren(
+      function retrySuspenseComponentWithoutHydrating(current2, workInProgress2, renderLanes2) {
+        reconcileChildFibers(workInProgress2, current2.child, null, renderLanes2);
+        current2 = mountSuspensePrimaryChildren(
           workInProgress2,
           workInProgress2.pendingProps.children
         );
-        current.flags |= 2;
+        current2.flags |= 2;
         workInProgress2.memoizedState = null;
-        return current;
+        return current2;
       }
-      function updateDehydratedSuspenseComponent(current, workInProgress2, didSuspend, didPrimaryChildrenDefer, nextProps, suspenseInstance, suspenseState, renderLanes2) {
+      function updateDehydratedSuspenseComponent(current2, workInProgress2, didSuspend, didPrimaryChildrenDefer, nextProps, suspenseInstance, suspenseState, renderLanes2) {
         if (didSuspend) {
           if (workInProgress2.flags & 256)
             return pushPrimaryTreeSuspenseHandler(workInProgress2), workInProgress2.flags &= -257, retrySuspenseComponentWithoutHydrating(
-              current,
+              current2,
               workInProgress2,
               renderLanes2
             );
           if (null !== workInProgress2.memoizedState)
-            return reuseSuspenseHandlerOnStack(), workInProgress2.child = current.child, workInProgress2.flags |= 128, null;
+            return reuseSuspenseHandlerOnStack(), workInProgress2.child = current2.child, workInProgress2.flags |= 128, null;
           reuseSuspenseHandlerOnStack();
           suspenseInstance = nextProps.fallback;
           suspenseState = workInProgress2.mode;
@@ -6374,11 +6374,11 @@
           suspenseInstance.return = workInProgress2;
           nextProps.sibling = suspenseInstance;
           workInProgress2.child = nextProps;
-          reconcileChildFibers(workInProgress2, current.child, null, renderLanes2);
+          reconcileChildFibers(workInProgress2, current2.child, null, renderLanes2);
           nextProps = workInProgress2.child;
           nextProps.memoizedState = mountSuspenseOffscreenState(renderLanes2);
           nextProps.childLanes = getRemainingWorkInPrimaryTree(
-            current,
+            current2,
             didPrimaryChildrenDefer,
             renderLanes2
           );
@@ -6392,17 +6392,17 @@
           didPrimaryChildrenDefer = digest;
           "" !== didPrimaryChildrenDefer && (nextProps = Error(formatProdErrorMessage(419)), nextProps.stack = "", nextProps.digest = didPrimaryChildrenDefer, queueHydrationError({ value: nextProps, source: null, stack: null }));
           return retrySuspenseComponentWithoutHydrating(
-            current,
+            current2,
             workInProgress2,
             renderLanes2
           );
         }
-        didReceiveUpdate || propagateParentContextChanges(current, workInProgress2, renderLanes2, false);
-        didPrimaryChildrenDefer = 0 !== (renderLanes2 & current.childLanes);
+        didReceiveUpdate || propagateParentContextChanges(current2, workInProgress2, renderLanes2, false);
+        didPrimaryChildrenDefer = 0 !== (renderLanes2 & current2.childLanes);
         if (didReceiveUpdate || didPrimaryChildrenDefer) {
           if (null !== currentTreeHiddenStackCursor.current)
             return retrySuspenseComponentWithoutHydrating(
-              current,
+              current2,
               workInProgress2,
               renderLanes2
             );
@@ -6411,23 +6411,23 @@
             didPrimaryChildrenDefer,
             renderLanes2
           ), 0 !== nextProps && nextProps !== suspenseState.retryLane))
-            throw suspenseState.retryLane = nextProps, enqueueConcurrentRenderForLane(current, nextProps), scheduleUpdateOnFiber(didPrimaryChildrenDefer, current, nextProps), SelectiveHydrationException;
+            throw suspenseState.retryLane = nextProps, enqueueConcurrentRenderForLane(current2, nextProps), scheduleUpdateOnFiber(didPrimaryChildrenDefer, current2, nextProps), SelectiveHydrationException;
           isSuspenseInstancePending(suspenseInstance) || renderDidSuspendDelayIfPossible();
           return retrySuspenseComponentWithoutHydrating(
-            current,
+            current2,
             workInProgress2,
             renderLanes2
           );
         }
         if (isSuspenseInstancePending(suspenseInstance))
-          return workInProgress2.flags |= 192, workInProgress2.child = current.child, null;
-        current = suspenseState.treeContext;
+          return workInProgress2.flags |= 192, workInProgress2.child = current2.child, null;
+        current2 = suspenseState.treeContext;
         nextHydratableInstance = getNextHydratable(suspenseInstance.nextSibling);
         hydrationParentFiber = workInProgress2;
         isHydrating = true;
         hydrationErrors = null;
         rootOrSingletonContext = false;
-        null !== current && restoreSuspendedTreeContext(workInProgress2, current);
+        null !== current2 && restoreSuspendedTreeContext(workInProgress2, current2);
         workInProgress2 = mountSuspensePrimaryChildren(
           workInProgress2,
           nextProps.children
@@ -6470,7 +6470,7 @@
           row = nextRow;
         }
       }
-      function updateSuspenseListComponent(current, workInProgress2, renderLanes2) {
+      function updateSuspenseListComponent(current2, workInProgress2, renderLanes2) {
         var nextProps = workInProgress2.pendingProps, revealOrder = nextProps.revealOrder, tailMode = nextProps.tail;
         nextProps = nextProps.children;
         var suspenseContext = suspenseStackCursor.current;
@@ -6479,27 +6479,27 @@
         var shouldForceFallback = 0 !== (suspenseContext & 2);
         shouldForceFallback ? (suspenseContext = suspenseContext & 1 | 2, workInProgress2.flags |= 128) : suspenseContext &= 1;
         pushSuspenseListContext(workInProgress2, suspenseContext);
-        "backwards" === revealOrder && null !== current ? (reverseChildren(current), reconcileChildren(current, workInProgress2, nextProps, renderLanes2), reverseChildren(current)) : reconcileChildren(current, workInProgress2, nextProps, renderLanes2);
+        "backwards" === revealOrder && null !== current2 ? (reverseChildren(current2), reconcileChildren(current2, workInProgress2, nextProps, renderLanes2), reverseChildren(current2)) : reconcileChildren(current2, workInProgress2, nextProps, renderLanes2);
         nextProps = isHydrating ? treeForkCount : 0;
-        if (!shouldForceFallback && null !== current && 0 !== (current.flags & 128))
-          a: for (current = workInProgress2.child; null !== current; ) {
-            if (13 === current.tag)
-              null !== current.memoizedState && scheduleSuspenseWorkOnFiber(current, renderLanes2, workInProgress2);
-            else if (19 === current.tag)
-              scheduleSuspenseWorkOnFiber(current, renderLanes2, workInProgress2);
-            else if (null !== current.child) {
-              current.child.return = current;
-              current = current.child;
+        if (!shouldForceFallback && null !== current2 && 0 !== (current2.flags & 128))
+          a: for (current2 = workInProgress2.child; null !== current2; ) {
+            if (13 === current2.tag)
+              null !== current2.memoizedState && scheduleSuspenseWorkOnFiber(current2, renderLanes2, workInProgress2);
+            else if (19 === current2.tag)
+              scheduleSuspenseWorkOnFiber(current2, renderLanes2, workInProgress2);
+            else if (null !== current2.child) {
+              current2.child.return = current2;
+              current2 = current2.child;
               continue;
             }
-            if (current === workInProgress2) break a;
-            for (; null === current.sibling; ) {
-              if (null === current.return || current.return === workInProgress2)
+            if (current2 === workInProgress2) break a;
+            for (; null === current2.sibling; ) {
+              if (null === current2.return || current2.return === workInProgress2)
                 break a;
-              current = current.return;
+              current2 = current2.return;
             }
-            current.sibling.return = current.return;
-            current = current.sibling;
+            current2.sibling.return = current2.return;
+            current2 = current2.sibling;
           }
         switch (revealOrder) {
           case "backwards":
@@ -6518,15 +6518,15 @@
             renderLanes2 = null;
             revealOrder = workInProgress2.child;
             for (workInProgress2.child = null; null !== revealOrder; ) {
-              current = revealOrder.alternate;
-              if (null !== current && null === findFirstSuspended(current)) {
+              current2 = revealOrder.alternate;
+              if (null !== current2 && null === findFirstSuspended(current2)) {
                 workInProgress2.child = revealOrder;
                 break;
               }
-              current = revealOrder.sibling;
+              current2 = revealOrder.sibling;
               revealOrder.sibling = renderLanes2;
               renderLanes2 = revealOrder;
-              revealOrder = current;
+              revealOrder = current2;
             }
             initSuspenseListRenderState(
               workInProgress2,
@@ -6562,47 +6562,47 @@
         }
         return workInProgress2.child;
       }
-      function updateContextProvider(current, workInProgress2, renderLanes2) {
+      function updateContextProvider(current2, workInProgress2, renderLanes2) {
         var newProps = workInProgress2.pendingProps;
         pushProvider(workInProgress2, workInProgress2.type, newProps.value);
-        reconcileChildren(current, workInProgress2, newProps.children, renderLanes2);
+        reconcileChildren(current2, workInProgress2, newProps.children, renderLanes2);
         return workInProgress2.child;
       }
-      function bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2) {
-        null !== current && (workInProgress2.dependencies = current.dependencies);
+      function bailoutOnAlreadyFinishedWork(current2, workInProgress2, renderLanes2) {
+        null !== current2 && (workInProgress2.dependencies = current2.dependencies);
         workInProgressRootSkippedLanes |= workInProgress2.lanes;
         if (0 === (renderLanes2 & workInProgress2.childLanes))
-          if (null !== current) {
+          if (null !== current2) {
             if (propagateParentContextChanges(
-              current,
+              current2,
               workInProgress2,
               renderLanes2,
               false
             ), 0 === (renderLanes2 & workInProgress2.childLanes))
               return null;
           } else return null;
-        if (null !== current && workInProgress2.child !== current.child)
+        if (null !== current2 && workInProgress2.child !== current2.child)
           throw Error(formatProdErrorMessage(153));
         if (null !== workInProgress2.child) {
-          current = workInProgress2.child;
-          renderLanes2 = createWorkInProgress(current, current.pendingProps);
+          current2 = workInProgress2.child;
+          renderLanes2 = createWorkInProgress(current2, current2.pendingProps);
           workInProgress2.child = renderLanes2;
-          for (renderLanes2.return = workInProgress2; null !== current.sibling; )
-            current = current.sibling, renderLanes2 = renderLanes2.sibling = createWorkInProgress(current, current.pendingProps), renderLanes2.return = workInProgress2;
+          for (renderLanes2.return = workInProgress2; null !== current2.sibling; )
+            current2 = current2.sibling, renderLanes2 = renderLanes2.sibling = createWorkInProgress(current2, current2.pendingProps), renderLanes2.return = workInProgress2;
           renderLanes2.sibling = null;
         }
         return workInProgress2.child;
       }
-      function checkScheduledUpdateOrContext(current, renderLanes2) {
-        if (0 !== (current.lanes & renderLanes2)) return true;
-        current = current.dependencies;
-        return null !== current && checkIfContextChanged(current) ? true : false;
+      function checkScheduledUpdateOrContext(current2, renderLanes2) {
+        if (0 !== (current2.lanes & renderLanes2)) return true;
+        current2 = current2.dependencies;
+        return null !== current2 && checkIfContextChanged(current2) ? true : false;
       }
-      function attemptEarlyBailoutIfNoScheduledUpdate(current, workInProgress2, renderLanes2) {
+      function attemptEarlyBailoutIfNoScheduledUpdate(current2, workInProgress2, renderLanes2) {
         switch (workInProgress2.tag) {
           case 3:
             pushHostContainer(workInProgress2, workInProgress2.stateNode.containerInfo);
-            pushProvider(workInProgress2, CacheContext, current.memoizedState.cache);
+            pushProvider(workInProgress2, CacheContext, current2.memoizedState.cache);
             resetHydrationState();
             break;
           case 27:
@@ -6629,35 +6629,35 @@
               if (null !== state$108.dehydrated)
                 return pushPrimaryTreeSuspenseHandler(workInProgress2), workInProgress2.flags |= 128, null;
               state$108 = propagateParentContextChanges(
-                current,
+                current2,
                 workInProgress2,
                 renderLanes2,
                 false
               );
               var primaryChildLanes = workInProgress2.child.childLanes;
               if (state$108 || 0 !== (renderLanes2 & primaryChildLanes))
-                return updateSuspenseComponent(current, workInProgress2, renderLanes2);
+                return updateSuspenseComponent(current2, workInProgress2, renderLanes2);
               pushPrimaryTreeSuspenseHandler(workInProgress2);
-              current = bailoutOnAlreadyFinishedWork(
-                current,
+              current2 = bailoutOnAlreadyFinishedWork(
+                current2,
                 workInProgress2,
                 renderLanes2
               );
-              return null !== current ? current.sibling : null;
+              return null !== current2 ? current2.sibling : null;
             }
             pushPrimaryTreeSuspenseHandler(workInProgress2);
             break;
           case 19:
             if (workInProgress2.flags & 128)
               return updateSuspenseListComponent(
-                current,
+                current2,
                 workInProgress2,
                 renderLanes2
               );
-            primaryChildLanes = 0 !== (current.flags & 128);
+            primaryChildLanes = 0 !== (current2.flags & 128);
             state$108 = 0 !== (renderLanes2 & workInProgress2.childLanes);
             state$108 || (propagateParentContextChanges(
-              current,
+              current2,
               workInProgress2,
               renderLanes2,
               false
@@ -6665,7 +6665,7 @@
             if (primaryChildLanes) {
               if (state$108)
                 return updateSuspenseListComponent(
-                  current,
+                  current2,
                   workInProgress2,
                   renderLanes2
                 );
@@ -6678,28 +6678,28 @@
             else return null;
           case 22:
             return workInProgress2.lanes = 0, updateOffscreenComponent(
-              current,
+              current2,
               workInProgress2,
               renderLanes2,
               workInProgress2.pendingProps
             );
           case 24:
-            pushProvider(workInProgress2, CacheContext, current.memoizedState.cache);
+            pushProvider(workInProgress2, CacheContext, current2.memoizedState.cache);
         }
-        return bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2);
+        return bailoutOnAlreadyFinishedWork(current2, workInProgress2, renderLanes2);
       }
-      function beginWork(current, workInProgress2, renderLanes2) {
-        if (null !== current)
-          if (current.memoizedProps !== workInProgress2.pendingProps)
+      function beginWork(current2, workInProgress2, renderLanes2) {
+        if (null !== current2)
+          if (current2.memoizedProps !== workInProgress2.pendingProps)
             didReceiveUpdate = true;
           else {
-            if (!checkScheduledUpdateOrContext(current, renderLanes2) && 0 === (workInProgress2.flags & 128))
+            if (!checkScheduledUpdateOrContext(current2, renderLanes2) && 0 === (workInProgress2.flags & 128))
               return didReceiveUpdate = false, attemptEarlyBailoutIfNoScheduledUpdate(
-                current,
+                current2,
                 workInProgress2,
                 renderLanes2
               );
-            didReceiveUpdate = 0 !== (current.flags & 131072) ? true : false;
+            didReceiveUpdate = 0 !== (current2.flags & 131072) ? true : false;
           }
         else
           didReceiveUpdate = false, isHydrating && 0 !== (workInProgress2.flags & 1048576) && pushTreeId(workInProgress2, treeForkCount, workInProgress2.index);
@@ -6708,31 +6708,31 @@
           case 16:
             a: {
               var props = workInProgress2.pendingProps;
-              current = resolveLazy(workInProgress2.elementType);
-              workInProgress2.type = current;
-              if ("function" === typeof current)
-                shouldConstruct(current) ? (props = resolveClassComponentProps(current, props), workInProgress2.tag = 1, workInProgress2 = updateClassComponent(
+              current2 = resolveLazy(workInProgress2.elementType);
+              workInProgress2.type = current2;
+              if ("function" === typeof current2)
+                shouldConstruct(current2) ? (props = resolveClassComponentProps(current2, props), workInProgress2.tag = 1, workInProgress2 = updateClassComponent(
                   null,
                   workInProgress2,
-                  current,
+                  current2,
                   props,
                   renderLanes2
                 )) : (workInProgress2.tag = 0, workInProgress2 = updateFunctionComponent(
                   null,
                   workInProgress2,
-                  current,
+                  current2,
                   props,
                   renderLanes2
                 ));
               else {
-                if (void 0 !== current && null !== current) {
-                  var $$typeof = current.$$typeof;
+                if (void 0 !== current2 && null !== current2) {
+                  var $$typeof = current2.$$typeof;
                   if ($$typeof === REACT_FORWARD_REF_TYPE) {
                     workInProgress2.tag = 11;
                     workInProgress2 = updateForwardRef(
                       null,
                       workInProgress2,
-                      current,
+                      current2,
                       props,
                       renderLanes2
                     );
@@ -6742,14 +6742,14 @@
                     workInProgress2 = updateMemoComponent(
                       null,
                       workInProgress2,
-                      current,
+                      current2,
                       props,
                       renderLanes2
                     );
                     break a;
                   } else if ($$typeof === REACT_CONTEXT_TYPE) {
                     workInProgress2.tag = 10;
-                    workInProgress2.type = current;
+                    workInProgress2.type = current2;
                     workInProgress2 = updateContextProvider(
                       null,
                       workInProgress2,
@@ -6758,14 +6758,14 @@
                     break a;
                   }
                 }
-                workInProgress2 = getComponentNameFromType(current) || current;
+                workInProgress2 = getComponentNameFromType(current2) || current2;
                 throw Error(formatProdErrorMessage(306, workInProgress2, ""));
               }
             }
             return workInProgress2;
           case 0:
             return updateFunctionComponent(
-              current,
+              current2,
               workInProgress2,
               workInProgress2.type,
               workInProgress2.pendingProps,
@@ -6776,7 +6776,7 @@
               props,
               workInProgress2.pendingProps
             ), updateClassComponent(
-              current,
+              current2,
               workInProgress2,
               props,
               $$typeof,
@@ -6788,11 +6788,11 @@
                 workInProgress2,
                 workInProgress2.stateNode.containerInfo
               );
-              if (null === current) throw Error(formatProdErrorMessage(387));
+              if (null === current2) throw Error(formatProdErrorMessage(387));
               props = workInProgress2.pendingProps;
               var prevState = workInProgress2.memoizedState;
               $$typeof = prevState.element;
-              cloneUpdateQueue(current, workInProgress2);
+              cloneUpdateQueue(current2, workInProgress2);
               processUpdateQueue(workInProgress2, props, null, renderLanes2);
               var nextState = workInProgress2.memoizedState;
               props = nextState.cache;
@@ -6812,7 +6812,7 @@
                   cache: nextState.cache
                 }, workInProgress2.updateQueue.baseState = prevState, workInProgress2.memoizedState = prevState, workInProgress2.flags & 256) {
                   workInProgress2 = mountHostRootWithoutHydrating(
-                    current,
+                    current2,
                     workInProgress2,
                     props,
                     renderLanes2
@@ -6825,22 +6825,22 @@
                   );
                   queueHydrationError($$typeof);
                   workInProgress2 = mountHostRootWithoutHydrating(
-                    current,
+                    current2,
                     workInProgress2,
                     props,
                     renderLanes2
                   );
                   break a;
                 } else {
-                  current = workInProgress2.stateNode.containerInfo;
-                  switch (current.nodeType) {
+                  current2 = workInProgress2.stateNode.containerInfo;
+                  switch (current2.nodeType) {
                     case 9:
-                      current = current.body;
+                      current2 = current2.body;
                       break;
                     default:
-                      current = "HTML" === current.nodeName ? current.ownerDocument.body : current;
+                      current2 = "HTML" === current2.nodeName ? current2.ownerDocument.body : current2;
                   }
-                  nextHydratableInstance = getNextHydratable(current.firstChild);
+                  nextHydratableInstance = getNextHydratable(current2.firstChild);
                   hydrationParentFiber = workInProgress2;
                   isHydrating = true;
                   hydrationErrors = null;
@@ -6858,19 +6858,19 @@
                 resetHydrationState();
                 if (props === $$typeof) {
                   workInProgress2 = bailoutOnAlreadyFinishedWork(
-                    current,
+                    current2,
                     workInProgress2,
                     renderLanes2
                   );
                   break a;
                 }
-                reconcileChildren(current, workInProgress2, props, renderLanes2);
+                reconcileChildren(current2, workInProgress2, props, renderLanes2);
               }
               workInProgress2 = workInProgress2.child;
             }
             return workInProgress2;
           case 26:
-            return markRef(current, workInProgress2), null === current ? (renderLanes2 = getResource(
+            return markRef(current2, workInProgress2), null === current2 ? (renderLanes2 = getResource(
               workInProgress2.type,
               null,
               workInProgress2.pendingProps,
@@ -6882,23 +6882,23 @@
               workInProgress2
             )) : workInProgress2.memoizedState = getResource(
               workInProgress2.type,
-              current.memoizedProps,
+              current2.memoizedProps,
               workInProgress2.pendingProps,
-              current.memoizedState
+              current2.memoizedState
             ), null;
           case 27:
-            return pushHostContext(workInProgress2), null === current && isHydrating && (props = workInProgress2.stateNode = resolveSingletonInstance(
+            return pushHostContext(workInProgress2), null === current2 && isHydrating && (props = workInProgress2.stateNode = resolveSingletonInstance(
               workInProgress2.type,
               workInProgress2.pendingProps,
               rootInstanceStackCursor.current
             ), hydrationParentFiber = workInProgress2, rootOrSingletonContext = true, $$typeof = nextHydratableInstance, isSingletonScope(workInProgress2.type) ? (previousHydratableOnEnteringScopedSingleton = $$typeof, nextHydratableInstance = getNextHydratable(props.firstChild)) : nextHydratableInstance = $$typeof), reconcileChildren(
-              current,
+              current2,
               workInProgress2,
               workInProgress2.pendingProps.children,
               renderLanes2
-            ), markRef(current, workInProgress2), null === current && (workInProgress2.flags |= 4194304), workInProgress2.child;
+            ), markRef(current2, workInProgress2), null === current2 && (workInProgress2.flags |= 4194304), workInProgress2.child;
           case 5:
-            if (null === current && isHydrating) {
+            if (null === current2 && isHydrating) {
               if ($$typeof = props = nextHydratableInstance)
                 props = canHydrateInstance(
                   props,
@@ -6911,74 +6911,74 @@
             pushHostContext(workInProgress2);
             $$typeof = workInProgress2.type;
             prevState = workInProgress2.pendingProps;
-            nextState = null !== current ? current.memoizedProps : null;
+            nextState = null !== current2 ? current2.memoizedProps : null;
             props = prevState.children;
             shouldSetTextContent($$typeof, prevState) ? props = null : null !== nextState && shouldSetTextContent($$typeof, nextState) && (workInProgress2.flags |= 32);
             null !== workInProgress2.memoizedState && ($$typeof = renderWithHooks(
-              current,
+              current2,
               workInProgress2,
               TransitionAwareHostComponent,
               null,
               null,
               renderLanes2
             ), HostTransitionContext._currentValue = $$typeof);
-            markRef(current, workInProgress2);
-            reconcileChildren(current, workInProgress2, props, renderLanes2);
+            markRef(current2, workInProgress2);
+            reconcileChildren(current2, workInProgress2, props, renderLanes2);
             return workInProgress2.child;
           case 6:
-            if (null === current && isHydrating) {
-              if (current = renderLanes2 = nextHydratableInstance)
+            if (null === current2 && isHydrating) {
+              if (current2 = renderLanes2 = nextHydratableInstance)
                 renderLanes2 = canHydrateTextInstance(
                   renderLanes2,
                   workInProgress2.pendingProps,
                   rootOrSingletonContext
-                ), null !== renderLanes2 ? (workInProgress2.stateNode = renderLanes2, hydrationParentFiber = workInProgress2, nextHydratableInstance = null, current = true) : current = false;
-              current || throwOnHydrationMismatch(workInProgress2);
+                ), null !== renderLanes2 ? (workInProgress2.stateNode = renderLanes2, hydrationParentFiber = workInProgress2, nextHydratableInstance = null, current2 = true) : current2 = false;
+              current2 || throwOnHydrationMismatch(workInProgress2);
             }
             return null;
           case 13:
-            return updateSuspenseComponent(current, workInProgress2, renderLanes2);
+            return updateSuspenseComponent(current2, workInProgress2, renderLanes2);
           case 4:
             return pushHostContainer(
               workInProgress2,
               workInProgress2.stateNode.containerInfo
-            ), props = workInProgress2.pendingProps, null === current ? workInProgress2.child = reconcileChildFibers(
+            ), props = workInProgress2.pendingProps, null === current2 ? workInProgress2.child = reconcileChildFibers(
               workInProgress2,
               null,
               props,
               renderLanes2
-            ) : reconcileChildren(current, workInProgress2, props, renderLanes2), workInProgress2.child;
+            ) : reconcileChildren(current2, workInProgress2, props, renderLanes2), workInProgress2.child;
           case 11:
             return updateForwardRef(
-              current,
+              current2,
               workInProgress2,
               workInProgress2.type,
               workInProgress2.pendingProps,
               renderLanes2
             );
           case 7:
-            return props = workInProgress2.pendingProps, markRef(current, workInProgress2), reconcileChildren(current, workInProgress2, props, renderLanes2), workInProgress2.child;
+            return props = workInProgress2.pendingProps, markRef(current2, workInProgress2), reconcileChildren(current2, workInProgress2, props, renderLanes2), workInProgress2.child;
           case 8:
             return reconcileChildren(
-              current,
+              current2,
               workInProgress2,
               workInProgress2.pendingProps.children,
               renderLanes2
             ), workInProgress2.child;
           case 12:
             return reconcileChildren(
-              current,
+              current2,
               workInProgress2,
               workInProgress2.pendingProps.children,
               renderLanes2
             ), workInProgress2.child;
           case 10:
-            return updateContextProvider(current, workInProgress2, renderLanes2);
+            return updateContextProvider(current2, workInProgress2, renderLanes2);
           case 9:
-            return $$typeof = workInProgress2.type._context, props = workInProgress2.pendingProps.children, prepareToReadContext(workInProgress2), $$typeof = readContext($$typeof), props = props($$typeof), workInProgress2.flags |= 1, reconcileChildren(current, workInProgress2, props, renderLanes2), workInProgress2.child;
+            return $$typeof = workInProgress2.type._context, props = workInProgress2.pendingProps.children, prepareToReadContext(workInProgress2), $$typeof = readContext($$typeof), props = props($$typeof), workInProgress2.flags |= 1, reconcileChildren(current2, workInProgress2, props, renderLanes2), workInProgress2.child;
           case 14:
             return updateMemoComponent(
-              current,
+              current2,
               workInProgress2,
               workInProgress2.type,
               workInProgress2.pendingProps,
@@ -6986,31 +6986,31 @@
             );
           case 15:
             return updateSimpleMemoComponent(
-              current,
+              current2,
               workInProgress2,
               workInProgress2.type,
               workInProgress2.pendingProps,
               renderLanes2
             );
           case 19:
-            return updateSuspenseListComponent(current, workInProgress2, renderLanes2);
+            return updateSuspenseListComponent(current2, workInProgress2, renderLanes2);
           case 31:
-            return updateActivityComponent(current, workInProgress2, renderLanes2);
+            return updateActivityComponent(current2, workInProgress2, renderLanes2);
           case 22:
             return updateOffscreenComponent(
-              current,
+              current2,
               workInProgress2,
               renderLanes2,
               workInProgress2.pendingProps
             );
           case 24:
-            return prepareToReadContext(workInProgress2), props = readContext(CacheContext), null === current ? ($$typeof = peekCacheFromPool(), null === $$typeof && ($$typeof = workInProgressRoot, prevState = createCache(), $$typeof.pooledCache = prevState, prevState.refCount++, null !== prevState && ($$typeof.pooledCacheLanes |= renderLanes2), $$typeof = prevState), workInProgress2.memoizedState = { parent: props, cache: $$typeof }, initializeUpdateQueue(workInProgress2), pushProvider(workInProgress2, CacheContext, $$typeof)) : (0 !== (current.lanes & renderLanes2) && (cloneUpdateQueue(current, workInProgress2), processUpdateQueue(workInProgress2, null, null, renderLanes2), suspendIfUpdateReadFromEntangledAsyncAction()), $$typeof = current.memoizedState, prevState = workInProgress2.memoizedState, $$typeof.parent !== props ? ($$typeof = { parent: props, cache: props }, workInProgress2.memoizedState = $$typeof, 0 === workInProgress2.lanes && (workInProgress2.memoizedState = workInProgress2.updateQueue.baseState = $$typeof), pushProvider(workInProgress2, CacheContext, props)) : (props = prevState.cache, pushProvider(workInProgress2, CacheContext, props), props !== $$typeof.cache && propagateContextChanges(
+            return prepareToReadContext(workInProgress2), props = readContext(CacheContext), null === current2 ? ($$typeof = peekCacheFromPool(), null === $$typeof && ($$typeof = workInProgressRoot, prevState = createCache(), $$typeof.pooledCache = prevState, prevState.refCount++, null !== prevState && ($$typeof.pooledCacheLanes |= renderLanes2), $$typeof = prevState), workInProgress2.memoizedState = { parent: props, cache: $$typeof }, initializeUpdateQueue(workInProgress2), pushProvider(workInProgress2, CacheContext, $$typeof)) : (0 !== (current2.lanes & renderLanes2) && (cloneUpdateQueue(current2, workInProgress2), processUpdateQueue(workInProgress2, null, null, renderLanes2), suspendIfUpdateReadFromEntangledAsyncAction()), $$typeof = current2.memoizedState, prevState = workInProgress2.memoizedState, $$typeof.parent !== props ? ($$typeof = { parent: props, cache: props }, workInProgress2.memoizedState = $$typeof, 0 === workInProgress2.lanes && (workInProgress2.memoizedState = workInProgress2.updateQueue.baseState = $$typeof), pushProvider(workInProgress2, CacheContext, props)) : (props = prevState.cache, pushProvider(workInProgress2, CacheContext, props), props !== $$typeof.cache && propagateContextChanges(
               workInProgress2,
               [CacheContext],
               renderLanes2,
               true
             ))), reconcileChildren(
-              current,
+              current2,
               workInProgress2,
               workInProgress2.pendingProps.children,
               renderLanes2
@@ -7021,7 +7021,7 @@
               paired: null,
               clones: null,
               ref: null
-            }), props = workInProgress2.pendingProps, null != props.name && "auto" !== props.name ? workInProgress2.flags |= null === current ? 18882560 : 18874368 : isHydrating && pushMaterializedTreeId(workInProgress2), null !== current && current.memoizedProps.name !== props.name ? workInProgress2.flags |= 4194816 : markRef(current, workInProgress2), reconcileChildren(current, workInProgress2, props.children, renderLanes2), workInProgress2.child;
+            }), props = workInProgress2.pendingProps, null != props.name && "auto" !== props.name ? workInProgress2.flags |= null === current2 ? 18882560 : 18874368 : isHydrating && pushMaterializedTreeId(workInProgress2), null !== current2 && current2.memoizedProps.name !== props.name ? workInProgress2.flags |= 4194816 : markRef(current2, workInProgress2), reconcileChildren(current2, workInProgress2, props.children, renderLanes2), workInProgress2.child;
           case 29:
             throw workInProgress2.pendingProps;
         }
@@ -7083,7 +7083,7 @@
         completedWork.childLanes = newChildLanes;
         return didBailout;
       }
-      function completeWork(current, workInProgress2, renderLanes2) {
+      function completeWork(current2, workInProgress2, renderLanes2) {
         var newProps = workInProgress2.pendingProps;
         popTreeContext(workInProgress2);
         switch (workInProgress2.tag) {
@@ -7102,27 +7102,27 @@
           case 3:
             renderLanes2 = workInProgress2.stateNode;
             newProps = null;
-            null !== current && (newProps = current.memoizedState.cache);
+            null !== current2 && (newProps = current2.memoizedState.cache);
             workInProgress2.memoizedState.cache !== newProps && (workInProgress2.flags |= 2048);
             popProvider(CacheContext);
             popHostContainer();
             renderLanes2.pendingContext && (renderLanes2.context = renderLanes2.pendingContext, renderLanes2.pendingContext = null);
-            if (null === current || null === current.child)
-              popHydrationState(workInProgress2) ? markUpdate(workInProgress2) : null === current || current.memoizedState.isDehydrated && 0 === (workInProgress2.flags & 256) || (workInProgress2.flags |= 1024, upgradeHydrationErrorsToRecoverable());
+            if (null === current2 || null === current2.child)
+              popHydrationState(workInProgress2) ? markUpdate(workInProgress2) : null === current2 || current2.memoizedState.isDehydrated && 0 === (workInProgress2.flags & 256) || (workInProgress2.flags |= 1024, upgradeHydrationErrorsToRecoverable());
             bubbleProperties(workInProgress2);
             return null;
           case 26:
             var type = workInProgress2.type, nextResource = workInProgress2.memoizedState;
-            null === current ? (markUpdate(workInProgress2), null !== nextResource ? (bubbleProperties(workInProgress2), preloadResourceAndSuspendIfNeeded(workInProgress2, nextResource)) : (bubbleProperties(workInProgress2), preloadInstanceAndSuspendIfNeeded(
+            null === current2 ? (markUpdate(workInProgress2), null !== nextResource ? (bubbleProperties(workInProgress2), preloadResourceAndSuspendIfNeeded(workInProgress2, nextResource)) : (bubbleProperties(workInProgress2), preloadInstanceAndSuspendIfNeeded(
               workInProgress2,
               type,
               null,
               newProps,
               renderLanes2
-            ))) : nextResource ? nextResource !== current.memoizedState ? (markUpdate(workInProgress2), bubbleProperties(workInProgress2), preloadResourceAndSuspendIfNeeded(workInProgress2, nextResource)) : (bubbleProperties(workInProgress2), workInProgress2.flags &= -16777217) : (current = current.memoizedProps, current !== newProps && markUpdate(workInProgress2), bubbleProperties(workInProgress2), preloadInstanceAndSuspendIfNeeded(
+            ))) : nextResource ? nextResource !== current2.memoizedState ? (markUpdate(workInProgress2), bubbleProperties(workInProgress2), preloadResourceAndSuspendIfNeeded(workInProgress2, nextResource)) : (bubbleProperties(workInProgress2), workInProgress2.flags &= -16777217) : (current2 = current2.memoizedProps, current2 !== newProps && markUpdate(workInProgress2), bubbleProperties(workInProgress2), preloadInstanceAndSuspendIfNeeded(
               workInProgress2,
               type,
-              current,
+              current2,
               newProps,
               renderLanes2
             ));
@@ -7131,8 +7131,8 @@
             popHostContext(workInProgress2);
             renderLanes2 = rootInstanceStackCursor.current;
             type = workInProgress2.type;
-            if (null !== current && null != workInProgress2.stateNode)
-              current.memoizedProps !== newProps && markUpdate(workInProgress2);
+            if (null !== current2 && null != workInProgress2.stateNode)
+              current2.memoizedProps !== newProps && markUpdate(workInProgress2);
             else {
               if (!newProps) {
                 if (null === workInProgress2.stateNode)
@@ -7141,8 +7141,8 @@
                 workInProgress2.subtreeFlags &= -33554433;
                 return null;
               }
-              current = contextStackCursor.current;
-              popHydrationState(workInProgress2) ? prepareToHydrateHostInstance(workInProgress2, current) : (current = resolveSingletonInstance(type, newProps, renderLanes2), workInProgress2.stateNode = current, markUpdate(workInProgress2));
+              current2 = contextStackCursor.current;
+              popHydrationState(workInProgress2) ? prepareToHydrateHostInstance(workInProgress2, current2) : (current2 = resolveSingletonInstance(type, newProps, renderLanes2), workInProgress2.stateNode = current2, markUpdate(workInProgress2));
             }
             bubbleProperties(workInProgress2);
             workInProgress2.subtreeFlags &= -33554433;
@@ -7150,8 +7150,8 @@
           case 5:
             popHostContext(workInProgress2);
             type = workInProgress2.type;
-            if (null !== current && null != workInProgress2.stateNode)
-              current.memoizedProps !== newProps && markUpdate(workInProgress2);
+            if (null !== current2 && null != workInProgress2.stateNode)
+              current2.memoizedProps !== newProps && markUpdate(workInProgress2);
             else {
               if (!newProps) {
                 if (null === workInProgress2.stateNode)
@@ -7252,20 +7252,20 @@
             preloadInstanceAndSuspendIfNeeded(
               workInProgress2,
               workInProgress2.type,
-              null === current ? null : current.memoizedProps,
+              null === current2 ? null : current2.memoizedProps,
               workInProgress2.pendingProps,
               renderLanes2
             );
             return null;
           case 6:
-            if (current && null != workInProgress2.stateNode)
-              current.memoizedProps !== newProps && markUpdate(workInProgress2);
+            if (current2 && null != workInProgress2.stateNode)
+              current2.memoizedProps !== newProps && markUpdate(workInProgress2);
             else {
               if ("string" !== typeof newProps && null === workInProgress2.stateNode)
                 throw Error(formatProdErrorMessage(166));
-              current = rootInstanceStackCursor.current;
+              current2 = rootInstanceStackCursor.current;
               if (popHydrationState(workInProgress2)) {
-                current = workInProgress2.stateNode;
+                current2 = workInProgress2.stateNode;
                 renderLanes2 = workInProgress2.memoizedProps;
                 newProps = null;
                 type = hydrationParentFiber;
@@ -7275,34 +7275,34 @@
                     case 5:
                       newProps = type.memoizedProps;
                   }
-                current[internalInstanceKey] = workInProgress2;
-                current = current.nodeValue === renderLanes2 || null !== newProps && true === newProps.suppressHydrationWarning || checkForUnmatchedText(current.nodeValue, renderLanes2) ? true : false;
-                current || throwOnHydrationMismatch(workInProgress2, true);
+                current2[internalInstanceKey] = workInProgress2;
+                current2 = current2.nodeValue === renderLanes2 || null !== newProps && true === newProps.suppressHydrationWarning || checkForUnmatchedText(current2.nodeValue, renderLanes2) ? true : false;
+                current2 || throwOnHydrationMismatch(workInProgress2, true);
               } else
-                current = getOwnerDocumentFromRootContainer(current).createTextNode(
+                current2 = getOwnerDocumentFromRootContainer(current2).createTextNode(
                   newProps
-                ), current[internalInstanceKey] = workInProgress2, workInProgress2.stateNode = current;
+                ), current2[internalInstanceKey] = workInProgress2, workInProgress2.stateNode = current2;
             }
             bubbleProperties(workInProgress2);
             return null;
           case 31:
             renderLanes2 = workInProgress2.memoizedState;
-            if (null === current || null !== current.memoizedState) {
+            if (null === current2 || null !== current2.memoizedState) {
               newProps = popHydrationState(workInProgress2);
               if (null !== renderLanes2) {
-                if (null === current) {
+                if (null === current2) {
                   if (!newProps) throw Error(formatProdErrorMessage(318));
-                  current = workInProgress2.memoizedState;
-                  current = null !== current ? current.dehydrated : null;
-                  if (!current) throw Error(formatProdErrorMessage(557));
-                  current[internalInstanceKey] = workInProgress2;
+                  current2 = workInProgress2.memoizedState;
+                  current2 = null !== current2 ? current2.dehydrated : null;
+                  if (!current2) throw Error(formatProdErrorMessage(557));
+                  current2[internalInstanceKey] = workInProgress2;
                 } else
                   resetHydrationState(), 0 === (workInProgress2.flags & 128) && (workInProgress2.memoizedState = null), workInProgress2.flags |= 4;
                 bubbleProperties(workInProgress2);
-                current = false;
+                current2 = false;
               } else
-                renderLanes2 = upgradeHydrationErrorsToRecoverable(), null !== current && null !== current.memoizedState && (current.memoizedState.hydrationErrors = renderLanes2), current = true;
-              if (!current) {
+                renderLanes2 = upgradeHydrationErrorsToRecoverable(), null !== current2 && null !== current2.memoizedState && (current2.memoizedState.hydrationErrors = renderLanes2), current2 = true;
+              if (!current2) {
                 if (workInProgress2.flags & 256)
                   return popSuspenseHandler(workInProgress2), workInProgress2;
                 popSuspenseHandler(workInProgress2);
@@ -7315,10 +7315,10 @@
             return null;
           case 13:
             newProps = workInProgress2.memoizedState;
-            if (null === current || null !== current.memoizedState && null !== current.memoizedState.dehydrated) {
+            if (null === current2 || null !== current2.memoizedState && null !== current2.memoizedState.dehydrated) {
               type = popHydrationState(workInProgress2);
               if (null !== newProps && null !== newProps.dehydrated) {
-                if (null === current) {
+                if (null === current2) {
                   if (!type) throw Error(formatProdErrorMessage(318));
                   type = workInProgress2.memoizedState;
                   type = null !== type ? type.dehydrated : null;
@@ -7329,7 +7329,7 @@
                 bubbleProperties(workInProgress2);
                 type = false;
               } else
-                type = upgradeHydrationErrorsToRecoverable(), null !== current && null !== current.memoizedState && (current.memoizedState.hydrationErrors = type), type = true;
+                type = upgradeHydrationErrorsToRecoverable(), null !== current2 && null !== current2.memoizedState && (current2.memoizedState.hydrationErrors = type), type = true;
               if (!type) {
                 if (workInProgress2.flags & 256)
                   return popSuspenseHandler(workInProgress2), workInProgress2;
@@ -7341,14 +7341,14 @@
             if (0 !== (workInProgress2.flags & 128))
               return workInProgress2.lanes = renderLanes2, workInProgress2;
             renderLanes2 = null !== newProps;
-            current = null !== current && null !== current.memoizedState;
+            current2 = null !== current2 && null !== current2.memoizedState;
             renderLanes2 && (newProps = workInProgress2.child, type = null, null !== newProps.alternate && null !== newProps.alternate.memoizedState && null !== newProps.alternate.memoizedState.cachePool && (type = newProps.alternate.memoizedState.cachePool.pool), nextResource = null, null !== newProps.memoizedState && null !== newProps.memoizedState.cachePool && (nextResource = newProps.memoizedState.cachePool.pool), nextResource !== type && (newProps.flags |= 2048));
-            renderLanes2 !== current && renderLanes2 && (workInProgress2.child.flags |= 8192);
+            renderLanes2 !== current2 && renderLanes2 && (workInProgress2.child.flags |= 8192);
             scheduleRetryEffect(workInProgress2, workInProgress2.updateQueue);
             bubbleProperties(workInProgress2);
             return null;
           case 4:
-            return popHostContainer(), null === current && listenToAllSupportedEvents(workInProgress2.stateNode.containerInfo), workInProgress2.flags |= 67108864, bubbleProperties(workInProgress2), null;
+            return popHostContainer(), null === current2 && listenToAllSupportedEvents(workInProgress2.stateNode.containerInfo), workInProgress2.flags |= 67108864, bubbleProperties(workInProgress2), null;
           case 10:
             return popProvider(workInProgress2.type), bubbleProperties(workInProgress2), null;
           case 19:
@@ -7360,19 +7360,19 @@
             if (null === nextResource)
               if (type) cutOffTailIfNeeded(newProps, false);
               else {
-                if (0 !== workInProgressRootExitStatus || null !== current && 0 !== (current.flags & 128))
-                  for (current = workInProgress2.child; null !== current; ) {
-                    nextResource = findFirstSuspended(current);
+                if (0 !== workInProgressRootExitStatus || null !== current2 && 0 !== (current2.flags & 128))
+                  for (current2 = workInProgress2.child; null !== current2; ) {
+                    nextResource = findFirstSuspended(current2);
                     if (null !== nextResource) {
                       workInProgress2.flags |= 128;
                       cutOffTailIfNeeded(newProps, false);
-                      current = nextResource.updateQueue;
-                      workInProgress2.updateQueue = current;
-                      scheduleRetryEffect(workInProgress2, current);
+                      current2 = nextResource.updateQueue;
+                      workInProgress2.updateQueue = current2;
+                      scheduleRetryEffect(workInProgress2, current2);
                       workInProgress2.subtreeFlags = 0;
-                      current = renderLanes2;
+                      current2 = renderLanes2;
                       for (renderLanes2 = workInProgress2.child; null !== renderLanes2; )
-                        resetWorkInProgress(renderLanes2, current), renderLanes2 = renderLanes2.sibling;
+                        resetWorkInProgress(renderLanes2, current2), renderLanes2 = renderLanes2.sibling;
                       pushSuspenseListContext(
                         workInProgress2,
                         suspenseStackCursor.current & 1 | 2
@@ -7380,23 +7380,23 @@
                       isHydrating && pushTreeFork(workInProgress2, newProps.treeForkCount);
                       return workInProgress2.child;
                     }
-                    current = current.sibling;
+                    current2 = current2.sibling;
                   }
                 null !== newProps.tail && now() > workInProgressRootRenderTargetTime && (workInProgress2.flags |= 128, type = true, cutOffTailIfNeeded(newProps, false), workInProgress2.lanes = 4194304);
               }
             else {
               if (!type)
-                if (current = findFirstSuspended(nextResource), null !== current) {
-                  if (workInProgress2.flags |= 128, type = true, current = current.updateQueue, workInProgress2.updateQueue = current, scheduleRetryEffect(workInProgress2, current), cutOffTailIfNeeded(newProps, true), null === newProps.tail && "collapsed" !== newProps.tailMode && "visible" !== newProps.tailMode && !nextResource.alternate && !isHydrating)
+                if (current2 = findFirstSuspended(nextResource), null !== current2) {
+                  if (workInProgress2.flags |= 128, type = true, current2 = current2.updateQueue, workInProgress2.updateQueue = current2, scheduleRetryEffect(workInProgress2, current2), cutOffTailIfNeeded(newProps, true), null === newProps.tail && "collapsed" !== newProps.tailMode && "visible" !== newProps.tailMode && !nextResource.alternate && !isHydrating)
                     return bubbleProperties(workInProgress2), null;
                 } else
                   2 * now() - newProps.renderingStartTime > workInProgressRootRenderTargetTime && 536870912 !== renderLanes2 && (workInProgress2.flags |= 128, type = true, cutOffTailIfNeeded(newProps, false), workInProgress2.lanes = 4194304);
-              newProps.isBackwards ? (nextResource.sibling = workInProgress2.child, workInProgress2.child = nextResource) : (current = newProps.last, null !== current ? current.sibling = nextResource : workInProgress2.child = nextResource, newProps.last = nextResource);
+              newProps.isBackwards ? (nextResource.sibling = workInProgress2.child, workInProgress2.child = nextResource) : (current2 = newProps.last, null !== current2 ? current2.sibling = nextResource : workInProgress2.child = nextResource, newProps.last = nextResource);
             }
             if (null !== newProps.tail) {
-              current = newProps.tail;
+              current2 = newProps.tail;
               a: {
-                for (renderLanes2 = current; null !== renderLanes2; ) {
+                for (renderLanes2 = current2; null !== renderLanes2; ) {
                   if (null !== renderLanes2.alternate) {
                     renderLanes2 = false;
                     break a;
@@ -7405,23 +7405,23 @@
                 }
                 renderLanes2 = true;
               }
-              newProps.rendering = current;
-              newProps.tail = current.sibling;
+              newProps.rendering = current2;
+              newProps.tail = current2.sibling;
               newProps.renderingStartTime = now();
-              current.sibling = null;
+              current2.sibling = null;
               nextResource = suspenseStackCursor.current;
               nextResource = type ? nextResource & 1 | 2 : nextResource & 1;
               "visible" === newProps.tailMode || "collapsed" === newProps.tailMode || !renderLanes2 || isHydrating ? pushSuspenseListContext(workInProgress2, nextResource) : (renderLanes2 = nextResource, push(suspenseHandlerStackCursor, workInProgress2), push(suspenseStackCursor, renderLanes2), null === shellBoundary && (shellBoundary = workInProgress2));
               isHydrating && pushTreeFork(workInProgress2, newProps.treeForkCount);
-              return current;
+              return current2;
             }
             bubbleProperties(workInProgress2);
             return null;
           case 22:
           case 23:
-            return popSuspenseHandler(workInProgress2), popHiddenContext(), newProps = null !== workInProgress2.memoizedState, null !== current ? null !== current.memoizedState !== newProps && (workInProgress2.flags |= 8192) : newProps && (workInProgress2.flags |= 8192), newProps ? 0 !== (renderLanes2 & 536870912) && 0 === (workInProgress2.flags & 128) && (bubbleProperties(workInProgress2), workInProgress2.subtreeFlags & 6 && (workInProgress2.flags |= 8192)) : bubbleProperties(workInProgress2), renderLanes2 = workInProgress2.updateQueue, null !== renderLanes2 && scheduleRetryEffect(workInProgress2, renderLanes2.retryQueue), renderLanes2 = null, null !== current && null !== current.memoizedState && null !== current.memoizedState.cachePool && (renderLanes2 = current.memoizedState.cachePool.pool), newProps = null, null !== workInProgress2.memoizedState && null !== workInProgress2.memoizedState.cachePool && (newProps = workInProgress2.memoizedState.cachePool.pool), newProps !== renderLanes2 && (workInProgress2.flags |= 2048), null !== current && pop(resumedCache), null;
+            return popSuspenseHandler(workInProgress2), popHiddenContext(), newProps = null !== workInProgress2.memoizedState, null !== current2 ? null !== current2.memoizedState !== newProps && (workInProgress2.flags |= 8192) : newProps && (workInProgress2.flags |= 8192), newProps ? 0 !== (renderLanes2 & 536870912) && 0 === (workInProgress2.flags & 128) && (bubbleProperties(workInProgress2), workInProgress2.subtreeFlags & 6 && (workInProgress2.flags |= 8192)) : bubbleProperties(workInProgress2), renderLanes2 = workInProgress2.updateQueue, null !== renderLanes2 && scheduleRetryEffect(workInProgress2, renderLanes2.retryQueue), renderLanes2 = null, null !== current2 && null !== current2.memoizedState && null !== current2.memoizedState.cachePool && (renderLanes2 = current2.memoizedState.cachePool.pool), newProps = null, null !== workInProgress2.memoizedState && null !== workInProgress2.memoizedState.cachePool && (newProps = workInProgress2.memoizedState.cachePool.pool), newProps !== renderLanes2 && (workInProgress2.flags |= 2048), null !== current2 && pop(resumedCache), null;
           case 24:
-            return renderLanes2 = null, null !== current && (renderLanes2 = current.memoizedState.cache), workInProgress2.memoizedState.cache !== renderLanes2 && (workInProgress2.flags |= 2048), popProvider(CacheContext), bubbleProperties(workInProgress2), null;
+            return renderLanes2 = null, null !== current2 && (renderLanes2 = current2.memoizedState.cache), workInProgress2.memoizedState.cache !== renderLanes2 && (workInProgress2.flags |= 2048), popProvider(CacheContext), bubbleProperties(workInProgress2), null;
           case 25:
             return null;
           case 30:
@@ -7429,13 +7429,13 @@
         }
         throw Error(formatProdErrorMessage(156, workInProgress2.tag));
       }
-      function unwindWork(current, workInProgress2) {
+      function unwindWork(current2, workInProgress2) {
         popTreeContext(workInProgress2);
         switch (workInProgress2.tag) {
           case 1:
-            return current = workInProgress2.flags, current & 65536 ? (workInProgress2.flags = current & -65537 | 128, workInProgress2) : null;
+            return current2 = workInProgress2.flags, current2 & 65536 ? (workInProgress2.flags = current2 & -65537 | 128, workInProgress2) : null;
           case 3:
-            return popProvider(CacheContext), popHostContainer(), current = workInProgress2.flags, 0 !== (current & 65536) && 0 === (current & 128) ? (workInProgress2.flags = current & -65537 | 128, workInProgress2) : null;
+            return popProvider(CacheContext), popHostContainer(), current2 = workInProgress2.flags, 0 !== (current2 & 65536) && 0 === (current2 & 128) ? (workInProgress2.flags = current2 & -65537 | 128, workInProgress2) : null;
           case 26:
           case 27:
           case 5:
@@ -7447,27 +7447,27 @@
                 throw Error(formatProdErrorMessage(340));
               resetHydrationState();
             }
-            current = workInProgress2.flags;
-            return current & 65536 ? (workInProgress2.flags = current & -65537 | 128, workInProgress2) : null;
+            current2 = workInProgress2.flags;
+            return current2 & 65536 ? (workInProgress2.flags = current2 & -65537 | 128, workInProgress2) : null;
           case 13:
             popSuspenseHandler(workInProgress2);
-            current = workInProgress2.memoizedState;
-            if (null !== current && null !== current.dehydrated) {
+            current2 = workInProgress2.memoizedState;
+            if (null !== current2 && null !== current2.dehydrated) {
               if (null === workInProgress2.alternate)
                 throw Error(formatProdErrorMessage(340));
               resetHydrationState();
             }
-            current = workInProgress2.flags;
-            return current & 65536 ? (workInProgress2.flags = current & -65537 | 128, workInProgress2) : null;
+            current2 = workInProgress2.flags;
+            return current2 & 65536 ? (workInProgress2.flags = current2 & -65537 | 128, workInProgress2) : null;
           case 19:
-            return popSuspenseListContext(workInProgress2), current = workInProgress2.flags, current & 65536 ? (workInProgress2.flags = current & -65537 | 128, current = workInProgress2.memoizedState, null !== current && (current.rendering = null, current.tail = null), workInProgress2.flags |= 4, workInProgress2) : null;
+            return popSuspenseListContext(workInProgress2), current2 = workInProgress2.flags, current2 & 65536 ? (workInProgress2.flags = current2 & -65537 | 128, current2 = workInProgress2.memoizedState, null !== current2 && (current2.rendering = null, current2.tail = null), workInProgress2.flags |= 4, workInProgress2) : null;
           case 4:
             return popHostContainer(), null;
           case 10:
             return popProvider(workInProgress2.type), null;
           case 22:
           case 23:
-            return popSuspenseHandler(workInProgress2), popHiddenContext(), null !== current && pop(resumedCache), current = workInProgress2.flags, current & 65536 ? (workInProgress2.flags = current & -65537 | 128, workInProgress2) : null;
+            return popSuspenseHandler(workInProgress2), popHiddenContext(), null !== current2 && pop(resumedCache), current2 = workInProgress2.flags, current2 & 65536 ? (workInProgress2.flags = current2 & -65537 | 128, workInProgress2) : null;
           case 24:
             return popProvider(CacheContext), null;
           case 25:
@@ -7476,7 +7476,7 @@
             return null;
         }
       }
-      function unwindInterruptedWork(current, interruptedWork) {
+      function unwindInterruptedWork(current2, interruptedWork) {
         popTreeContext(interruptedWork);
         switch (interruptedWork.tag) {
           case 3:
@@ -7507,7 +7507,7 @@
           case 23:
             popSuspenseHandler(interruptedWork);
             popHiddenContext();
-            null !== current && pop(resumedCache);
+            null !== current2 && pop(resumedCache);
             break;
           case 24:
             popProvider(CacheContext);
@@ -7575,74 +7575,74 @@
           }
         }
       }
-      function safelyCallComponentWillUnmount(current, nearestMountedAncestor, instance) {
+      function safelyCallComponentWillUnmount(current2, nearestMountedAncestor, instance) {
         instance.props = resolveClassComponentProps(
-          current.type,
-          current.memoizedProps
+          current2.type,
+          current2.memoizedProps
         );
-        instance.state = current.memoizedState;
+        instance.state = current2.memoizedState;
         try {
           instance.componentWillUnmount();
         } catch (error2) {
-          captureCommitPhaseError(current, nearestMountedAncestor, error2);
+          captureCommitPhaseError(current2, nearestMountedAncestor, error2);
         }
       }
-      function safelyAttachRef(current, nearestMountedAncestor) {
+      function safelyAttachRef(current2, nearestMountedAncestor) {
         try {
-          var ref = current.ref;
+          var ref = current2.ref;
           if (null !== ref) {
-            switch (current.tag) {
+            switch (current2.tag) {
               case 26:
               case 27:
               case 5:
-                var instanceToUse = current.stateNode;
+                var instanceToUse = current2.stateNode;
                 break;
               case 30:
-                var instance = current.stateNode, name = getViewTransitionName(current.memoizedProps, instance);
+                var instance = current2.stateNode, name = getViewTransitionName(current2.memoizedProps, instance);
                 if (null === instance.ref || instance.ref.name !== name)
                   instance.ref = createViewTransitionInstance(name);
                 instanceToUse = instance.ref;
                 break;
               case 7:
-                if (null === current.stateNode) {
-                  var fragmentInstance = new FragmentInstance(current);
+                if (null === current2.stateNode) {
+                  var fragmentInstance = new FragmentInstance(current2);
                   traverseVisibleInstancesAndTextInstances(
-                    current.child,
+                    current2.child,
                     false,
                     addFragmentHandleToFiber,
                     fragmentInstance,
                     void 0,
                     void 0
                   );
-                  current.stateNode = fragmentInstance;
+                  current2.stateNode = fragmentInstance;
                 }
-                instanceToUse = current.stateNode;
+                instanceToUse = current2.stateNode;
                 break;
               default:
-                instanceToUse = current.stateNode;
+                instanceToUse = current2.stateNode;
             }
-            "function" === typeof ref ? current.refCleanup = ref(instanceToUse) : ref.current = instanceToUse;
+            "function" === typeof ref ? current2.refCleanup = ref(instanceToUse) : ref.current = instanceToUse;
           }
         } catch (error2) {
-          captureCommitPhaseError(current, nearestMountedAncestor, error2);
+          captureCommitPhaseError(current2, nearestMountedAncestor, error2);
         }
       }
-      function safelyDetachRef(current, nearestMountedAncestor) {
-        var ref = current.ref, refCleanup = current.refCleanup;
+      function safelyDetachRef(current2, nearestMountedAncestor) {
+        var ref = current2.ref, refCleanup = current2.refCleanup;
         if (null !== ref)
           if ("function" === typeof refCleanup)
             try {
               refCleanup();
             } catch (error2) {
-              captureCommitPhaseError(current, nearestMountedAncestor, error2);
+              captureCommitPhaseError(current2, nearestMountedAncestor, error2);
             } finally {
-              current.refCleanup = null, current = current.alternate, null != current && (current.refCleanup = null);
+              current2.refCleanup = null, current2 = current2.alternate, null != current2 && (current2.refCleanup = null);
             }
           else if ("function" === typeof ref)
             try {
               ref(null);
             } catch (error$148) {
-              captureCommitPhaseError(current, nearestMountedAncestor, error$148);
+              captureCommitPhaseError(current2, nearestMountedAncestor, error$148);
             }
           else ref.current = null;
       }
@@ -8116,17 +8116,17 @@
       }
       function commitBeforeMutationEffects_complete(isViewTransitionEligible$jscomp$0) {
         for (; null !== nextEffect; ) {
-          var fiber = nextEffect, isViewTransitionEligible = isViewTransitionEligible$jscomp$0, current = fiber.alternate, flags = fiber.flags;
+          var fiber = nextEffect, isViewTransitionEligible = isViewTransitionEligible$jscomp$0, current2 = fiber.alternate, flags = fiber.flags;
           switch (fiber.tag) {
             case 0:
             case 11:
             case 15:
               break;
             case 1:
-              if (0 !== (flags & 1024) && null !== current) {
+              if (0 !== (flags & 1024) && null !== current2) {
                 isViewTransitionEligible = void 0;
-                flags = current.memoizedProps;
-                current = current.memoizedState;
+                flags = current2.memoizedProps;
+                current2 = current2.memoizedState;
                 var instance = fiber.stateNode;
                 try {
                   var resolvedPrevProps = resolveClassComponentProps(
@@ -8135,7 +8135,7 @@
                   );
                   isViewTransitionEligible = instance.getSnapshotBeforeUpdate(
                     resolvedPrevProps,
-                    current
+                    current2
                   );
                   instance.__reactInternalSnapshotBeforeUpdate = isViewTransitionEligible;
                 } catch (error2) {
@@ -8145,17 +8145,17 @@
               break;
             case 3:
               if (0 !== (flags & 1024)) {
-                if (current = fiber.stateNode.containerInfo, isViewTransitionEligible = current.nodeType, 9 === isViewTransitionEligible)
-                  clearContainerSparingly(current);
+                if (current2 = fiber.stateNode.containerInfo, isViewTransitionEligible = current2.nodeType, 9 === isViewTransitionEligible)
+                  clearContainerSparingly(current2);
                 else if (1 === isViewTransitionEligible)
-                  switch (current.nodeName) {
+                  switch (current2.nodeName) {
                     case "HEAD":
                     case "HTML":
                     case "BODY":
-                      clearContainerSparingly(current);
+                      clearContainerSparingly(current2);
                       break;
                     default:
-                      current.textContent = "";
+                      current2.textContent = "";
                   }
               }
               break;
@@ -8167,30 +8167,30 @@
             case 17:
               break;
             case 30:
-              isViewTransitionEligible && null !== current && (isViewTransitionEligible = getViewTransitionName(
-                current.memoizedProps,
-                current.stateNode
+              isViewTransitionEligible && null !== current2 && (isViewTransitionEligible = getViewTransitionName(
+                current2.memoizedProps,
+                current2.stateNode
               ), flags = fiber.memoizedProps, flags = getViewTransitionClassName(flags.default, flags.update), "none" !== flags && applyViewTransitionToHostInstances(
-                current,
+                current2,
                 isViewTransitionEligible,
                 flags,
-                current.memoizedState = [],
+                current2.memoizedState = [],
                 true
               ));
               break;
             default:
               if (0 !== (flags & 1024)) throw Error(formatProdErrorMessage(163));
           }
-          current = fiber.sibling;
-          if (null !== current) {
-            current.return = fiber.return;
-            nextEffect = current;
+          current2 = fiber.sibling;
+          if (null !== current2) {
+            current2.return = fiber.return;
+            nextEffect = current2;
             break;
           }
           nextEffect = fiber.return;
         }
       }
-      function commitLayoutEffectOnFiber(finishedRoot, current, finishedWork) {
+      function commitLayoutEffectOnFiber(finishedRoot, current2, finishedWork) {
         var flags = finishedWork.flags;
         switch (finishedWork.tag) {
           case 0:
@@ -8202,7 +8202,7 @@
           case 1:
             recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
             if (flags & 4)
-              if (finishedRoot = finishedWork.stateNode, null === current)
+              if (finishedRoot = finishedWork.stateNode, null === current2)
                 try {
                   finishedRoot.componentDidMount();
                 } catch (error2) {
@@ -8211,13 +8211,13 @@
               else {
                 var prevProps = resolveClassComponentProps(
                   finishedWork.type,
-                  current.memoizedProps
+                  current2.memoizedProps
                 );
-                current = current.memoizedState;
+                current2 = current2.memoizedState;
                 try {
                   finishedRoot.componentDidUpdate(
                     prevProps,
-                    current,
+                    current2,
                     finishedRoot.__reactInternalSnapshotBeforeUpdate
                   );
                 } catch (error$146) {
@@ -8234,29 +8234,29 @@
           case 3:
             recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
             if (flags & 64 && (finishedRoot = finishedWork.updateQueue, null !== finishedRoot)) {
-              current = null;
+              current2 = null;
               if (null !== finishedWork.child)
                 switch (finishedWork.child.tag) {
                   case 27:
                   case 5:
-                    current = finishedWork.child.stateNode;
+                    current2 = finishedWork.child.stateNode;
                     break;
                   case 1:
-                    current = finishedWork.child.stateNode;
+                    current2 = finishedWork.child.stateNode;
                 }
               try {
-                commitCallbacks(finishedRoot, current);
+                commitCallbacks(finishedRoot, current2);
               } catch (error2) {
                 captureCommitPhaseError(finishedWork, finishedWork.return, error2);
               }
             }
             break;
           case 27:
-            null === current && flags & 4 && commitHostSingletonAcquisition(finishedWork);
+            null === current2 && flags & 4 && commitHostSingletonAcquisition(finishedWork);
           case 26:
           case 5:
             recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
-            null === current && flags & 4 && commitHostMount(finishedWork);
+            null === current2 && flags & 4 && commitHostMount(finishedWork);
             flags & 512 && safelyAttachRef(finishedWork, finishedWork.return);
             break;
           case 12:
@@ -8277,8 +8277,8 @@
           case 22:
             flags = null !== finishedWork.memoizedState || offscreenSubtreeIsHidden;
             if (!flags) {
-              var newOffscreenSubtreeWasHidden = null !== current && null !== current.memoizedState || offscreenSubtreeWasHidden;
-              current = offscreenSubtreeIsHidden;
+              var newOffscreenSubtreeWasHidden = null !== current2 && null !== current2.memoizedState || offscreenSubtreeWasHidden;
+              current2 = offscreenSubtreeIsHidden;
               prevProps = offscreenSubtreeWasHidden;
               offscreenSubtreeIsHidden = flags;
               (offscreenSubtreeWasHidden = newOffscreenSubtreeWasHidden) && !prevProps ? (flags = 2, 0 !== (finishedWork.subtreeFlags & 8772) && (flags |= 1), recursivelyTraverseReappearLayoutEffects(
@@ -8286,7 +8286,7 @@
                 finishedWork,
                 flags
               )) : recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
-              offscreenSubtreeIsHidden = current;
+              offscreenSubtreeIsHidden = current2;
               offscreenSubtreeWasHidden = prevProps;
             }
             break;
@@ -8621,15 +8621,15 @@
       }
       var currentHoistableRoot = null;
       function commitMutationEffectsOnFiber(finishedWork, root3, lanes) {
-        var current = finishedWork.alternate, flags = finishedWork.flags;
+        var current2 = finishedWork.alternate, flags = finishedWork.flags;
         switch (finishedWork.tag) {
           case 0:
           case 11:
           case 14:
           case 15:
-            if (flags & 4 && (current = finishedWork.updateQueue, current = null !== current ? current.events : null, null !== current))
-              for (var ii = 0; ii < current.length; ii++) {
-                var _eventPayloads$ii2 = current[ii];
+            if (flags & 4 && (current2 = finishedWork.updateQueue, current2 = null !== current2 ? current2.events : null, null !== current2))
+              for (var ii = 0; ii < current2.length; ii++) {
+                var _eventPayloads$ii2 = current2[ii];
                 _eventPayloads$ii2.ref.impl = _eventPayloads$ii2.nextImpl;
               }
             recursivelyTraverseMutationEffects(root3, finishedWork, lanes);
@@ -8639,16 +8639,16 @@
           case 1:
             recursivelyTraverseMutationEffects(root3, finishedWork, lanes);
             commitReconciliationEffects(finishedWork);
-            flags & 512 && (offscreenSubtreeWasHidden || null === current || safelyDetachRef(current, current.return));
+            flags & 512 && (offscreenSubtreeWasHidden || null === current2 || safelyDetachRef(current2, current2.return));
             flags & 64 && offscreenSubtreeIsHidden && (finishedWork = finishedWork.updateQueue, null !== finishedWork && (root3 = finishedWork.callbacks, null !== root3 && (lanes = finishedWork.shared.hiddenCallbacks, finishedWork.shared.hiddenCallbacks = null === lanes ? root3 : lanes.concat(root3))));
             break;
           case 26:
             ii = currentHoistableRoot;
             recursivelyTraverseMutationEffects(root3, finishedWork, lanes);
             commitReconciliationEffects(finishedWork);
-            flags & 512 && (offscreenSubtreeWasHidden || null === current || safelyDetachRef(current, current.return));
+            flags & 512 && (offscreenSubtreeWasHidden || null === current2 || safelyDetachRef(current2, current2.return));
             if (flags & 4)
-              if (flags = null !== current ? current.memoizedState : null, lanes = finishedWork.memoizedState, null === current)
+              if (flags = null !== current2 ? current2.memoizedState : null, lanes = finishedWork.memoizedState, null === current2)
                 if (null === lanes)
                   if (null === finishedWork.stateNode)
                     if (offscreenSubtreeIsHidden)
@@ -8665,16 +8665,16 @@
                         flags = ii.ownerDocument || ii;
                         b: switch (root3) {
                           case "title":
-                            current = flags.getElementsByTagName("title")[0];
-                            if (!current || current[internalHoistableMarker] || current[internalInstanceKey] || "http://www.w3.org/2000/svg" === current.namespaceURI || current.hasAttribute("itemprop"))
-                              current = flags.createElement(root3), flags.head.insertBefore(
-                                current,
+                            current2 = flags.getElementsByTagName("title")[0];
+                            if (!current2 || current2[internalHoistableMarker] || current2[internalInstanceKey] || "http://www.w3.org/2000/svg" === current2.namespaceURI || current2.hasAttribute("itemprop"))
+                              current2 = flags.createElement(root3), flags.head.insertBefore(
+                                current2,
                                 flags.querySelector("head > title")
                               );
-                            setInitialProperties(current, root3, lanes);
-                            current[internalInstanceKey] = finishedWork;
-                            markNodeAsHoistable(current);
-                            root3 = current;
+                            setInitialProperties(current2, root3, lanes);
+                            current2[internalInstanceKey] = finishedWork;
+                            markNodeAsHoistable(current2);
+                            root3 = current2;
                             break a;
                           case "link":
                             if (ii = getHydratableHoistableCache(
@@ -8683,14 +8683,14 @@
                               flags
                             ).get(root3 + (lanes.href || ""))) {
                               for (_eventPayloads$ii2 = 0; _eventPayloads$ii2 < ii.length; _eventPayloads$ii2++)
-                                if (current = ii[_eventPayloads$ii2], current.getAttribute("href") === (null == lanes.href || "" === lanes.href ? null : lanes.href) && current.getAttribute("rel") === (null == lanes.rel ? null : lanes.rel) && current.getAttribute("title") === (null == lanes.title ? null : lanes.title) && current.getAttribute("crossorigin") === (null == lanes.crossOrigin ? null : lanes.crossOrigin)) {
+                                if (current2 = ii[_eventPayloads$ii2], current2.getAttribute("href") === (null == lanes.href || "" === lanes.href ? null : lanes.href) && current2.getAttribute("rel") === (null == lanes.rel ? null : lanes.rel) && current2.getAttribute("title") === (null == lanes.title ? null : lanes.title) && current2.getAttribute("crossorigin") === (null == lanes.crossOrigin ? null : lanes.crossOrigin)) {
                                   ii.splice(_eventPayloads$ii2, 1);
                                   break b;
                                 }
                             }
-                            current = flags.createElement(root3);
-                            setInitialProperties(current, root3, lanes);
-                            flags.head.appendChild(current);
+                            current2 = flags.createElement(root3);
+                            setInitialProperties(current2, root3, lanes);
+                            flags.head.appendChild(current2);
                             break;
                           case "meta":
                             if (ii = getHydratableHoistableCache(
@@ -8699,21 +8699,21 @@
                               flags
                             ).get(root3 + (lanes.content || ""))) {
                               for (_eventPayloads$ii2 = 0; _eventPayloads$ii2 < ii.length; _eventPayloads$ii2++)
-                                if (current = ii[_eventPayloads$ii2], current.getAttribute("content") === (null == lanes.content ? null : "" + lanes.content) && current.getAttribute("name") === (null == lanes.name ? null : lanes.name) && current.getAttribute("property") === (null == lanes.property ? null : lanes.property) && current.getAttribute("http-equiv") === (null == lanes.httpEquiv ? null : lanes.httpEquiv) && current.getAttribute("charset") === (null == lanes.charSet ? null : lanes.charSet)) {
+                                if (current2 = ii[_eventPayloads$ii2], current2.getAttribute("content") === (null == lanes.content ? null : "" + lanes.content) && current2.getAttribute("name") === (null == lanes.name ? null : lanes.name) && current2.getAttribute("property") === (null == lanes.property ? null : lanes.property) && current2.getAttribute("http-equiv") === (null == lanes.httpEquiv ? null : lanes.httpEquiv) && current2.getAttribute("charset") === (null == lanes.charSet ? null : lanes.charSet)) {
                                   ii.splice(_eventPayloads$ii2, 1);
                                   break b;
                                 }
                             }
-                            current = flags.createElement(root3);
-                            setInitialProperties(current, root3, lanes);
-                            flags.head.appendChild(current);
+                            current2 = flags.createElement(root3);
+                            setInitialProperties(current2, root3, lanes);
+                            flags.head.appendChild(current2);
                             break;
                           default:
                             throw Error(formatProdErrorMessage(468, root3));
                         }
-                        current[internalInstanceKey] = finishedWork;
-                        markNodeAsHoistable(current);
-                        root3 = current;
+                        current2[internalInstanceKey] = finishedWork;
+                        markNodeAsHoistable(current2);
+                        root3 = current2;
                       }
                       finishedWork.stateNode = root3;
                     }
@@ -8726,20 +8726,20 @@
                     finishedWork.memoizedProps
                   );
               else
-                flags !== lanes ? (null === flags ? (root3 = current.stateNode, null === root3 || offscreenSubtreeWasHidden || root3.parentNode.removeChild(root3)) : flags.count--, null === lanes ? offscreenSubtreeIsHidden || mountHoistable(ii, finishedWork.type, finishedWork.stateNode) : acquireResource(ii, lanes, finishedWork.memoizedProps)) : null === lanes && null !== finishedWork.stateNode && commitHostUpdate(
+                flags !== lanes ? (null === flags ? (root3 = current2.stateNode, null === root3 || offscreenSubtreeWasHidden || root3.parentNode.removeChild(root3)) : flags.count--, null === lanes ? offscreenSubtreeIsHidden || mountHoistable(ii, finishedWork.type, finishedWork.stateNode) : acquireResource(ii, lanes, finishedWork.memoizedProps)) : null === lanes && null !== finishedWork.stateNode && commitHostUpdate(
                   finishedWork,
                   finishedWork.memoizedProps,
-                  current.memoizedProps
+                  current2.memoizedProps
                 );
             break;
           case 27:
             recursivelyTraverseMutationEffects(root3, finishedWork, lanes);
             commitReconciliationEffects(finishedWork);
-            flags & 512 && (offscreenSubtreeWasHidden || null === current || safelyDetachRef(current, current.return));
-            null !== current && flags & 4 && commitHostUpdate(
+            flags & 512 && (offscreenSubtreeWasHidden || null === current2 || safelyDetachRef(current2, current2.return));
+            null !== current2 && flags & 4 && commitHostUpdate(
               finishedWork,
               finishedWork.memoizedProps,
-              current.memoizedProps
+              current2.memoizedProps
             );
             break;
           case 5:
@@ -8748,7 +8748,7 @@
             recursivelyTraverseMutationEffects(root3, finishedWork, lanes);
             offscreenDirectParentIsHidden = ii;
             commitReconciliationEffects(finishedWork);
-            flags & 512 && (offscreenSubtreeWasHidden || null === current || safelyDetachRef(current, current.return));
+            flags & 512 && (offscreenSubtreeWasHidden || null === current2 || safelyDetachRef(current2, current2.return));
             if (finishedWork.flags & 32) {
               root3 = finishedWork.stateNode;
               try {
@@ -8760,7 +8760,7 @@
             flags & 4 && null != finishedWork.stateNode && (root3 = finishedWork.memoizedProps, commitHostUpdate(
               finishedWork,
               root3,
-              null !== current ? current.memoizedProps : root3
+              null !== current2 ? current2.memoizedProps : root3
             ));
             flags & 1024 && (needsFormReset = true);
             break;
@@ -8787,7 +8787,7 @@
             recursivelyTraverseMutationEffects(root3, finishedWork, lanes);
             currentHoistableRoot = ii;
             commitReconciliationEffects(finishedWork);
-            if (flags & 4 && null !== current && current.memoizedState.isDehydrated)
+            if (flags & 4 && null !== current2 && current2.memoizedState.isDehydrated)
               try {
                 retryIfBlockedOn(root3.containerInfo);
               } catch (error2) {
@@ -8799,7 +8799,7 @@
           case 4:
             flags = offscreenDirectParentIsHidden;
             offscreenDirectParentIsHidden = offscreenSubtreeIsHidden;
-            current = pushMutationContext();
+            current2 = pushMutationContext();
             ii = currentHoistableRoot;
             currentHoistableRoot = getHoistableRoot(
               finishedWork.stateNode.containerInfo
@@ -8808,7 +8808,7 @@
             commitReconciliationEffects(finishedWork);
             currentHoistableRoot = ii;
             viewTransitionMutationContext && inUpdateViewTransition && (rootViewTransitionAffected = true);
-            viewTransitionMutationContext = current;
+            viewTransitionMutationContext = current2;
             offscreenDirectParentIsHidden = flags;
             break;
           case 12:
@@ -8823,12 +8823,12 @@
           case 13:
             recursivelyTraverseMutationEffects(root3, finishedWork, lanes);
             commitReconciliationEffects(finishedWork);
-            finishedWork.child.flags & 8192 && null !== finishedWork.memoizedState !== (null !== current && null !== current.memoizedState) && (globalMostRecentFallbackTime = now());
+            finishedWork.child.flags & 8192 && null !== finishedWork.memoizedState !== (null !== current2 && null !== current2.memoizedState) && (globalMostRecentFallbackTime = now());
             flags & 4 && (root3 = finishedWork.updateQueue, null !== root3 && (finishedWork.updateQueue = null, attachSuspenseRetryListeners(finishedWork, root3)));
             break;
           case 22:
             ii = null !== finishedWork.memoizedState;
-            _eventPayloads$ii2 = null !== current && null !== current.memoizedState;
+            _eventPayloads$ii2 = null !== current2 && null !== current2.memoizedState;
             var prevOffscreenSubtreeIsHidden = offscreenSubtreeIsHidden, prevOffscreenSubtreeWasHidden = offscreenSubtreeWasHidden, prevOffscreenDirectParentIsHidden$166 = offscreenDirectParentIsHidden;
             offscreenSubtreeIsHidden = prevOffscreenSubtreeIsHidden || ii;
             offscreenDirectParentIsHidden = prevOffscreenDirectParentIsHidden$166 || ii;
@@ -8838,7 +8838,7 @@
             offscreenDirectParentIsHidden = prevOffscreenDirectParentIsHidden$166;
             offscreenSubtreeIsHidden = prevOffscreenSubtreeIsHidden;
             commitReconciliationEffects(finishedWork);
-            flags & 8192 && (root3 = finishedWork.stateNode, root3._visibility = ii ? root3._visibility & -2 : root3._visibility | 1, !ii || null === current || _eventPayloads$ii2 || offscreenSubtreeIsHidden || offscreenSubtreeWasHidden || (root3 = _eventPayloads$ii2 || offscreenSubtreeWasHidden, lanes = offscreenSubtreeIsHidden, current = offscreenSubtreeWasHidden, offscreenSubtreeIsHidden = ii || offscreenSubtreeIsHidden, offscreenSubtreeWasHidden = root3, recursivelyTraverseDisappearLayoutEffects(finishedWork, 2), offscreenSubtreeIsHidden = lanes, offscreenSubtreeWasHidden = current), !ii && offscreenDirectParentIsHidden || hideOrUnhideAllChildren(finishedWork, ii));
+            flags & 8192 && (root3 = finishedWork.stateNode, root3._visibility = ii ? root3._visibility & -2 : root3._visibility | 1, !ii || null === current2 || _eventPayloads$ii2 || offscreenSubtreeIsHidden || offscreenSubtreeWasHidden || (root3 = _eventPayloads$ii2 || offscreenSubtreeWasHidden, lanes = offscreenSubtreeIsHidden, current2 = offscreenSubtreeWasHidden, offscreenSubtreeIsHidden = ii || offscreenSubtreeIsHidden, offscreenSubtreeWasHidden = root3, recursivelyTraverseDisappearLayoutEffects(finishedWork, 2), offscreenSubtreeIsHidden = lanes, offscreenSubtreeWasHidden = current2), !ii && offscreenDirectParentIsHidden || hideOrUnhideAllChildren(finishedWork, ii));
             flags & 4 && (root3 = finishedWork.updateQueue, null !== root3 && (lanes = root3.retryQueue, null !== lanes && (root3.retryQueue = null, attachSuspenseRetryListeners(finishedWork, lanes))));
             break;
           case 19:
@@ -8847,7 +8847,7 @@
             flags & 4 && (root3 = finishedWork.updateQueue, null !== root3 && (finishedWork.updateQueue = null, attachSuspenseRetryListeners(finishedWork, root3)));
             break;
           case 30:
-            flags & 512 && (offscreenSubtreeWasHidden || null === current || safelyDetachRef(current, current.return));
+            flags & 512 && (offscreenSubtreeWasHidden || null === current2 || safelyDetachRef(current2, current2.return));
             flags = pushMutationContext();
             ii = inUpdateViewTransition;
             _eventPayloads$ii2 = (lanes & 335544064) === lanes;
@@ -8858,14 +8858,14 @@
             );
             recursivelyTraverseMutationEffects(root3, finishedWork, lanes);
             commitReconciliationEffects(finishedWork);
-            _eventPayloads$ii2 && null !== current && viewTransitionMutationContext && (finishedWork.flags |= 4);
+            _eventPayloads$ii2 && null !== current2 && viewTransitionMutationContext && (finishedWork.flags |= 4);
             inUpdateViewTransition = ii;
             viewTransitionMutationContext = flags;
             break;
           case 21:
             break;
           case 7:
-            flags & 512 && (offscreenSubtreeWasHidden || null === current || safelyDetachRef(current, current.return)), current && null !== current.stateNode && (current.stateNode._fragmentFiber = finishedWork);
+            flags & 512 && (offscreenSubtreeWasHidden || null === current2 || safelyDetachRef(current2, current2.return)), current2 && null !== current2.stateNode && (current2.stateNode._fragmentFiber = finishedWork);
           default:
             recursivelyTraverseMutationEffects(root3, finishedWork, lanes), commitReconciliationEffects(finishedWork);
         }
@@ -8949,8 +8949,8 @@
         else measureNestedViewTransitions(parentFiber, false);
       }
       function commitAfterMutationEffectsOnFiber(finishedWork, root3) {
-        var current = finishedWork.alternate;
-        if (null === current) commitEnterViewTransitions(finishedWork, false);
+        var current2 = finishedWork.alternate;
+        if (null === current2) commitEnterViewTransitions(finishedWork, false);
         else
           switch (finishedWork.tag) {
             case 3:
@@ -8961,11 +8961,11 @@
                 finishedWork = viewTransitionCancelableChildren;
                 if (null !== finishedWork)
                   for (var i = 0; i < finishedWork.length; i += 3) {
-                    current = finishedWork[i];
+                    current2 = finishedWork[i];
                     var oldName = finishedWork[i + 1];
-                    restoreViewTransitionName(current, finishedWork[i + 2]);
-                    current = current.ownerDocument.documentElement;
-                    null !== current && current.animate(
+                    restoreViewTransitionName(current2, finishedWork[i + 2]);
+                    current2 = current2.ownerDocument.documentElement;
+                    null !== current2 && current2.animate(
                       { opacity: [0, 0], pointerEvents: ["none", "none"] },
                       {
                         duration: 0,
@@ -9006,7 +9006,7 @@
               viewTransitionContextChanged = i;
               break;
             case 22:
-              null === finishedWork.memoizedState && (null !== current.memoizedState ? commitEnterViewTransitions(finishedWork, false) : recursivelyTraverseAfterMutationEffects(root3, finishedWork));
+              null === finishedWork.memoizedState && (null !== current2.memoizedState ? commitEnterViewTransitions(finishedWork, false) : recursivelyTraverseAfterMutationEffects(root3, finishedWork));
               break;
             case 30:
               i = viewTransitionContextChanged;
@@ -9016,11 +9016,11 @@
               viewTransitionContextChanged && (finishedWork.flags |= 4);
               var props = finishedWork.memoizedProps, state = finishedWork.stateNode;
               root3 = getViewTransitionName(props, state);
-              state = getViewTransitionName(current.memoizedProps, state);
+              state = getViewTransitionName(current2.memoizedProps, state);
               var className = getViewTransitionClassName(props.default, props.update);
-              "none" === className ? root3 = false : (props = current.memoizedState, current.memoizedState = null, current = finishedWork.child, viewTransitionHostInstanceIdx = 0, root3 = measureViewTransitionHostInstancesRecursive(
+              "none" === className ? root3 = false : (props = current2.memoizedState, current2.memoizedState = null, current2 = finishedWork.child, viewTransitionHostInstanceIdx = 0, root3 = measureViewTransitionHostInstancesRecursive(
                 finishedWork,
-                current,
+                current2,
                 root3,
                 state,
                 className,
@@ -9122,7 +9122,7 @@
       function recursivelyTraverseReappearLayoutEffects(finishedRoot$jscomp$0, parentFiber, layoutEffectTraversalFlags) {
         layoutEffectTraversalFlags = 0 !== (parentFiber.subtreeFlags & 8772) ? layoutEffectTraversalFlags : layoutEffectTraversalFlags & -2;
         for (parentFiber = parentFiber.child; null !== parentFiber; ) {
-          var current = parentFiber.alternate, finishedRoot = finishedRoot$jscomp$0, finishedWork = parentFiber, flags = finishedWork.flags, includeWorkInProgressEffects = 0 !== (layoutEffectTraversalFlags & 1);
+          var current2 = parentFiber.alternate, finishedRoot = finishedRoot$jscomp$0, finishedWork = parentFiber, flags = finishedWork.flags, includeWorkInProgressEffects = 0 !== (layoutEffectTraversalFlags & 1);
           switch (finishedWork.tag) {
             case 0:
             case 11:
@@ -9140,25 +9140,25 @@
                 finishedWork,
                 layoutEffectTraversalFlags
               );
-              current = finishedWork;
-              finishedRoot = current.stateNode;
+              current2 = finishedWork;
+              finishedRoot = current2.stateNode;
               if ("function" === typeof finishedRoot.componentDidMount)
                 try {
                   finishedRoot.componentDidMount();
                 } catch (error2) {
-                  captureCommitPhaseError(current, current.return, error2);
+                  captureCommitPhaseError(current2, current2.return, error2);
                 }
-              current = finishedWork;
-              finishedRoot = current.updateQueue;
+              current2 = finishedWork;
+              finishedRoot = current2.updateQueue;
               if (null !== finishedRoot) {
-                var instance = current.stateNode;
+                var instance = current2.stateNode;
                 try {
                   var hiddenCallbacks = finishedRoot.shared.hiddenCallbacks;
                   if (null !== hiddenCallbacks)
                     for (finishedRoot.shared.hiddenCallbacks = null, finishedRoot = 0; finishedRoot < hiddenCallbacks.length; finishedRoot++)
                       callCallback(hiddenCallbacks[finishedRoot], instance);
                 } catch (error2) {
-                  captureCommitPhaseError(current, current.return, error2);
+                  captureCommitPhaseError(current2, current2.return, error2);
                 }
               }
               includeWorkInProgressEffects && flags & 64 && commitClassCallbacks(finishedWork);
@@ -9173,7 +9173,7 @@
                 finishedWork,
                 layoutEffectTraversalFlags
               );
-              includeWorkInProgressEffects && null === current && flags & 4 && commitHostMount(finishedWork);
+              includeWorkInProgressEffects && null === current2 && flags & 4 && commitHostMount(finishedWork);
               safelyAttachRef(finishedWork, finishedWork.return);
               break;
             case 6:
@@ -9191,7 +9191,7 @@
                 finishedWork,
                 layoutEffectTraversalFlags
               );
-              includeWorkInProgressEffects && null === current && flags & 4 && commitHostMount(finishedWork);
+              includeWorkInProgressEffects && null === current2 && flags & 4 && commitHostMount(finishedWork);
               safelyAttachRef(finishedWork, finishedWork.return);
               break;
             case 12:
@@ -9245,18 +9245,18 @@
           parentFiber = parentFiber.sibling;
         }
       }
-      function commitOffscreenPassiveMountEffects(current, finishedWork) {
+      function commitOffscreenPassiveMountEffects(current2, finishedWork) {
         var previousCache = null;
-        null !== current && null !== current.memoizedState && null !== current.memoizedState.cachePool && (previousCache = current.memoizedState.cachePool.pool);
-        current = null;
-        null !== finishedWork.memoizedState && null !== finishedWork.memoizedState.cachePool && (current = finishedWork.memoizedState.cachePool.pool);
-        current !== previousCache && (null != current && current.refCount++, null != previousCache && releaseCache(previousCache));
+        null !== current2 && null !== current2.memoizedState && null !== current2.memoizedState.cachePool && (previousCache = current2.memoizedState.cachePool.pool);
+        current2 = null;
+        null !== finishedWork.memoizedState && null !== finishedWork.memoizedState.cachePool && (current2 = finishedWork.memoizedState.cachePool.pool);
+        current2 !== previousCache && (null != current2 && current2.refCount++, null != previousCache && releaseCache(previousCache));
       }
-      function commitCachePassiveMountEffect(current, finishedWork) {
-        current = null;
-        null !== finishedWork.alternate && (current = finishedWork.alternate.memoizedState.cache);
+      function commitCachePassiveMountEffect(current2, finishedWork) {
+        current2 = null;
+        null !== finishedWork.alternate && (current2 = finishedWork.alternate.memoizedState.cache);
         finishedWork = finishedWork.memoizedState.cache;
-        finishedWork !== current && (finishedWork.refCount++, null != current && releaseCache(current));
+        finishedWork !== current2 && (finishedWork.refCount++, null != current2 && releaseCache(current2));
       }
       function recursivelyTraversePassiveMountEffects(root3, parentFiber, committedLanes, committedTransitions) {
         var isViewTransitionEligible = (committedLanes & 335544064) === committedLanes;
@@ -10245,12 +10245,12 @@
       }
       function replaySuspendedUnitOfWork(unitOfWork) {
         var next = unitOfWork;
-        var current = next.alternate;
+        var current2 = next.alternate;
         switch (next.tag) {
           case 15:
           case 0:
             next = replayFunctionComponent(
-              current,
+              current2,
               next,
               next.pendingProps,
               next.type,
@@ -10260,7 +10260,7 @@
             break;
           case 11:
             next = replayFunctionComponent(
-              current,
+              current2,
               next,
               next.pendingProps,
               next.type.render,
@@ -10273,7 +10273,7 @@
             var fiber = next;
             fiber === hydrationParentFiber && (isHydrating ? (popToNextHostParent(fiber), 5 === fiber.tag && null != fiber.stateNode && (nextHydratableInstance = fiber.stateNode)) : (popToNextHostParent(fiber), isHydrating = true));
           default:
-            unwindInterruptedWork(current, next), next = workInProgress = resetWorkInProgress(next, entangledRenderLanes), next = beginWork(current, next, entangledRenderLanes);
+            unwindInterruptedWork(current2, next), next = workInProgress = resetWorkInProgress(next, entangledRenderLanes), next = beginWork(current2, next, entangledRenderLanes);
         }
         unitOfWork.memoizedProps = unitOfWork.pendingProps;
         null === next ? completeUnitOfWork(unitOfWork) : workInProgress = next;
@@ -12235,7 +12235,7 @@
       }
       function estimateBandwidth() {
         if ("function" === typeof performance.getEntriesByType) {
-          for (var count2 = 0, bits = 0, resourceEntries = performance.getEntriesByType("resource"), i = 0; i < resourceEntries.length; i++) {
+          for (var count = 0, bits = 0, resourceEntries = performance.getEntriesByType("resource"), i = 0; i < resourceEntries.length; i++) {
             var entry = resourceEntries[i], transferSize = entry.transferSize, initiatorType = entry.initiatorType, duration = entry.duration;
             if (transferSize && duration && isLikelyStaticResource(initiatorType)) {
               initiatorType = 0;
@@ -12248,13 +12248,13 @@
               }
               --i;
               bits += 8 * (transferSize + initiatorType) / (entry.duration / 1e3);
-              count2++;
-              if (10 < count2) break;
+              count++;
+              if (10 < count) break;
             }
           }
-          if (0 < count2) return bits / count2 / 1e6;
+          if (0 < count) return bits / count / 1e6;
         }
-        return navigator.connection && (count2 = navigator.connection.downlink, "number" === typeof count2) ? count2 : 5;
+        return navigator.connection && (count = navigator.connection.downlink, "number" === typeof count) ? count : 5;
       }
       var eventsEnabled = null;
       var selectionInformation = null;
@@ -14386,8 +14386,8 @@
       ReactDOMHydrationRoot.prototype.render = ReactDOMRoot.prototype.render = function(children) {
         var root3 = this._internalRoot;
         if (null === root3) throw Error(formatProdErrorMessage(409));
-        var current = root3.current, lane = requestUpdateLane();
-        updateContainerImpl(current, lane, children, root3, null, null);
+        var current2 = root3.current, lane = requestUpdateLane();
+        updateContainerImpl(current2, lane, children, root3, null, null);
       };
       ReactDOMHydrationRoot.prototype.unmount = ReactDOMRoot.prototype.unmount = function() {
         var root3 = this._internalRoot;
@@ -14587,6 +14587,735 @@
 
   // src/panel/actions.ts
   var import_react = __toESM(require_react(), 1);
+
+  // src/shared/messages/en-core.ts
+  var enCore = {
+    // the default columns of a new board
+    "default.todo": "Todo",
+    "default.doing": "Doing",
+    "default.review": "Review",
+    "default.done": "Done",
+    // refusals of a command
+    "refuse.cardsFull": "The board is full (at most {max} cards).",
+    "refuse.noSlotInColumn": "That position does not exist in the column.",
+    "refuse.cardThere": "The card is already there.",
+    "refuse.cardBusy": "This card has a run in progress. Dismiss it under Runs in the card first.",
+    "refuse.columnExists": "A column with that name already exists.",
+    "refuse.columnsFull": "The board is full (at most {max} columns).",
+    "refuse.noSlotOnBoard": "That position does not exist on the board.",
+    "refuse.columnThere": "The column is already there.",
+    "refuse.lastColumn": "The last column cannot be deleted.",
+    "refuse.moveIntoDeleted": "The cards cannot be moved into the column being deleted.",
+    "refuse.ruleExists": "This column already has a rule with that name.",
+    "rules.full": "A column holds at most {max} rules.",
+    "refuse.nothingToUpdate": "There is nothing to update.",
+    "refuse.runNotFound": "Run not found.",
+    "refuse.retryState": "Only failed or unknown runs can be retried.",
+    "refuse.retryRuleOff": "The rule is off; turn it on to retry.",
+    "refuse.alreadyRetried": "This run was already retried.",
+    "refuse.alreadyDismissed": "This run is already dismissed.",
+    "refuse.cardNotFound": "Card not found.",
+    "refuse.columnNotFound": "Column not found.",
+    "refuse.ruleNotFound": "Rule not found.",
+    "refuse.queueFull": "Too many queued runs; dismiss some or wait.",
+    "refuse.importRoom": "The board has room for {n} more cards (at most {max}).",
+    // checks of a field; {what} is one of the subjects below
+    "field.object": "{what} must be an object.",
+    "field.notAllowed": "The command has a field that is not allowed.",
+    "field.badId": "{what} is not a valid id.",
+    "field.text": "{what} must be text.",
+    "field.empty": "{what} cannot be empty.",
+    "field.control": "{what} cannot contain control characters or text-direction marks.",
+    "field.tooLong": "{what} is too long (at most {max} characters).",
+    "field.position": "The position must be a whole number, zero or more.",
+    "field.flag": "{what} must be true or false.",
+    "field.webAddress": "{what} must be a web address of at most {max} characters.",
+    "field.httpAddress": "{what} must be an http or https address.",
+    "subject.cardLink": "The card link",
+    "subject.cardLinkName": "The card link name",
+    "subject.column": "The column",
+    "subject.card": "The card",
+    "subject.rule": "The rule",
+    "subject.cardTitle": "The card title",
+    "subject.columnName": "The column name",
+    "subject.ruleName": "The rule name",
+    "subject.agent": "The agent",
+    "subject.prompt": "The prompt",
+    "subject.enabled": "The enabled setting",
+    "subject.nameTemplate": "The name template",
+    "subject.workspace": "The workspace",
+    "subject.project": "The project",
+    "subject.host": "The host",
+    "subject.ruleTarget": "The rule target",
+    "subject.command": "The command",
+    "subject.run": "The run",
+    "subject.description": "The description",
+    "template.onlyTitle": "The name template only supports {title}.",
+    "target.mustBe": "The rule target must run in an existing workspace or a new one.",
+    "command.unknown": "Unknown command.",
+    // worker: the board's notices, reasons and failures
+    "notice.newerVersion": "This board was saved by a newer version of the plugin. Update the plugin to open it; until then it is not shown and nothing is changed.",
+    "notice.recoveredNoCopy": "The saved board was damaged ({reason}) and there was no room to keep a copy. A new board was started.",
+    "notice.recovered": 'The saved board was damaged ({reason}). A copy is kept under "{key}" and a new board was started.',
+    "notice.runsDroppedOne": "A queued run was dropped because its card or column no longer exists.",
+    "notice.runsDroppedMany": "{n} queued runs were dropped because their card or column no longer exists.",
+    "notice.unverifiedRuns": "Orca did not give the full list of its workspaces, so runs that were running keep that state. Dismiss the ones that have ended.",
+    "notice.stopping": "The plugin is shutting down.",
+    "notice.unexpected": "The board hit an unexpected error. Try again.",
+    "store.notLoaded": "The board has not been loaded yet.",
+    "store.appeared": "The saved board could not be read when the plugin started, so nothing was changed. Turn the plugin off and on under Settings \u2192 Plugins to open it.",
+    "store.invalid": "The board was not saved because it is not valid: {reason}",
+    "service.readOnly": "The board is read-only.",
+    "budget.fullAdd": "The board is full. Delete cards or rules you no longer need, then try again.",
+    "budget.fullEdit": "The board is too large to save this change. Delete cards you no longer need, then try again.",
+    "descStore.noRoom": "There is no room left for descriptions. Shorten or delete some, then try again.",
+    "descStore.damaged": "The saved description is damaged.",
+    "descStore.badSeq": "The description save number is not valid.",
+    "storage.failed": "Could not {what}. Try again.",
+    "storage.readBoard": "read the saved board",
+    "storage.keepCopy": "keep a copy of the damaged board",
+    "storage.listKeys": "list the saved keys",
+    "storage.deleteCopy": "delete an old copy",
+    "storage.saveBoard": "save the board",
+    "storage.readDescription": "read the description",
+    "storage.saveDescription": "save the description",
+    "storage.deleteDescription": "delete the description",
+    "storage.deleteOld": "delete an old description",
+    "storage.readOne": "read a description",
+    // worker: runs
+    "run.outcomeUnknown": "The agent finished, but Orca did not say whether it succeeded.",
+    "run.outcome": 'The agent ended with outcome "{outcome}".',
+    "run.workspaceRemoved": "The workspace was removed.",
+    "run.pluginStopped": "The plugin stopped while this run was starting; the agent may or may not have started. Retry if it did not.",
+    "run.terminalGone": "The terminal or workspace of this run no longer exists.",
+    "run.ruleDisabled": "Rule disabled",
+    "run.cardRemoved": "Card removed",
+    "launch.retryLater": "Retry in a moment.",
+    "launch.retryIn": "Retry in {s} s.",
+    "launch.unknown": "Orca did not confirm whether the agent started ({code}). Check Orca, then retry if it did not.",
+    "launch.notPermitted": "Orca did not allow this plugin to start agents. Check the plugin's permissions in Orca, then retry.",
+    "launch.rateLimited": "Orca is limiting how fast the plugin may call it. {retry}",
+    "launch.unknownAgent": 'Orca does not know the agent "{agent}". Fix the agent in the rule, then retry.',
+    "launch.setupScript": "This project's setup script needs a decision in Orca. Create a workspace in that project from Orca once and choose what to do with the script, then retry.",
+    "launch.noWorkspace": "The workspace of this rule no longer exists. Pick another one in the rule, then retry.",
+    "launch.noProject": "The project of this rule no longer exists. Pick another one in the rule, then retry.",
+    "launch.failed": "Orca could not start the agent: {reason}",
+    // worker: GitLab
+    "glab.notFound": "glab was not found. Install the GitLab CLI and sign in with it, then try again.",
+    "glab.timeout": "GitLab did not answer within {s} seconds. Check the connection and try again.",
+    "glab.refused": "GitLab refused the request: {line}",
+    "glab.failed": "glab failed. Try again.",
+    "gitlab.badHost": "The GitLab host is not a valid host name.",
+    "gitlab.needSearch": "Type a search, paste an issue address, or tick \u201COnly issues assigned to me\u201D.",
+    "gitlab.notJson": "GitLab answered with something that is not JSON.",
+    "gitlab.gone": "Those issues are no longer listed. Search again.",
+    "import.noText": "{n} of the cards were added without their text. {reason}"
+    // @end
+  };
+
+  // src/shared/messages/en-panel.ts
+  var enPanel = {
+    // board, columns, cards
+    "board.label": "Board",
+    "board.columns": "Columns",
+    "board.readOnly": "The board is read-only: changes are turned off.",
+    "common.cancel": "Cancel",
+    "limit.columnName": "The column name is too long (at most {max} characters).",
+    "limit.cardTitle": "The card title is too long (at most {max} characters).",
+    "limit.description": "The description is too long (at most {max} characters).",
+    "addColumn.nameLabel": "New column name",
+    "addColumn.placeholder": "Column name",
+    "addColumn.hint": "Enter to add, Esc to cancel",
+    "addColumn.add": "Add column",
+    "menu.rename": "Rename",
+    "menu.moveLeft": "Move left",
+    "menu.moveRight": "Move right",
+    "menu.rules": "Rules\u2026",
+    "menu.deleteColumn": "Delete column\u2026",
+    "menu.firstColumn": "It is the first column.",
+    "menu.lastColumn": "It is the last column.",
+    "menu.keepOneColumn": "A board keeps at least one column.",
+    "menu.columnActions": "{name} column actions",
+    "menu.cardActions": "Actions for {title}",
+    "menu.deleteCard": "Delete card\u2026",
+    "deleteCard.title": "Delete the card?",
+    "deleteCard.body": "Its description and run history go with it.",
+    "deleteCard.queuedOne": "Its queued run is dropped.",
+    "deleteCard.queuedMany": "Its {n} queued runs are dropped.",
+    "deleteCard.confirm": "Delete card",
+    "column.cardsOne": "{n} card",
+    "column.cardsMany": "{n} cards",
+    "column.countOf": "{n} of {total}",
+    "column.shownOf": "{n} of {total} cards shown",
+    "column.nameLabel": "Column name",
+    "column.rulesOf": "Rules of {name}",
+    "column.noCards": "No cards",
+    "column.noMatch": "No cards match",
+    "column.cardsLabel": "{name} cards",
+    "rules.countOne": "{n} rule",
+    "rules.countMany": "{n} rules",
+    "rules.offOne": "{n} off",
+    "rules.offMany": "{n} off",
+    "card.draggable": "draggable card",
+    "card.titleLabel": "Card title",
+    "search.placeholder": "Search cards",
+    "search.clear": "Clear search",
+    "search.import": "Import issues",
+    "search.nothing": "No cards match",
+    "drag.position": "Column {column}, position {position} of {count}.",
+    "drag.positionShown": "Column {column}, position {position} of {count} shown.",
+    "drag.theCard": "The card",
+    "drag.pickedUp": "Picked up {title}. {where}",
+    "drag.dropped": "Dropped {title}. {where}",
+    "drag.cancelled": "Move cancelled. {title} is back. {where}",
+    "drag.gone": "Move cancelled: {title} changed on the board meanwhile.",
+    "drag.readOnly": "The board is read-only, so cards cannot be moved.",
+    "drag.busy": "The last change is still being saved. Try again in a moment.",
+    "drag.instructions": "To move the card, press Space, then the arrow keys. Press Space to drop it or Escape to cancel. F2 renames it, Delete deletes it, Shift+F10 opens its menu, Enter opens its details.",
+    // drawer, description, runs
+    "common.tryAgain": "Try again",
+    "common.retry": "Retry",
+    "common.dismiss": "Dismiss",
+    "drawer.inThisColumn": "The card is in this column.",
+    "drawer.column": "Column",
+    "drawer.columnMenu": "Column: {name}",
+    "drawer.close": "Close card",
+    "drawer.closeTitle": "Close (Escape)",
+    "drawer.runs": "Runs",
+    "desc.saving": "Saving\u2026",
+    "desc.saved": "Saved",
+    "desc.failed": "Could not save",
+    "desc.heading": "Description",
+    "desc.loading": "Loading the description\u2026",
+    "desc.loadFailed": "The description could not be loaded. {reason}",
+    "desc.view": "Description view",
+    "desc.write": "Write",
+    "desc.preview": "Preview",
+    "desc.placeholder": "Notes, steps, links. Markdown works.",
+    "desc.empty": "Nothing written yet.",
+    "desc.previewLabel": "Description preview",
+    "runs.none": "No runs yet.",
+    "runs.retryN": "retry {n}",
+    "run.label.queued": "Queued",
+    "run.label.launching": "Launching",
+    "run.label.running": "Running",
+    "run.label.needs-you": "Needs you",
+    "run.label.done": "Done",
+    "run.label.failed": "Failed",
+    "run.label.unknown": "Unknown",
+    "run.label.dismissed": "Dismissed",
+    "run.help.queued": "Waiting for its turn: a rule runs one card at a time.",
+    "run.help.launching": "Asking Orca to start the agent.",
+    "run.help.running": "The agent was started. This changes when Orca reports on it; if it stays after the agent is done, dismiss it.",
+    "run.help.needs-you": "The agent is blocked or waiting for you.",
+    "run.help.done": "The agent finished and reported success.",
+    "run.help.failed": "The run did not succeed.",
+    "run.help.unknown": "The board cannot tell how this run ended.",
+    "run.help.dismissed": "The board no longer follows this run.",
+    "run.dismiss.queued": "Takes it out of the queue.",
+    "run.dismiss.in-flight": "The board stops following it; the agent keeps going in Orca, and the rule's next queued card can start.",
+    "run.dismiss.finished": "Hides it from the card.",
+    "run.deletedRule": "A deleted rule",
+    "run.deletedColumn": "A deleted column",
+    "run.deletedCard": "A deleted card",
+    "notice.dismissError": "Dismiss error",
+    "notice.dismiss": "Dismiss notice",
+    "notice.label": "Notices",
+    "notice.readOnly": "Read-only: changes are turned off.",
+    "state.loading": "Loading the board\u2026",
+    "state.loadFailed": "The board could not be loaded",
+    "state.newerVersion": "Update the plugin to open this board",
+    "quickAdd.addTo": "Add card to {name}",
+    "quickAdd.add": "Add card",
+    "quickAdd.newIn": "New card in {name}",
+    "quickAdd.hint": "Enter to add, Esc to close",
+    // the panel's own messages
+    "bridge.notInOrca": "The board runs only inside Orca.",
+    "bridge.timeout": "The board did not answer in time.",
+    "bridge.unavailable": "The board could not start. Reopen the panel to try again.",
+    "bridge.generic": "Something went wrong. Try again.",
+    "board.timedOut": "The change may have been made; the board was reloaded.",
+    "board.reloadFailed": "The board could not be reloaded. {reason}",
+    "search.matchNone": "No cards match.",
+    "search.matchOne": "{n} card matches.",
+    "search.matchMany": "{n} cards match.",
+    "desc.notSaved": "The description was not saved. {reason}",
+    "toast.label": "Messages",
+    "toast.dismiss": "Dismiss message",
+    "delColumn.title": "Delete the column \u201C{name}\u201D?",
+    "delColumn.empty": "It has no cards.",
+    "delColumn.holdsOne": "It holds {n} card. Choose what happens to it.",
+    "delColumn.holdsMany": "It holds {n} cards. Choose what happens to them.",
+    "delColumn.confirm": "Delete column",
+    "delColumn.choice": "What happens to the cards",
+    "delColumn.moveOne": "Move the card to",
+    "delColumn.moveMany": "Move the {n} cards to",
+    "delColumn.target": "Column to move the cards to",
+    "delColumn.deleteOne": "Delete the card too",
+    "delColumn.deleteMany": "Delete the {n} cards too",
+    "delColumn.rulesOne": "Its {n} rule goes with it.",
+    "delColumn.rulesMany": "Its {n} rules go with it.",
+    "delColumn.droppedOne": "{n} queued run is dropped.",
+    "delColumn.droppedMany": "{n} queued runs are dropped.",
+    "delColumn.queuesOne": "Moving the cards into {to} queues {n} run of its rules.",
+    "delColumn.queuesMany": "Moving the cards into {to} queues {n} runs of its rules.",
+    // shared buttons
+    "common.close": "Close",
+    "common.save": "Save",
+    "common.delete": "Delete"
+    // @end
+  };
+
+  // src/shared/messages/en-rules.ts
+  var enRules = {
+    // import dialog
+    "import.addedOne": "Added {n} card.",
+    "import.addedMany": "Added {n} cards.",
+    "import.skipped": "{n} already on the board.",
+    "import.title": "Import GitLab issues",
+    "import.description": "Finds open issues with the GitLab CLI (glab). The cards you pick are added at the foot of a column and start none of its rules: move a card to start them.",
+    "import.importN": "Import {n}",
+    "import.import": "Import",
+    "import.host": "GitLab host (optional)",
+    "import.query": "Search, or paste an issue address",
+    "import.mine": "Only issues assigned to me",
+    "import.searching": "Searching\u2026",
+    "import.search": "Search",
+    "import.none": "No open issues found.",
+    "import.found": "Issues found",
+    "import.onBoard": "On the board",
+    "import.truncated": "Only the first 20 are shown. Narrow the search to see others.",
+    "import.column": "Add to column",
+    // rules dialog and list
+    "rules.stale": "This rule was changed elsewhere, so your unsaved edit was dropped. The form shows the rule as it is now.",
+    "rules.intro": "Each rule that is on starts its agent on every card moved into {name}, one card at a time. A rule turned off starts nothing, and its queued runs are skipped.",
+    "rules.add": "Add rule",
+    "rules.edit": "Edit {name}",
+    "rules.newIn": "New rule in {name}",
+    "rules.none": "No rules yet.",
+    "rules.on": "On",
+    "rules.off": "Off",
+    "rules.editNamed": "Edit {name}",
+    "rules.deleteNamed": "Delete {name}",
+    "rules.deleteAsk": "Delete {name}?",
+    "rules.deleteThis": "Delete this rule?",
+    "rules.queuedOne": "Its queued run is dropped.",
+    "rules.queuedMany": "Its {n} queued runs are dropped.",
+    // rule form
+    "ruleForm.workspaceId": "The workspace id",
+    "ruleForm.projectId": "The project id",
+    "ruleForm.loading": "Loading\u2026",
+    "ruleForm.chooseWorkspace": "Choose a workspace",
+    "ruleForm.chooseProject": "Choose a project",
+    "ruleForm.notListed": "{id} (not listed by Orca)",
+    "ruleForm.workspacesFailed": "Orca could not list workspaces; type the id.",
+    "ruleForm.projectsFailed": "Orca could not list git projects; type the id.",
+    "ruleForm.noWorkspaces": "Orca lists no workspaces; type the id.",
+    "ruleForm.noProjects": "Orca lists no git projects; type the id.",
+    "ruleForm.agentHint": "The agent id, as Orca names it.",
+    "ruleForm.agentsFailed": "Orca could not list its agents; type the agent id as Orca names it.",
+    "ruleForm.agentsListed": "Suggested: the agents Orca lists in the focused workspace. Any agent id can be typed.",
+    "ruleForm.listsFailed": "Orca\u2019s workspaces, projects and agents could not be listed: {reason} Type the ids instead.",
+    "ruleForm.name": "Name",
+    "ruleForm.bot": "Bot (optional)",
+    "ruleForm.botHint": "The rule runs in the bot\u2019s own folder, so it works from its own files. Picking a bot sets the agent and the workspace below.",
+    "ruleForm.noBot": "No bot",
+    "ruleForm.agent": "Agent",
+    "ruleForm.prompt": "Prompt",
+    "ruleForm.promptHint": "What the agent should do. The card\u2019s title and description follow it.",
+    "ruleForm.runsIn": "Runs in",
+    "ruleForm.existing": "An existing workspace, in a new terminal",
+    "ruleForm.new": "A new workspace for each card",
+    "ruleForm.workspace": "Workspace",
+    "ruleForm.project": "Project",
+    "ruleForm.host": "Host (optional)",
+    "ruleForm.hostHint": "Where the project is, if Orca has more than one host.",
+    "ruleForm.template": "Workspace name (optional)",
+    "ruleForm.templateHint": "{title} becomes the card\u2019s title.",
+    "ruleForm.on": "On: cards moved into {name} start it",
+    "target.bot": "As the bot {name}",
+    "target.workspace": "In the workspace {name}",
+    "target.project": "In a new workspace of {name}"
+    // @end
+  };
+
+  // src/shared/messages/es-core.ts
+  var esCore = {
+    // the default columns of a new board
+    "default.todo": "Por hacer",
+    "default.doing": "En progreso",
+    "default.review": "En revisi\xF3n",
+    "default.done": "Hecho",
+    // refusals of a command
+    "refuse.cardsFull": "El tablero est\xE1 lleno (m\xE1ximo {max} tarjetas).",
+    "refuse.noSlotInColumn": "Esa posici\xF3n no existe en la columna.",
+    "refuse.cardThere": "La tarjeta ya est\xE1 ah\xED.",
+    "refuse.cardBusy": "Esta tarjeta tiene una ejecuci\xF3n en curso. Desc\xE1rtala antes en Ejecuciones, dentro de la tarjeta.",
+    "refuse.columnExists": "Ya existe una columna con ese nombre.",
+    "refuse.columnsFull": "El tablero est\xE1 lleno (m\xE1ximo {max} columnas).",
+    "refuse.noSlotOnBoard": "Esa posici\xF3n no existe en el tablero.",
+    "refuse.columnThere": "La columna ya est\xE1 ah\xED.",
+    "refuse.lastColumn": "No se puede eliminar la \xFAltima columna.",
+    "refuse.moveIntoDeleted": "Las tarjetas no se pueden mover a la columna que se est\xE1 eliminando.",
+    "refuse.ruleExists": "Esta columna ya tiene una regla con ese nombre.",
+    "rules.full": "Una columna admite como m\xE1ximo {max} reglas.",
+    "refuse.nothingToUpdate": "No hay nada que actualizar.",
+    "refuse.runNotFound": "No se encontr\xF3 la ejecuci\xF3n.",
+    "refuse.retryState": "Solo se pueden reintentar las ejecuciones fallidas o desconocidas.",
+    "refuse.retryRuleOff": "La regla est\xE1 desactivada; act\xEDvala para reintentar.",
+    "refuse.alreadyRetried": "Esta ejecuci\xF3n ya se reintent\xF3.",
+    "refuse.alreadyDismissed": "Esta ejecuci\xF3n ya est\xE1 descartada.",
+    "refuse.cardNotFound": "No se encontr\xF3 la tarjeta.",
+    "refuse.columnNotFound": "No se encontr\xF3 la columna.",
+    "refuse.ruleNotFound": "No se encontr\xF3 la regla.",
+    "refuse.queueFull": "Hay demasiadas ejecuciones en cola; descarta algunas o espera.",
+    "refuse.importRoom": "El tablero tiene sitio para {n} tarjetas m\xE1s (m\xE1ximo {max}).",
+    // checks of a field; {what} is one of the subjects below
+    "field.object": "{what} debe ser un objeto.",
+    "field.notAllowed": "El comando tiene un campo que no est\xE1 permitido.",
+    "field.badId": "{what} no tiene un id v\xE1lido.",
+    "field.text": "{what} debe ser texto.",
+    "field.empty": "{what} no puede quedar en blanco.",
+    "field.control": "{what} no admite caracteres de control ni marcas de direcci\xF3n del texto.",
+    "field.tooLong": "{what} supera el m\xE1ximo de {max} caracteres.",
+    "field.position": "La posici\xF3n debe ser un n\xFAmero entero, cero o m\xE1s.",
+    "field.flag": "{what} solo admite verdadero o falso.",
+    "field.webAddress": "{what} debe ser una direcci\xF3n web de {max} caracteres como m\xE1ximo.",
+    "field.httpAddress": "{what} debe ser una direcci\xF3n http o https.",
+    "subject.cardLink": "El enlace de la tarjeta",
+    "subject.cardLinkName": "El nombre del enlace de la tarjeta",
+    "subject.column": "La columna",
+    "subject.card": "La tarjeta",
+    "subject.rule": "La regla",
+    "subject.cardTitle": "El t\xEDtulo de la tarjeta",
+    "subject.columnName": "El nombre de la columna",
+    "subject.ruleName": "El nombre de la regla",
+    "subject.agent": "El agente",
+    "subject.prompt": "El prompt",
+    "subject.enabled": "El ajuste de activaci\xF3n",
+    "subject.nameTemplate": "La plantilla del nombre",
+    "subject.workspace": "El workspace",
+    "subject.project": "El proyecto",
+    "subject.host": "El servidor",
+    "subject.ruleTarget": "El destino de la regla",
+    "subject.command": "El comando",
+    "subject.run": "La ejecuci\xF3n",
+    "subject.description": "La descripci\xF3n",
+    "template.onlyTitle": "La plantilla del nombre solo admite {title}.",
+    "target.mustBe": "El destino de la regla debe ser un workspace existente o uno nuevo.",
+    "command.unknown": "Comando desconocido.",
+    // worker: the board's notices, reasons and failures
+    "notice.newerVersion": "Este tablero lo guard\xF3 una versi\xF3n m\xE1s reciente del plugin. Actualiza el plugin para abrirlo; hasta entonces no se muestra y no se cambia nada.",
+    "notice.recoveredNoCopy": "El tablero guardado estaba da\xF1ado ({reason}) y no hab\xEDa sitio para conservar una copia. Se empez\xF3 un tablero nuevo.",
+    "notice.recovered": "El tablero guardado estaba da\xF1ado ({reason}). Se conserva una copia en \xAB{key}\xBB y se empez\xF3 un tablero nuevo.",
+    "notice.runsDroppedOne": "Se descart\xF3 una ejecuci\xF3n en cola porque su tarjeta o columna ya no existe.",
+    "notice.runsDroppedMany": "Se descartaron {n} ejecuciones en cola porque su tarjeta o columna ya no existe.",
+    "notice.unverifiedRuns": "Orca no dio la lista completa de sus workspaces, as\xED que las ejecuciones que estaban en curso conservan ese estado. Descarta las que ya hayan terminado.",
+    "notice.stopping": "El plugin se est\xE1 cerrando.",
+    "notice.unexpected": "El tablero tuvo un error inesperado. Int\xE9ntalo de nuevo.",
+    "store.notLoaded": "El tablero a\xFAn no se ha cargado.",
+    "store.appeared": "No se pudo leer el tablero guardado cuando arranc\xF3 el plugin, as\xED que no se cambi\xF3 nada. Desactiva y vuelve a activar el plugin en Ajustes \u2192 Plugins para abrirlo.",
+    "store.invalid": "No se guard\xF3 el tablero porque no es v\xE1lido: {reason}",
+    "service.readOnly": "El tablero es de solo lectura.",
+    "budget.fullAdd": "El tablero est\xE1 lleno. Elimina las tarjetas o reglas que ya no necesites y vuelve a intentarlo.",
+    "budget.fullEdit": "El tablero es demasiado grande para guardar este cambio. Elimina las tarjetas que ya no necesites y vuelve a intentarlo.",
+    "descStore.noRoom": "No queda sitio para descripciones. Acorta o elimina alguna y vuelve a intentarlo.",
+    "descStore.damaged": "La descripci\xF3n guardada est\xE1 da\xF1ada.",
+    "descStore.badSeq": "El n\xFAmero de guardado de la descripci\xF3n no es v\xE1lido.",
+    "storage.failed": "No se pudo {what}. Int\xE9ntalo de nuevo.",
+    "storage.readBoard": "leer el tablero guardado",
+    "storage.keepCopy": "conservar una copia del tablero da\xF1ado",
+    "storage.listKeys": "listar las claves guardadas",
+    "storage.deleteCopy": "eliminar una copia antigua",
+    "storage.saveBoard": "guardar el tablero",
+    "storage.readDescription": "leer la descripci\xF3n",
+    "storage.saveDescription": "guardar la descripci\xF3n",
+    "storage.deleteDescription": "eliminar la descripci\xF3n",
+    "storage.deleteOld": "eliminar una descripci\xF3n antigua",
+    "storage.readOne": "leer una descripci\xF3n",
+    // worker: runs
+    "run.outcomeUnknown": "El agente termin\xF3, pero Orca no dijo si tuvo \xE9xito.",
+    "run.outcome": "El agente termin\xF3 con el resultado \xAB{outcome}\xBB.",
+    "run.workspaceRemoved": "Se elimin\xF3 el workspace.",
+    "run.pluginStopped": "El plugin se detuvo mientras se iniciaba esta ejecuci\xF3n; puede que el agente se iniciara o no. Reintenta si no lo hizo.",
+    "run.terminalGone": "La terminal o el workspace de esta ejecuci\xF3n ya no existe.",
+    "run.ruleDisabled": "Regla desactivada",
+    "run.cardRemoved": "Tarjeta eliminada",
+    "launch.retryLater": "Reintenta en un momento.",
+    "launch.retryIn": "Reintenta en {s} s.",
+    "launch.unknown": "Orca no confirm\xF3 si el agente se inici\xF3 ({code}). Comprueba Orca y reintenta si no lo hizo.",
+    "launch.notPermitted": "Orca no permiti\xF3 que este plugin inicie agentes. Revisa los permisos del plugin en Orca y reintenta.",
+    "launch.rateLimited": "Orca est\xE1 limitando cu\xE1ntas peticiones puede hacer el plugin. {retry}",
+    "launch.unknownAgent": "Orca no conoce el agente \xAB{agent}\xBB. Corrige el agente en la regla y reintenta.",
+    "launch.setupScript": "El script de configuraci\xF3n de este proyecto necesita una decisi\xF3n en Orca. Crea una vez un workspace en ese proyecto desde Orca, elige qu\xE9 hacer con el script y reintenta.",
+    "launch.noWorkspace": "El workspace de esta regla ya no existe. Elige otro en la regla y reintenta.",
+    "launch.noProject": "El proyecto de esta regla ya no existe. Elige otro en la regla y reintenta.",
+    "launch.failed": "Orca no pudo iniciar el agente: {reason}",
+    // worker: GitLab
+    "glab.notFound": "No se encontr\xF3 glab. Instala la CLI de GitLab, inicia sesi\xF3n con ella y vuelve a intentarlo.",
+    "glab.timeout": "GitLab no respondi\xF3 en {s} segundos. Comprueba la conexi\xF3n y vuelve a intentarlo.",
+    "glab.refused": "GitLab rechaz\xF3 la petici\xF3n: {line}",
+    "glab.failed": "glab fall\xF3. Int\xE9ntalo de nuevo.",
+    "gitlab.badHost": "El servidor de GitLab no es un nombre de servidor v\xE1lido.",
+    "gitlab.needSearch": "Escribe una b\xFAsqueda, pega la direcci\xF3n de una incidencia o marca \xABSolo incidencias asignadas a m\xED\xBB.",
+    "gitlab.notJson": "GitLab respondi\xF3 con algo que no es JSON.",
+    "gitlab.gone": "Esas incidencias ya no figuran en la lista. Vuelve a buscar.",
+    "import.noText": "{n} de las tarjetas se a\xF1adieron sin su texto. {reason}"
+    // @end
+  };
+
+  // src/shared/messages/es-panel.ts
+  var esPanel = {
+    // board, columns, cards
+    "board.label": "Tablero",
+    "board.columns": "Columnas",
+    "board.readOnly": "El tablero es de solo lectura: los cambios est\xE1n desactivados.",
+    "common.cancel": "Cancelar",
+    "limit.columnName": "El nombre de la columna es demasiado largo (m\xE1ximo {max} caracteres).",
+    "limit.cardTitle": "El t\xEDtulo de la tarjeta es demasiado largo (m\xE1ximo {max} caracteres).",
+    "limit.description": "La descripci\xF3n es demasiado larga (m\xE1ximo {max} caracteres).",
+    "addColumn.nameLabel": "Nombre de la nueva columna",
+    "addColumn.placeholder": "Nombre de la columna",
+    "addColumn.hint": "Intro para a\xF1adir, Esc para cancelar",
+    "addColumn.add": "A\xF1adir columna",
+    "menu.rename": "Cambiar nombre",
+    "menu.moveLeft": "Mover a la izquierda",
+    "menu.moveRight": "Mover a la derecha",
+    "menu.rules": "Reglas\u2026",
+    "menu.deleteColumn": "Eliminar columna\u2026",
+    "menu.firstColumn": "Es la primera columna.",
+    "menu.lastColumn": "Es la \xFAltima columna.",
+    "menu.keepOneColumn": "Un tablero conserva al menos una columna.",
+    "menu.columnActions": "Acciones de la columna {name}",
+    "menu.cardActions": "Acciones de {title}",
+    "menu.deleteCard": "Eliminar tarjeta\u2026",
+    "deleteCard.title": "\xBFEliminar la tarjeta?",
+    "deleteCard.body": "Su descripci\xF3n y su historial de ejecuciones se eliminan con ella.",
+    "deleteCard.queuedOne": "Su ejecuci\xF3n en cola se descarta.",
+    "deleteCard.queuedMany": "Sus {n} ejecuciones en cola se descartan.",
+    "deleteCard.confirm": "Eliminar tarjeta",
+    "column.cardsOne": "{n} tarjeta",
+    "column.cardsMany": "{n} tarjetas",
+    "column.countOf": "{n} de {total}",
+    "column.shownOf": "{n} de {total} tarjetas mostradas",
+    "column.nameLabel": "Nombre de la columna",
+    "column.rulesOf": "Reglas de {name}",
+    "column.noCards": "Sin tarjetas",
+    "column.noMatch": "Ninguna tarjeta coincide",
+    "column.cardsLabel": "Tarjetas de {name}",
+    "rules.countOne": "{n} regla",
+    "rules.countMany": "{n} reglas",
+    "rules.offOne": "{n} desactivada",
+    "rules.offMany": "{n} desactivadas",
+    "card.draggable": "tarjeta arrastrable",
+    "card.titleLabel": "T\xEDtulo de la tarjeta",
+    "search.placeholder": "Buscar tarjetas",
+    "search.clear": "Borrar b\xFAsqueda",
+    "search.import": "Importar incidencias",
+    "search.nothing": "Ninguna tarjeta coincide con",
+    "drag.position": "Columna {column}, posici\xF3n {position} de {count}.",
+    "drag.positionShown": "Columna {column}, posici\xF3n {position} de {count} mostradas.",
+    "drag.theCard": "La tarjeta",
+    "drag.pickedUp": "Has cogido {title}. {where}",
+    "drag.dropped": "Has soltado {title}. {where}",
+    "drag.cancelled": "Movimiento cancelado. {title} vuelve a su sitio. {where}",
+    "drag.gone": "Movimiento cancelado: {title} cambi\xF3 en el tablero mientras tanto.",
+    "drag.readOnly": "El tablero es de solo lectura, as\xED que no se pueden mover las tarjetas.",
+    "drag.busy": "El \xFAltimo cambio a\xFAn se est\xE1 guardando. Int\xE9ntalo de nuevo en un momento.",
+    "drag.instructions": "Para mover la tarjeta, pulsa Espacio y despu\xE9s las flechas. Pulsa Espacio para soltarla o Esc para cancelar. F2 cambia el nombre, Supr la elimina, May\xFAs+F10 abre su men\xFA e Intro abre sus detalles.",
+    // drawer, description, runs
+    "common.tryAgain": "Reintentar",
+    "common.retry": "Reintentar",
+    "common.dismiss": "Descartar",
+    "drawer.inThisColumn": "La tarjeta est\xE1 en esta columna.",
+    "drawer.column": "Columna",
+    "drawer.columnMenu": "Columna: {name}",
+    "drawer.close": "Cerrar tarjeta",
+    "drawer.closeTitle": "Cerrar (Esc)",
+    "drawer.runs": "Ejecuciones",
+    "desc.saving": "Guardando\u2026",
+    "desc.saved": "Guardado",
+    "desc.failed": "No se pudo guardar",
+    "desc.heading": "Descripci\xF3n",
+    "desc.loading": "Cargando la descripci\xF3n\u2026",
+    "desc.loadFailed": "No se pudo cargar la descripci\xF3n. {reason}",
+    "desc.view": "Vista de la descripci\xF3n",
+    "desc.write": "Escribir",
+    "desc.preview": "Vista previa",
+    "desc.placeholder": "Notas, pasos, enlaces. Admite Markdown.",
+    "desc.empty": "Todav\xEDa no hay nada escrito.",
+    "desc.previewLabel": "Vista previa de la descripci\xF3n",
+    "runs.none": "A\xFAn no hay ejecuciones.",
+    "runs.retryN": "reintento {n}",
+    "run.label.queued": "En cola",
+    "run.label.launching": "Iniciando",
+    "run.label.running": "En curso",
+    "run.label.needs-you": "Te necesita",
+    "run.label.done": "Hecha",
+    "run.label.failed": "Fallida",
+    "run.label.unknown": "Desconocida",
+    "run.label.dismissed": "Descartada",
+    "run.help.queued": "Espera su turno: una regla ejecuta una tarjeta cada vez.",
+    "run.help.launching": "Pidiendo a Orca que inicie el agente.",
+    "run.help.running": "Se inici\xF3 el agente. Esto cambia cuando Orca informa de \xE9l; si sigue as\xED cuando el agente ya termin\xF3, desc\xE1rtala.",
+    "run.help.needs-you": "El agente est\xE1 bloqueado o esperando por ti.",
+    "run.help.done": "El agente termin\xF3 e inform\xF3 de que fue bien.",
+    "run.help.failed": "La ejecuci\xF3n no tuvo \xE9xito.",
+    "run.help.unknown": "El tablero no puede saber c\xF3mo termin\xF3 esta ejecuci\xF3n.",
+    "run.help.dismissed": "El tablero ya no sigue esta ejecuci\xF3n.",
+    "run.dismiss.queued": "La saca de la cola.",
+    "run.dismiss.in-flight": "El tablero deja de seguirla; el agente contin\xFAa en Orca y la siguiente tarjeta en cola de la regla puede empezar.",
+    "run.dismiss.finished": "La oculta de la tarjeta.",
+    "run.deletedRule": "Una regla eliminada",
+    "run.deletedColumn": "Una columna eliminada",
+    "run.deletedCard": "Una tarjeta eliminada",
+    "notice.dismissError": "Descartar error",
+    "notice.dismiss": "Descartar aviso",
+    "notice.label": "Avisos",
+    "notice.readOnly": "Solo lectura: los cambios est\xE1n desactivados.",
+    "state.loading": "Cargando el tablero\u2026",
+    "state.loadFailed": "No se pudo cargar el tablero",
+    "state.newerVersion": "Actualiza el plugin para abrir este tablero",
+    "quickAdd.addTo": "A\xF1adir tarjeta a {name}",
+    "quickAdd.add": "A\xF1adir tarjeta",
+    "quickAdd.newIn": "Nueva tarjeta en {name}",
+    "quickAdd.hint": "Intro para a\xF1adir, Esc para cerrar",
+    // the panel's own messages
+    "bridge.notInOrca": "El tablero solo funciona dentro de Orca.",
+    "bridge.timeout": "El tablero no respondi\xF3 a tiempo.",
+    "bridge.unavailable": "No se pudo iniciar el tablero. Vuelve a abrir el panel para reintentarlo.",
+    "bridge.generic": "Algo sali\xF3 mal. Int\xE9ntalo de nuevo.",
+    "board.timedOut": "Puede que el cambio se haya hecho; se recarg\xF3 el tablero.",
+    "board.reloadFailed": "No se pudo recargar el tablero. {reason}",
+    "search.matchNone": "Ninguna tarjeta coincide.",
+    "search.matchOne": "Coincide {n} tarjeta.",
+    "search.matchMany": "Coinciden {n} tarjetas.",
+    "desc.notSaved": "No se guard\xF3 la descripci\xF3n. {reason}",
+    "toast.label": "Mensajes",
+    "toast.dismiss": "Descartar mensaje",
+    "delColumn.title": "\xBFEliminar la columna \xAB{name}\xBB?",
+    "delColumn.empty": "No tiene tarjetas.",
+    "delColumn.holdsOne": "Contiene {n} tarjeta. Elige qu\xE9 pasa con ella.",
+    "delColumn.holdsMany": "Contiene {n} tarjetas. Elige qu\xE9 pasa con ellas.",
+    "delColumn.confirm": "Eliminar columna",
+    "delColumn.choice": "Qu\xE9 pasa con las tarjetas",
+    "delColumn.moveOne": "Mover la tarjeta a",
+    "delColumn.moveMany": "Mover las {n} tarjetas a",
+    "delColumn.target": "Columna a la que mover las tarjetas",
+    "delColumn.deleteOne": "Eliminar tambi\xE9n la tarjeta",
+    "delColumn.deleteMany": "Eliminar tambi\xE9n las {n} tarjetas",
+    "delColumn.rulesOne": "Su {n} regla se elimina con ella.",
+    "delColumn.rulesMany": "Sus {n} reglas se eliminan con ella.",
+    "delColumn.droppedOne": "{n} ejecuci\xF3n en cola se descarta.",
+    "delColumn.droppedMany": "{n} ejecuciones en cola se descartan.",
+    "delColumn.queuesOne": "Mover las tarjetas a {to} pone en cola {n} ejecuci\xF3n de sus reglas.",
+    "delColumn.queuesMany": "Mover las tarjetas a {to} pone en cola {n} ejecuciones de sus reglas.",
+    // shared buttons
+    "common.close": "Cerrar",
+    "common.save": "Guardar",
+    "common.delete": "Eliminar"
+    // @end
+  };
+
+  // src/shared/messages/es-rules.ts
+  var esRules = {
+    // import dialog
+    "import.addedOne": "Se a\xF1adi\xF3 {n} tarjeta.",
+    "import.addedMany": "Se a\xF1adieron {n} tarjetas.",
+    "import.skipped": "{n} ya estaban en el tablero.",
+    "import.title": "Importar incidencias de GitLab",
+    "import.description": "Busca incidencias abiertas con la CLI de GitLab (glab). Las tarjetas que elijas se a\xF1aden al final de una columna y no inician ninguna de sus reglas: mueve una tarjeta para iniciarlas.",
+    "import.importN": "Importar {n}",
+    "import.import": "Importar",
+    "import.host": "Servidor de GitLab (opcional)",
+    "import.query": "Busca o pega la direcci\xF3n de una incidencia",
+    "import.mine": "Solo incidencias asignadas a m\xED",
+    "import.searching": "Buscando\u2026",
+    "import.search": "Buscar",
+    "import.none": "No se encontraron incidencias abiertas.",
+    "import.found": "Incidencias encontradas",
+    "import.onBoard": "Ya en el tablero",
+    "import.truncated": "Solo se muestran las 20 primeras. Acota la b\xFAsqueda para ver otras.",
+    "import.column": "A\xF1adir a la columna",
+    // rules dialog and list
+    "rules.stale": "Esta regla se cambi\xF3 en otro sitio, as\xED que se descart\xF3 tu edici\xF3n sin guardar. El formulario muestra la regla tal como est\xE1 ahora.",
+    "rules.intro": "Cada regla activada inicia su agente con cada tarjeta que se mueve a {name}, una tarjeta cada vez. Una regla desactivada no inicia nada y sus ejecuciones en cola se omiten.",
+    "rules.add": "A\xF1adir regla",
+    "rules.edit": "Editar {name}",
+    "rules.newIn": "Nueva regla en {name}",
+    "rules.none": "Todav\xEDa no hay reglas.",
+    "rules.on": "Activada",
+    "rules.off": "Desactivada",
+    "rules.editNamed": "Editar {name}",
+    "rules.deleteNamed": "Eliminar {name}",
+    "rules.deleteAsk": "\xBFEliminar {name}?",
+    "rules.deleteThis": "\xBFEliminar esta regla?",
+    "rules.queuedOne": "Su ejecuci\xF3n en cola se descarta.",
+    "rules.queuedMany": "Sus {n} ejecuciones en cola se descartan.",
+    // rule form
+    "ruleForm.workspaceId": "El id del workspace",
+    "ruleForm.projectId": "El id del proyecto",
+    "ruleForm.loading": "Cargando\u2026",
+    "ruleForm.chooseWorkspace": "Elige un workspace",
+    "ruleForm.chooseProject": "Elige un proyecto",
+    "ruleForm.notListed": "{id} (Orca no lo lista)",
+    "ruleForm.workspacesFailed": "Orca no pudo listar los workspaces; escribe el id.",
+    "ruleForm.projectsFailed": "Orca no pudo listar los proyectos git; escribe el id.",
+    "ruleForm.noWorkspaces": "Orca no lista ning\xFAn workspace; escribe el id.",
+    "ruleForm.noProjects": "Orca no lista ning\xFAn proyecto git; escribe el id.",
+    "ruleForm.agentHint": "El id del agente, como lo nombra Orca.",
+    "ruleForm.agentsFailed": "Orca no pudo listar sus agentes; escribe el id del agente como lo nombra Orca.",
+    "ruleForm.agentsListed": "Sugeridos: los agentes que Orca lista en el workspace activo. Puedes escribir cualquier id de agente.",
+    "ruleForm.listsFailed": "No se pudieron listar los workspaces, proyectos y agentes de Orca: {reason} Escribe los ids a mano.",
+    "ruleForm.name": "Nombre",
+    "ruleForm.bot": "Bot (opcional)",
+    "ruleForm.botHint": "La regla se ejecuta en la carpeta propia del bot, as\xED que trabaja con sus propios archivos. Elegir un bot fija el agente y el workspace de abajo.",
+    "ruleForm.noBot": "Sin bot",
+    "ruleForm.agent": "Agente",
+    "ruleForm.prompt": "Prompt",
+    "ruleForm.promptHint": "Lo que debe hacer el agente. El t\xEDtulo y la descripci\xF3n de la tarjeta van despu\xE9s.",
+    "ruleForm.runsIn": "Se ejecuta en",
+    "ruleForm.existing": "Un workspace existente, en una terminal nueva",
+    "ruleForm.new": "Un workspace nuevo por cada tarjeta",
+    "ruleForm.workspace": "Workspace",
+    "ruleForm.project": "Proyecto",
+    "ruleForm.host": "Servidor (opcional)",
+    "ruleForm.hostHint": "D\xF3nde est\xE1 el proyecto, si Orca tiene m\xE1s de un servidor.",
+    "ruleForm.template": "Nombre del workspace (opcional)",
+    "ruleForm.templateHint": "{title} se sustituye por el t\xEDtulo de la tarjeta.",
+    "ruleForm.on": "Activada: las tarjetas que se muevan a {name} la inician",
+    "target.bot": "Como el bot {name}",
+    "target.workspace": "En el workspace {name}",
+    "target.project": "En un workspace nuevo de {name}"
+    // @end
+  };
+
+  // src/shared/i18n.ts
+  var en = { ...enCore, ...enPanel, ...enRules };
+  var es = { ...esCore, ...esPanel, ...esRules };
+  var MESSAGES = { en, es };
+  function resolveLang(locale) {
+    return typeof locale === "string" && /^es(?:[-_.@]|$)/i.test(locale.trim()) ? "es" : "en";
+  }
+  var current = "en";
+  function setLang(next) {
+    current = next;
+  }
+  function dateLocale() {
+    return current;
+  }
+  function t(key, vars) {
+    const text2 = MESSAGES[current][key];
+    return vars ? text2.replace(
+      /\{(\w+)\}/g,
+      (match, name) => name in vars ? String(vars[name]) : match
+    ) : text2;
+  }
+  function tn(n, one, other, vars) {
+    return t(n === 1 ? one : other, { n, ...vars });
+  }
+
+  // src/panel/actions.ts
   function useNewMessage(actions) {
     const latest = actions.message;
     const [since, setSince] = (0, import_react.useState)(() => latest?.id ?? 0);
@@ -14595,7 +15324,7 @@
       clear: () => setSince(latest?.id ?? 0)
     };
   }
-  var READ_ONLY_TEXT = "The board is read-only: changes are turned off.";
+  var readOnlyText = () => t("board.readOnly");
   var cardSelector = (cardId2) => `[data-card-id="${CSS.escape(cardId2)}"]`;
   var columnSelector = (columnId2) => `[data-column-id="${CSS.escape(columnId2)}"]`;
   function focusSoon(find2, frames = 5) {
@@ -14727,7 +15456,7 @@
     const length = cleanText(text2).length;
     return { length, max, near: length >= max - COUNTER_MARGIN, over: length > max };
   }
-  var tooLongText = (what, max) => `${what} is too long (at most ${max} characters).`;
+  var tooLongText = (key, max) => t(key, { max });
   var QUICK_ADD_CLOSED = { open: false, draft: "" };
   function quickAddStep(state, event, max) {
     switch (event.type) {
@@ -14762,7 +15491,7 @@
       return end === "blur" ? { kind: "close" } : { kind: "stay" };
     }
     if (text2.length > limit.max) {
-      return { kind: "stay", problem: tooLongText(limit.what, limit.max) };
+      return { kind: "stay", problem: tooLongText(limit.tooLong, limit.max) };
     }
     return { kind: "send", text: text2 };
   }
@@ -14863,9 +15592,9 @@
           {
             className: "field",
             initial: "",
-            label: "New column name",
-            placeholder: "Column name",
-            limit: { what: "The column name", max: LIMITS.columnName },
+            label: t("addColumn.nameLabel"),
+            placeholder: t("addColumn.placeholder"),
+            limit: { tooLong: "limit.columnName", max: LIMITS.columnName },
             onSubmit: (name) => actions.act({ type: "column.add", name }),
             onClose: (refocus) => {
               setAdding(false);
@@ -14876,7 +15605,7 @@
             tell: actions.tell
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "quick-add-hint", children: "Enter to add, Esc to cancel" })
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "quick-add-hint", children: t("addColumn.hint") })
       ] });
     }
     return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "add-column", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
@@ -14885,10 +15614,10 @@
         ref: button,
         type: "button",
         className: "icon-button add-column-button",
-        "aria-label": "Add column",
+        "aria-label": t("addColumn.add"),
         "aria-disabled": actions.readOnly ? "true" : void 0,
-        title: actions.readOnly ? READ_ONLY_TEXT : "Add column",
-        onClick: () => actions.readOnly ? actions.tell(READ_ONLY_TEXT) : setAdding(true),
+        title: actions.readOnly ? readOnlyText() : t("addColumn.add"),
+        onClick: () => actions.readOnly ? actions.tell(readOnlyText()) : setAdding(true),
         children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(PlusIcon, {})
       }
     ) });
@@ -14937,11 +15666,11 @@
   // src/shared/lookup.ts
   var findCard = (data, cardId2) => required(
     data.cards.find((card) => card.id === cardId2),
-    "Card not found."
+    t("refuse.cardNotFound")
   );
   var findColumn = (data, columnId2) => required(
     data.columns.find((column) => column.id === columnId2),
-    "Column not found."
+    t("refuse.columnNotFound")
   );
   function findRule(data, ruleId2) {
     for (const column of data.columns) {
@@ -14950,7 +15679,7 @@
         return { column, rule };
       }
     }
-    return refuse("Rule not found.");
+    return refuse(t("refuse.ruleNotFound"));
   }
   var hasRunInFlight = (data, cardId2) => data.runs.some((run) => run.cardId === cardId2 && isInFlight(run));
   var cardsIn = (cards, columnId2) => cards.filter((card) => card.columnId === columnId2);
@@ -14972,7 +15701,7 @@
   function checkQueueRoom(data, adding) {
     const waiting = data.runs.filter((run) => run.state === "queued").length;
     if (adding > 0 && waiting + adding > LIMITS.queuedRuns) {
-      refuse("Too many queued runs; dismiss some or wait.");
+      refuse(t("refuse.queueFull"));
     }
   }
   function enqueueForMove(data, cardId2, columnId2, ctx) {
@@ -15004,11 +15733,11 @@
       if (isOpen(run)) {
         return true;
       }
-      const count2 = kept.get(run.cardId) ?? 0;
-      if (!cardIds.has(run.cardId) || count2 >= LIMITS.historyPerCard) {
+      const count = kept.get(run.cardId) ?? 0;
+      if (!cardIds.has(run.cardId) || count >= LIMITS.historyPerCard) {
         return false;
       }
-      kept.set(run.cardId, count2 + 1);
+      kept.set(run.cardId, count + 1);
       return true;
     });
     return runs.length === data.runs.length ? data : { ...data, runs: runs.toReversed() };
@@ -15018,7 +15747,7 @@
   function addCard(data, command, ctx) {
     const column = findColumn(data, command.columnId);
     if (data.cards.length >= LIMITS.cards) {
-      refuse(`The board is full (at most ${LIMITS.cards} cards).`);
+      refuse(t("refuse.cardsFull", { max: LIMITS.cards }));
     }
     const card = {
       id: ctx.newId(),
@@ -15044,10 +15773,10 @@
     const siblings = cardsIn(rest, target.id);
     const sameColumn = card.columnId === target.id;
     if (command.toIndex > siblings.length) {
-      refuse("That position does not exist in the column.");
+      refuse(t("refuse.noSlotInColumn"));
     }
     if (sameColumn && command.toIndex === cardsIn(data.cards, target.id).indexOf(card)) {
-      refuse("The card is already there.");
+      refuse(t("refuse.cardThere"));
     }
     const moved = sameColumn ? { ...card, updatedAt: ctx.now } : { ...card, columnId: target.id, moveSeq: card.moveSeq + 1, updatedAt: ctx.now };
     const before = siblings[command.toIndex];
@@ -15058,7 +15787,7 @@
   function deleteCard(data, command) {
     findCard(data, command.cardId);
     if (hasRunInFlight(data, command.cardId)) {
-      refuse("This card has a run in progress. Dismiss it under Runs in the card first.");
+      refuse(t("refuse.cardBusy"));
     }
     const next = { ...data, cards: data.cards.filter((card) => card.id !== command.cardId) };
     return { data: dropQueuedRuns(next, (run) => run.cardId === command.cardId), queued: [] };
@@ -15070,12 +15799,12 @@
       (column) => column.id !== exceptId && column.name.toLowerCase() === name.toLowerCase()
     );
     if (taken) {
-      refuse("A column with that name already exists.");
+      refuse(t("refuse.columnExists"));
     }
   }
   function addColumn(data, command, ctx) {
     if (data.columns.length >= LIMITS.columns) {
-      refuse(`The board is full (at most ${LIMITS.columns} columns).`);
+      refuse(t("refuse.columnsFull", { max: LIMITS.columns }));
     }
     checkNameFree(data, command.name);
     const column = { id: ctx.newId(), name: command.name, rules: [] };
@@ -15092,10 +15821,10 @@
   function moveColumn(data, command) {
     const column = findColumn(data, command.columnId);
     if (command.toIndex >= data.columns.length) {
-      refuse("That position does not exist on the board.");
+      refuse(t("refuse.noSlotOnBoard"));
     }
     if (command.toIndex === data.columns.indexOf(column)) {
-      refuse("The column is already there.");
+      refuse(t("refuse.columnThere"));
     }
     const rest = data.columns.filter((entry) => entry.id !== column.id);
     return { data: { ...data, columns: rest.toSpliced(command.toIndex, 0, column) }, queued: [] };
@@ -15110,11 +15839,11 @@
   function deleteColumn(data, command, ctx) {
     const column = findColumn(data, command.columnId);
     if (data.columns.length === 1) {
-      refuse("The last column cannot be deleted.");
+      refuse(t("refuse.lastColumn"));
     }
     const target = command.moveCardsTo === void 0 ? void 0 : findColumn(data, command.moveCardsTo);
     if (target?.id === column.id) {
-      refuse("The cards cannot be moved into the column being deleted.");
+      refuse(t("refuse.moveIntoDeleted"));
     }
     const ruleIds = new Set(column.rules.map((rule) => rule.id));
     const leaving = cardsIn(data.cards, column.id);
@@ -15155,7 +15884,7 @@
       (rule) => rule.id !== exceptId && rule.name.toLowerCase() === name.toLowerCase()
     );
     if (taken) {
-      refuse("This column already has a rule with that name.");
+      refuse(t("refuse.ruleExists"));
     }
   }
   var replaceColumn = (data, column) => ({
@@ -15165,7 +15894,7 @@
   function addRule(data, command, ctx) {
     const column = findColumn(data, command.columnId);
     if (column.rules.length >= LIMITS.rulesPerColumn) {
-      refuse(`A column holds at most ${LIMITS.rulesPerColumn} rules.`);
+      refuse(t("rules.full", { max: LIMITS.rulesPerColumn }));
     }
     checkNameFree2(column, command.name);
     const rule = {
@@ -15182,7 +15911,7 @@
     const { column, rule } = findRule(data, command.ruleId);
     const changes = [command.name, command.agent, command.prompt, command.target, command.enabled];
     if (changes.every((value) => value === void 0)) {
-      refuse("There is nothing to update.");
+      refuse(t("refuse.nothingToUpdate"));
     }
     if (command.name !== void 0) {
       checkNameFree2(column, command.name, rule.id);
@@ -15208,22 +15937,22 @@
   // src/shared/apply-run.ts
   var findRun = (data, runId) => required(
     data.runs.find((run) => run.id === runId),
-    "Run not found."
+    t("refuse.runNotFound")
   );
   function retryRun(data, command, ctx) {
     const run = findRun(data, command.runId);
     if (run.state !== "failed" && run.state !== "unknown") {
-      refuse("Only failed or unknown runs can be retried.");
+      refuse(t("refuse.retryState"));
     }
     findCard(data, run.cardId);
     if (!findRule(data, run.ruleId).rule.enabled) {
-      refuse("The rule is off; turn it on to retry.");
+      refuse(t("refuse.retryRuleOff"));
     }
     const ofRule = data.runs.filter(
       (entry) => entry.cardId === run.cardId && entry.ruleId === run.ruleId
     );
     if (ofRule.some((entry) => entry.moveSeq === run.moveSeq && entry.attempt > run.attempt)) {
-      refuse("This run was already retried.");
+      refuse(t("refuse.alreadyRetried"));
     }
     const attempt = 1 + Math.max(...ofRule.map((entry) => entry.attempt));
     checkQueueRoom(data, 1);
@@ -15233,7 +15962,7 @@
   function dismissRun(data, command, ctx) {
     const run = findRun(data, command.runId);
     if (run.state === "dismissed") {
-      refuse("This run is already dismissed.");
+      refuse(t("refuse.alreadyDismissed"));
     }
     const runs = data.runs.map(
       (entry) => entry.id === run.id ? { ...entry, state: "dismissed", updatedAt: ctx.now } : entry
@@ -15245,16 +15974,16 @@
   var ENTITY_ID = /^[A-Za-z0-9_-]{1,64}$/;
   var isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
   function record(value, what) {
-    return isRecord(value) ? value : refuse(`${what} must be an object.`);
+    return isRecord(value) ? value : refuse(t("field.object", { what }));
   }
   function onlyKeys(value, allowed) {
     const extra = Object.keys(value).find((key) => value[key] !== void 0 && !allowed.includes(key));
     if (extra !== void 0) {
-      refuse("The command has a field that is not allowed.");
+      refuse(t("field.notAllowed"));
     }
   }
   function entityId(value, what) {
-    return typeof value === "string" && ENTITY_ID.test(value) ? value : refuse(`${what} is not a valid id.`);
+    return typeof value === "string" && ENTITY_ID.test(value) ? value : refuse(t("field.badId", { what }));
   }
   function hasControl(text2, keep = "") {
     for (const char of text2) {
@@ -15266,54 +15995,53 @@
     }
     return false;
   }
-  var CONTROL_REFUSAL = "cannot contain control characters or text-direction marks.";
   function textOf(value, what, max, normalize2, keep = "") {
     if (typeof value !== "string") {
-      return refuse(`${what} must be text.`);
+      return refuse(t("field.text", { what }));
     }
     const text2 = normalize2(value);
     if (!text2) {
-      return refuse(`${what} cannot be empty.`);
+      return refuse(t("field.empty", { what }));
     }
     if (hasControl(text2, keep)) {
-      return refuse(`${what} ${CONTROL_REFUSAL}`);
+      return refuse(t("field.control", { what }));
     }
-    return text2.length > max ? refuse(`${what} is too long (at most ${max} characters).`) : text2;
+    return text2.length > max ? refuse(t("field.tooLong", { what, max })) : text2;
   }
   var oneLine = (value, what, max) => textOf(value, what, max, (text2) => text2.replace(/\s+/g, " ").trim());
   var multiLine = (value, what, max) => textOf(value, what, max, (text2) => text2.trim(), "\n	");
   var externalId = (value, what, max = LIMITS.externalId) => textOf(value, what, max, (raw) => raw.trim());
   var agentId = (value, what) => externalId(value, what, LIMITS.agentId);
   function position(value) {
-    return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : refuse("The position must be a whole number, zero or more.");
+    return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : refuse(t("field.position"));
   }
-  var flag = (value, what) => typeof value === "boolean" ? value : refuse(`${what} must be true or false.`);
+  var flag = (value, what) => typeof value === "boolean" ? value : refuse(t("field.flag", { what }));
   var optional = (value, parse) => value === void 0 ? void 0 : parse(value);
 
   // src/shared/parse-command.ts
   var NAME_TEMPLATE_MAX = 200;
   var OTHER_PLACEHOLDER = /\{(?!title\})[^}]*\}/;
-  var columnId = (value) => entityId(value, "The column");
-  var cardId = (value) => entityId(value, "The card");
-  var ruleId = (value) => entityId(value, "The rule");
-  var cardTitle = (value) => oneLine(value, "The card title", LIMITS.title);
-  var columnName = (value) => oneLine(value, "The column name", LIMITS.columnName);
-  var ruleName = (value) => oneLine(value, "The rule name", LIMITS.ruleName);
-  var agent = (value) => agentId(value, "The agent");
-  var prompt = (value) => multiLine(value, "The prompt", LIMITS.prompt);
-  var enabled = (value) => flag(value, "The enabled setting");
+  var columnId = (value) => entityId(value, t("subject.column"));
+  var cardId = (value) => entityId(value, t("subject.card"));
+  var ruleId = (value) => entityId(value, t("subject.rule"));
+  var cardTitle = (value) => oneLine(value, t("subject.cardTitle"), LIMITS.title);
+  var columnName = (value) => oneLine(value, t("subject.columnName"), LIMITS.columnName);
+  var ruleName = (value) => oneLine(value, t("subject.ruleName"), LIMITS.ruleName);
+  var agent = (value) => agentId(value, t("subject.agent"));
+  var prompt = (value) => multiLine(value, t("subject.prompt"), LIMITS.prompt);
+  var enabled = (value) => flag(value, t("subject.enabled"));
   function nameTemplate(value) {
     if (value === void 0 || value === "") {
       return void 0;
     }
-    const template = oneLine(value, "The name template", NAME_TEMPLATE_MAX);
-    return OTHER_PLACEHOLDER.test(template) ? refuse("The name template only supports {title}.") : template;
+    const template = oneLine(value, t("subject.nameTemplate"), NAME_TEMPLATE_MAX);
+    return OTHER_PLACEHOLDER.test(template) ? refuse(t("template.onlyTitle")) : template;
   }
-  var workspaceId = (value) => externalId(value, "The workspace");
-  var projectId = (value) => externalId(value, "The project");
-  var hostId = (value) => externalId(value, "The host");
+  var workspaceId = (value) => externalId(value, t("subject.workspace"));
+  var projectId = (value) => externalId(value, t("subject.project"));
+  var hostId = (value) => externalId(value, t("subject.host"));
   function ruleTarget(value) {
-    const raw = record(value, "The rule target");
+    const raw = record(value, t("subject.ruleTarget"));
     if (raw.mode === "existing") {
       onlyKeys(raw, ["mode", "workspaceId"]);
       return { mode: "existing", workspaceId: workspaceId(raw.workspaceId) };
@@ -15329,10 +16057,10 @@
         ...template === void 0 ? {} : { nameTemplate: template }
       };
     }
-    return refuse("The rule target must run in an existing workspace or a new one.");
+    return refuse(t("target.mustBe"));
   }
   function parseCommand(input) {
-    const raw = record(input, "The command");
+    const raw = record(input, t("subject.command"));
     switch (raw.type) {
       case "card.add":
         onlyKeys(raw, ["type", "columnId", "title"]);
@@ -15410,12 +16138,12 @@
         return { type: "rule.delete", ruleId: ruleId(raw.ruleId) };
       case "run.retry":
         onlyKeys(raw, ["type", "runId"]);
-        return { type: "run.retry", runId: entityId(raw.runId, "The run") };
+        return { type: "run.retry", runId: entityId(raw.runId, t("subject.run")) };
       case "run.dismiss":
         onlyKeys(raw, ["type", "runId"]);
-        return { type: "run.dismiss", runId: entityId(raw.runId, "The run") };
+        return { type: "run.dismiss", runId: entityId(raw.runId, t("subject.run")) };
       default:
-        return refuse("Unknown command.");
+        return refuse(t("command.unknown"));
     }
   }
 
@@ -15661,7 +16389,7 @@
     const [deleting, setDeleting] = (0, import_react5.useState)();
     const allowed = (cardId2) => {
       if (actions.readOnly) {
-        actions.tell(READ_ONLY_TEXT);
+        actions.tell(readOnlyText());
       }
       return !actions.readOnly && !isPreviewId(cardId2);
     };
@@ -15688,7 +16416,7 @@
       if (key === "menu") {
         target.querySelector(".card-menu")?.click();
         if (actions.readOnly) {
-          actions.tell(READ_ONLY_TEXT);
+          actions.tell(readOnlyText());
         }
       } else if (key === "rename") {
         editing.rename(cardId2);
@@ -15720,22 +16448,21 @@
     return { editing, onCardKey, dialog };
   }
   function DeleteCardDialog(props) {
-    const runs = props.queued === 1 ? "Its queued run is" : `Its ${props.queued} queued runs are`;
     return /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
       Dialog,
       {
-        title: "Delete the card?",
+        title: t("deleteCard.title"),
         description: /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
           /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "dialog-quote", dir: "auto", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { children: props.title }) }),
           /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("p", { children: [
-            "Its description and run history go with it.",
-            props.queued > 0 ? ` ${runs} dropped.` : ""
+            t("deleteCard.body"),
+            props.queued > 0 ? ` ${tn(props.queued, "deleteCard.queuedOne", "deleteCard.queuedMany")}` : ""
           ] })
         ] }),
         onClose: props.onClose,
         actions: /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { type: "button", className: "button", "data-autofocus": "", onClick: props.onClose, children: "Cancel" }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { type: "button", className: "button is-danger", onClick: props.onConfirm, children: "Delete card" })
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { type: "button", className: "button", "data-autofocus": "", onClick: props.onClose, children: t("common.cancel") }),
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { type: "button", className: "button is-danger", onClick: props.onConfirm, children: t("deleteCard.confirm") })
         ] })
       }
     );
@@ -15745,33 +16472,11 @@
   var import_react7 = __toESM(require_react(), 1);
 
   // src/panel/run-view.ts
-  var RUN_LABEL = {
-    queued: "Queued",
-    launching: "Launching",
-    running: "Running",
-    "needs-you": "Needs you",
-    done: "Done",
-    failed: "Failed",
-    unknown: "Unknown",
-    dismissed: "Dismissed"
-  };
-  var RUN_HELP = {
-    queued: "Waiting for its turn: a rule runs one card at a time.",
-    launching: "Asking Orca to start the agent.",
-    running: "The agent was started. This changes when Orca reports on it; if it stays after the agent is done, dismiss it.",
-    "needs-you": "The agent is blocked or waiting for you.",
-    done: "The agent finished and reported success.",
-    failed: "The run did not succeed.",
-    unknown: "The board cannot tell how this run ended.",
-    dismissed: "The board no longer follows this run."
-  };
-  var DISMISS_HELP = {
-    queued: "Takes it out of the queue.",
-    "in-flight": "The board stops following it; the agent keeps going in Orca, and the rule's next queued card can start.",
-    finished: "Hides it from the card."
-  };
-  var ruleNameOf = (board, ruleId2) => board.columns.flatMap((column) => column.rules).find((rule) => rule.id === ruleId2)?.name ?? "A deleted rule";
-  var lineOf = (board, run) => `${ruleNameOf(board, run.ruleId)}: ${RUN_LABEL[run.state]}. ${run.message ?? RUN_HELP[run.state]}`;
+  var runLabel = (state) => t(`run.label.${state}`);
+  var runHelp = (state) => t(`run.help.${state}`);
+  var dismissHelp = (kind) => t(`run.dismiss.${kind}`);
+  var ruleNameOf = (board, ruleId2) => board.columns.flatMap((column) => column.rules).find((rule) => rule.id === ruleId2)?.name ?? t("run.deletedRule");
+  var lineOf = (board, run) => `${ruleNameOf(board, run.ruleId)}: ${runLabel(run.state)}. ${run.message ?? runHelp(run.state)}`;
   function runChip(board, runs, cardId2) {
     const latest = latestRuns(runs, cardId2).filter((run) => run.state !== "dismissed");
     return {
@@ -15798,14 +16503,14 @@
       return void 0;
     }
     if (run.state === "queued") {
-      return DISMISS_HELP.queued;
+      return dismissHelp("queued");
     }
-    return isInFlight(run) ? DISMISS_HELP["in-flight"] : DISMISS_HELP.finished;
+    return dismissHelp(isInFlight(run) ? "in-flight" : "finished");
   };
   var historyOf = (board, cardId2) => board.runs.filter((run) => run.cardId === cardId2).toReversed().map((run) => ({
     run,
     rule: ruleNameOf(board, run.ruleId),
-    column: board.columns.find((column) => column.id === run.columnId)?.name ?? "A deleted column",
+    column: board.columns.find((column) => column.id === run.columnId)?.name ?? t("run.deletedColumn"),
     retry: retryOf(board, run),
     dismiss: dismissOf(run)
   }));
@@ -15816,8 +16521,8 @@
       const state = was.get(run.id);
       return state !== void 0 && state !== run.state && NEWS.includes(run.state);
     }).map((run) => {
-      const title = after.cards.find((card) => card.id === run.cardId)?.title ?? "A deleted card";
-      return `${title}: ${ruleNameOf(after, run.ruleId)}, ${RUN_LABEL[run.state]}.`;
+      const title = after.cards.find((card) => card.id === run.cardId)?.title ?? t("run.deletedCard");
+      return `${title}: ${ruleNameOf(after, run.ruleId)}, ${runLabel(run.state)}.`;
     }).join(" ");
   }
 
@@ -15930,10 +16635,10 @@
     function onKeyDown(event) {
       const entries = itemsIn(menu.current);
       const at = entries.findIndex((entry) => entry === document.activeElement);
-      const count2 = entries.length;
+      const count = entries.length;
       const next = {
-        ArrowDown: entries[(at + 1) % count2],
-        ArrowUp: entries[(at - 1 + count2) % count2],
+        ArrowDown: entries[(at + 1) % count],
+        ArrowUp: entries[(at - 1 + count) % count],
         Home: entries[0],
         End: entries.at(-1)
       };
@@ -15990,7 +16695,7 @@
       card.link ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "card-link", dir: "auto", title: card.link.url, children: card.link.ref }) : null,
       chip.state === "none" ? null : /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "card-meta", title: chip.text, children: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: `run-chip is-${chip.state}`, children: [
         /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: `run-dot run-${chip.state}`, "aria-hidden": "true" }),
-        RUN_LABEL[chip.state]
+        runLabel(chip.state)
       ] }) })
     ] });
   }
@@ -16005,7 +16710,7 @@
         className: carried ? `card is-${carried}` : "card",
         tabIndex: tabStop ? 0 : -1,
         "data-card-id": card.id,
-        "aria-roledescription": describedBy ? "draggable card" : void 0,
+        "aria-roledescription": describedBy ? t("card.draggable") : void 0,
         "aria-describedby": described.length > 0 ? described.join(" ") : void 0,
         children: [
           renaming ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
@@ -16014,8 +16719,8 @@
               multiline: true,
               className: "field card-title-field",
               initial: card.title,
-              label: "Card title",
-              limit: { what: "The card title", max: LIMITS.title },
+              label: t("card.titleLabel"),
+              limit: { tooLong: "limit.cardTitle", max: LIMITS.title },
               onSubmit: (title) => actions.act({ type: "card.rename", cardId: card.id, title }),
               onClose: (refocus) => editing.renamed(card.id, refocus),
               tell: actions.tell
@@ -16025,14 +16730,18 @@
           renaming || actions.readOnly || isPreviewId(card.id) ? null : /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
             Menu,
             {
-              label: `Actions for ${card.title}`,
+              label: t("menu.cardActions", { title: card.title }),
               className: "icon-button card-menu",
               tabIndex: -1,
               items: [
-                { label: "Rename", icon: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(PencilIcon, {}), onSelect: () => editing.rename(card.id) },
+                {
+                  label: t("menu.rename"),
+                  icon: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(PencilIcon, {}),
+                  onSelect: () => editing.rename(card.id)
+                },
                 "separator",
                 {
-                  label: "Delete card\u2026",
+                  label: t("menu.deleteCard"),
                   icon: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(TrashIcon, {}),
                   danger: true,
                   onSelect: () => editing.askDelete(card.id)
@@ -16089,7 +16798,6 @@
 
   // src/panel/delete-column-dialog.tsx
   var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
-  var count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   function DeleteColumnDialog({
     columnId: columnId2,
     actions,
@@ -16110,7 +16818,6 @@
     const queued = choice.cards === "move" ? runsQueuedByMove(board, columnId2, choice.to) : 0;
     const toName = targets.find((target) => target.id === to)?.name ?? "";
     const rules = column.rules.length;
-    const them = cards === 1 ? "it" : "them";
     function confirm() {
       const next = afterRemoval(
         board.columns.map((entry) => entry.id),
@@ -16123,8 +16830,8 @@
     return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
       Dialog,
       {
-        title: `Delete the column \u201C${column.name}\u201D?`,
-        description: cards === 0 ? "It has no cards." : `It holds ${count(cards, "card", "cards")}. Choose what happens to ${them}.`,
+        title: t("delColumn.title", { name: column.name }),
+        description: cards === 0 ? t("delColumn.empty") : tn(cards, "delColumn.holdsOne", "delColumn.holdsMany"),
         onClose,
         actions: /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
           /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
@@ -16134,14 +16841,14 @@
               className: "button",
               "data-autofocus": cards === 0 ? "" : void 0,
               onClick: onClose,
-              children: "Cancel"
+              children: t("common.cancel")
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { type: "button", className: "button is-danger", onClick: confirm, children: "Delete column" })
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { type: "button", className: "button is-danger", onClick: confirm, children: t("delColumn.confirm") })
         ] }),
         children: [
           cards > 0 ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("fieldset", { className: "choices", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("legend", { className: "visually-hidden", children: "What happens to the cards" }),
+            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("legend", { className: "visually-hidden", children: t("delColumn.choice") }),
             /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("label", { className: "choice", children: [
               /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
                 "input",
@@ -16153,17 +16860,13 @@
                   onChange: () => setKeep(true)
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { children: [
-                "Move ",
-                cards === 1 ? "the card" : `the ${cards} cards`,
-                " to"
-              ] })
+              /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { children: tn(cards, "delColumn.moveOne", "delColumn.moveMany") })
             ] }),
             /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
               "select",
               {
                 className: "field choice-select",
-                "aria-label": "Column to move the cards to",
+                "aria-label": t("delColumn.target"),
                 value: to,
                 disabled: !keep,
                 onChange: (event) => setPicked(event.target.value),
@@ -16181,32 +16884,13 @@
                   onChange: () => setKeep(false)
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { children: [
-                "Delete ",
-                cards === 1 ? "the card" : `the ${cards} cards`,
-                " too"
-              ] })
+              /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { children: tn(cards, "delColumn.deleteOne", "delColumn.deleteMany") })
             ] })
           ] }) : null,
           rules > 0 || dropped > 0 || queued > 0 ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("ul", { className: "dialog-notes", children: [
-            rules > 0 ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("li", { children: [
-              "Its ",
-              count(rules, "rule goes", "rules go"),
-              " with it."
-            ] }) : null,
-            dropped > 0 ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("li", { children: [
-              count(dropped, "queued run is", "queued runs are"),
-              " dropped."
-            ] }) : null,
-            queued > 0 ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("li", { children: [
-              "Moving ",
-              them,
-              " into ",
-              toName,
-              " queues ",
-              count(queued, "run", "runs"),
-              " of its rules."
-            ] }) : null
+            rules > 0 ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("li", { children: tn(rules, "delColumn.rulesOne", "delColumn.rulesMany") }) : null,
+            dropped > 0 ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("li", { children: tn(dropped, "delColumn.droppedOne", "delColumn.droppedMany") }) : null,
+            queued > 0 ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("li", { children: tn(queued, "delColumn.queuesOne", "delColumn.queuesMany", { to: toName }) }) : null
           ] }) : null
         ]
       }
@@ -16216,33 +16900,33 @@
   // src/panel/column-menu.tsx
   var import_jsx_runtime9 = __toESM(require_jsx_runtime(), 1);
   var menuButtonOf = (columnId2) => document.querySelector(`${columnSelector(columnId2)} .column-menu`);
-  function ColumnMenu({ column, index, count: count2, actions, onRename, onOpenRules }) {
+  function ColumnMenu({ column, index, count, actions, onRename, onOpenRules }) {
     const [deleting, setDeleting] = (0, import_react9.useState)(false);
     const move = (toIndex) => {
       void actions.act({ type: "column.move", columnId: column.id, toIndex });
       focusSoon(() => menuButtonOf(column.id));
     };
     const items = [
-      { label: "Rename", icon: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(PencilIcon, {}), onSelect: onRename },
+      { label: t("menu.rename"), icon: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(PencilIcon, {}), onSelect: onRename },
       {
-        label: "Move left",
+        label: t("menu.moveLeft"),
         icon: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(ArrowLeftIcon, {}),
-        off: index === 0 ? "It is the first column." : void 0,
+        off: index === 0 ? t("menu.firstColumn") : void 0,
         onSelect: () => move(index - 1)
       },
       {
-        label: "Move right",
+        label: t("menu.moveRight"),
         icon: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(ArrowRightIcon, {}),
-        off: index === count2 - 1 ? "It is the last column." : void 0,
+        off: index === count - 1 ? t("menu.lastColumn") : void 0,
         onSelect: () => move(index + 1)
       },
-      ...onOpenRules ? [{ label: "Rules\u2026", icon: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(BoltIcon, {}), onSelect: () => onOpenRules(column.id) }] : [],
+      ...onOpenRules ? [{ label: t("menu.rules"), icon: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(BoltIcon, {}), onSelect: () => onOpenRules(column.id) }] : [],
       "separator",
       {
-        label: "Delete column\u2026",
+        label: t("menu.deleteColumn"),
         icon: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(TrashIcon, {}),
         danger: true,
-        off: count2 === 1 ? "A board keeps at least one column." : void 0,
+        off: count === 1 ? t("menu.keepOneColumn") : void 0,
         onSelect: () => setDeleting(true)
       }
     ];
@@ -16250,10 +16934,10 @@
       /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
         Menu,
         {
-          label: `${column.name} column actions`,
+          label: t("menu.columnActions", { name: column.name }),
           className: "icon-button column-menu",
           items,
-          locked: actions.readOnly ? { reason: READ_ONLY_TEXT, tell: actions.tell } : void 0,
+          locked: actions.readOnly ? { reason: readOnlyText(), tell: actions.tell } : void 0,
           children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(MoreIcon, {})
         }
       ),
@@ -16284,19 +16968,19 @@
     actions
   }) {
     const [state, setState] = (0, import_react10.useState)(QUICK_ADD_CLOSED);
-    const current = (0, import_react10.useRef)(QUICK_ADD_CLOSED);
+    const current2 = (0, import_react10.useRef)(QUICK_ADD_CLOSED);
     const focusOnMount = (0, import_react10.useRef)(false);
     const countId = (0, import_react10.useId)();
     const hintId2 = (0, import_react10.useId)();
     function set(next) {
-      current.current = next;
+      current2.current = next;
       setState(next);
     }
     function step(event) {
-      const next = quickAddStep(current.current, event, MAX);
+      const next = quickAddStep(current2.current, event, MAX);
       set(next.state);
       if (next.tooLong) {
-        actions.tell(tooLongText("The card title", MAX));
+        actions.tell(tooLongText("limit.cardTitle", MAX));
       }
       if (next.create !== void 0) {
         add(next.create);
@@ -16305,7 +16989,7 @@
     function add(title) {
       void actions.act({ type: "card.add", columnId: columnId2, title }).then((added) => {
         if (!added) {
-          set(quickAddStep(current.current, { type: "refused", title }, MAX).state);
+          set(quickAddStep(current2.current, { type: "refused", title }, MAX).state);
         }
       });
       showEnd(columnId2);
@@ -16317,12 +17001,12 @@
           type: "button",
           className: "quick-add-button",
           "data-quick-add": "",
-          "aria-label": `Add card to ${columnName2}`,
+          "aria-label": t("quickAdd.addTo", { name: columnName2 }),
           "aria-disabled": actions.readOnly ? "true" : void 0,
-          title: actions.readOnly ? READ_ONLY_TEXT : void 0,
+          title: actions.readOnly ? readOnlyText() : void 0,
           onClick: () => {
             if (actions.readOnly) {
-              actions.tell(READ_ONLY_TEXT);
+              actions.tell(readOnlyText());
             } else {
               focusOnMount.current = true;
               step({ type: "open" });
@@ -16330,7 +17014,7 @@
           },
           children: [
             /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(PlusIcon, {}),
-            "Add card"
+            t("quickAdd.add")
           ]
         }
       ) });
@@ -16349,8 +17033,8 @@
           className: "field quick-add-field",
           "data-quick-add": "",
           value: state.draft,
-          placeholder: "Card title",
-          "aria-label": `New card in ${columnName2}`,
+          placeholder: t("card.titleLabel"),
+          "aria-label": t("quickAdd.newIn", { name: columnName2 }),
           "aria-invalid": over || void 0,
           "aria-describedby": near ? `${hintId2} ${countId}` : hintId2,
           onChange: (event) => step({ type: "typed", text: event.target.value }),
@@ -16372,7 +17056,7 @@
         }
       ),
       /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { className: "quick-add-hint", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { id: hintId2, children: "Enter to add, Esc to close" }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { id: hintId2, children: t("quickAdd.hint") }),
         /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(CharCount, { id: countId, text: state.draft, max: MAX })
       ] })
     ] });
@@ -16380,7 +17064,6 @@
 
   // src/panel/column-view.tsx
   var import_jsx_runtime11 = __toESM(require_jsx_runtime(), 1);
-  var plural = (count2, one, many) => `${count2} ${count2 === 1 ? one : many}`;
   function ColumnView(props) {
     const { column, cards, total, editing } = props;
     const { actions } = editing;
@@ -16389,7 +17072,7 @@
     const rules = column.rules.length;
     const off = column.rules.filter((rule) => !rule.enabled).length;
     const carried = props.drag?.keyboard ? "lifted" : "placeholder";
-    const shown = total === void 0 ? `${cards.length}` : `${cards.length} of ${total}`;
+    const shown = total === void 0 ? `${cards.length}` : t("column.countOf", { n: cards.length, total });
     return (
       // The whole column is where a card can be dropped: its header, below its cards, an empty one.
       /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
@@ -16407,8 +17090,8 @@
                 {
                   className: "field column-name-field",
                   initial: column.name,
-                  label: "Column name",
-                  limit: { what: "The column name", max: LIMITS.columnName },
+                  label: t("column.nameLabel"),
+                  limit: { tooLong: "limit.columnName", max: LIMITS.columnName },
                   onSubmit: (name) => actions.act({ type: "column.rename", columnId: column.id, name }),
                   onClose: (refocus) => {
                     setRenaming(false);
@@ -16423,7 +17106,7 @@
                   "span",
                   {
                     className: "column-count",
-                    "aria-label": total === void 0 ? plural(cards.length, "card", "cards") : `${cards.length} of ${plural(total, "card", "cards")} shown`,
+                    "aria-label": total === void 0 ? tn(cards.length, "column.cardsOne", "column.cardsMany") : t("column.shownOf", { n: cards.length, total }),
                     children: shown
                   }
                 ),
@@ -16433,10 +17116,10 @@
                     type: "button",
                     className: off === rules ? "column-rules is-off" : "column-rules",
                     tabIndex: -1,
-                    "aria-label": `${plural(rules, "rule", "rules")}${off > 0 ? `, ${off} off` : ""}`,
+                    "aria-label": `${tn(rules, "rules.countOne", "rules.countMany")}${off > 0 ? `, ${tn(off, "rules.offOne", "rules.offMany")}` : ""}`,
                     "aria-haspopup": "dialog",
                     "aria-disabled": actions.readOnly ? "true" : void 0,
-                    title: `Rules of ${column.name}`,
+                    title: t("column.rulesOf", { name: column.name }),
                     onClick: () => props.onOpenRules(column.id),
                     children: [
                       /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(BoltIcon, {}),
@@ -16457,18 +17140,26 @@
                 }
               )
             ] }),
-            cards.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { className: "column-empty", children: total ? "No cards match" : "No cards" }) : /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("ul", { className: "card-list", role: "list", "aria-label": `${column.name} cards`, children: cards.map((card) => /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
-              CardView,
+            cards.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { className: "column-empty", children: total ? t("column.noMatch") : t("column.noCards") }) : /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+              "ul",
               {
-                card,
-                chip: props.chipOf(card.id),
-                tabStop: card.id === props.tabStop,
-                carried: card.id === props.drag?.cardId ? carried : void 0,
-                describedBy: props.describedBy,
-                editing
-              },
-              card.id
-            )) }),
+                className: "card-list",
+                role: "list",
+                "aria-label": t("column.cardsLabel", { name: column.name }),
+                children: cards.map((card) => /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+                  CardView,
+                  {
+                    card,
+                    chip: props.chipOf(card.id),
+                    tabStop: card.id === props.tabStop,
+                    carried: card.id === props.drag?.cardId ? carried : void 0,
+                    describedBy: props.describedBy,
+                    editing
+                  },
+                  card.id
+                ))
+              }
+            ),
             /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(QuickAdd, { columnId: column.id, columnName: column.name, actions })
           ]
         }
@@ -16551,25 +17242,26 @@
   // src/panel/drag-text.ts
   function positionText(board, columns, cardId2) {
     const slot = slotOf(columns, cardId2);
-    const count2 = columns.find((column) => column.id === slot?.columnId)?.cardIds.length;
+    const count = columns.find((column) => column.id === slot?.columnId)?.cardIds.length;
     const name = board.columns.find((column) => column.id === slot?.columnId)?.name;
-    if (!slot || count2 === void 0 || name === void 0) {
+    if (!slot || count === void 0 || name === void 0) {
       return "";
     }
     const others = board.cards.filter(
       (card) => card.columnId === slot.columnId && card.id !== cardId2
     ).length;
-    return `Column ${name}, position ${slot.index + 1} of ${count2}${others + 1 > count2 ? " shown" : ""}.`;
+    const where = { column: name, position: slot.index + 1, count };
+    return t(others + 1 > count ? "drag.positionShown" : "drag.position", where);
   }
-  var titleOf = (board, cardId2) => board.cards.find((card) => card.id === cardId2)?.title ?? "The card";
+  var titleOf = (board, cardId2) => board.cards.find((card) => card.id === cardId2)?.title ?? t("drag.theCard");
   var DRAG_TEXT = {
-    pickedUp: (title, where) => `Picked up ${title}. ${where}`,
-    dropped: (title, where) => `Dropped ${title}. ${where}`,
-    cancelled: (title, where) => `Move cancelled. ${title} is back. ${where}`,
-    gone: (title) => `Move cancelled: ${title} changed on the board meanwhile.`,
-    readOnly: "The board is read-only, so cards cannot be moved.",
-    busy: "The last change is still being saved. Try again in a moment.",
-    instructions: "To move the card, press Space, then the arrow keys. Press Space to drop it or Escape to cancel. F2 renames it, Delete deletes it, Shift+F10 opens its menu, Enter opens its details."
+    pickedUp: (title, where) => t("drag.pickedUp", { title, where }),
+    dropped: (title, where) => t("drag.dropped", { title, where }),
+    cancelled: (title, where) => t("drag.cancelled", { title, where }),
+    gone: (title) => t("drag.gone", { title }),
+    readOnly: () => t("drag.readOnly"),
+    busy: () => t("drag.busy"),
+    instructions: () => t("drag.instructions")
   };
 
   // src/panel/rules-dialog.tsx
@@ -16678,15 +17370,15 @@
     if (target.mode === "existing") {
       const bot = lists?.bots.find((entry) => entry.workspaceId === target.workspaceId);
       if (bot) {
-        return `As the bot ${bot.name}`;
+        return t("target.bot", { name: bot.name });
       }
       const found2 = lists?.workspaces.find((entry) => entry.id === target.workspaceId);
-      return `In the workspace ${found2?.name ?? target.workspaceId}`;
+      return t("target.workspace", { name: found2?.name ?? target.workspaceId });
     }
     const found = lists?.projects.find(
       (entry) => entry.id === target.projectId && (target.hostId === void 0 || entry.hostId === target.hostId)
     );
-    return `In a new workspace of ${found?.name ?? target.projectId}`;
+    return t("target.project", { name: found?.name ?? target.projectId });
   }
 
   // src/panel/rule-fields.tsx
@@ -16708,7 +17400,7 @@
     "aria-describedby": problem2 || hint ? hintId(id) : void 0
   });
   function IdPicker(props) {
-    const { value, options, noun } = props;
+    const { value, options, kind } = props;
     const shown = props.shown ?? value;
     const common = aria(props.id, props.problem, props.hint);
     if (options === void 0) {
@@ -16718,7 +17410,7 @@
           ...common,
           className: "field",
           value,
-          placeholder: `The ${noun} id`,
+          placeholder: t(kind === "workspace" ? "ruleForm.workspaceId" : "ruleForm.projectId"),
           spellCheck: false,
           onChange: (event) => props.onPick(event.target.value)
         }
@@ -16735,8 +17427,8 @@
         disabled: loading,
         onChange: (event) => props.onPick(event.target.value),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("option", { value: "", disabled: true, children: loading ? "Loading\u2026" : `Choose a ${noun}` }),
-          value !== "" && !listed.some((option) => option.value === value) ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("option", { value, children: loading ? shown : `${shown} (not listed by Orca)` }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("option", { value: "", disabled: true, children: loading ? t("ruleForm.loading") : t(kind === "workspace" ? "ruleForm.chooseWorkspace" : "ruleForm.chooseProject") }),
+          value !== "" && !listed.some((option) => option.value === value) ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("option", { value, children: loading ? shown : t("ruleForm.notListed", { id: shown }) }) : null,
           listed.map((option) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("option", { value: option.value, children: option.label }, option.value))
         ]
       }
@@ -16751,11 +17443,11 @@
   }
   function RuleFields({ draft, problems, targets, isNew, columnName: columnName2, idOf, onChange }) {
     const lists = targets.status === "ready" ? targets.lists : void 0;
-    const typed = (source, what, options) => {
+    const typed = (source, options) => {
       if (lists?.failed.includes(source)) {
-        return `Orca could not list ${what}; type the id.`;
+        return t(source === "workspaces" ? "ruleForm.workspacesFailed" : "ruleForm.projectsFailed");
       }
-      return lists && options === void 0 ? `Orca lists no ${what}; type the id.` : void 0;
+      return lists && options === void 0 ? t(source === "workspaces" ? "ruleForm.noWorkspaces" : "ruleForm.noProjects") : void 0;
     };
     const projects = lists?.projects ?? [];
     const manyHosts = new Set(projects.map((project) => project.hostId)).size > 1;
@@ -16780,25 +17472,21 @@
     const botId = `${idOf("agent")}-bot`;
     const bots = lists?.bots ?? [];
     const bot = botOf(draft, lists);
-    let agentHint = "The agent id, as Orca names it.";
+    let agentHint = t("ruleForm.agentHint");
     if (lists?.failed.includes("agents")) {
-      agentHint = "Orca could not list its agents; type the agent id as Orca names it.";
+      agentHint = t("ruleForm.agentsFailed");
     } else if ((lists?.agents.length ?? 0) > 0) {
-      agentHint = "Suggested: the agents Orca lists in the focused workspace. Any agent id can be typed.";
+      agentHint = t("ruleForm.agentsListed");
     }
     const promptLength = draft.prompt.trim().length;
     const fieldOf = (field2) => ({ id: idOf(field2), problem: problems[field2] });
     return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "form-fields", children: [
-      targets.status === "failed" ? /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("p", { className: "form-note", children: [
-        "Orca\u2019s workspaces, projects and agents could not be listed: ",
-        targets.error,
-        " Type the ids instead."
-      ] }) : null,
+      targets.status === "failed" ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("p", { className: "form-note", children: t("ruleForm.listsFailed", { reason: targets.error }) }) : null,
       /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
         Field,
         {
           ...fieldOf("name"),
-          label: "Name",
+          label: t("ruleForm.name"),
           extra: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(CharCount, { id: `${idOf("name")}-count`, text: draft.name, max: LIMITS.ruleName }),
           children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
             "input",
@@ -16817,8 +17505,8 @@
         {
           id: botId,
           problem: void 0,
-          label: "Bot (optional)",
-          hint: "The rule runs in the bot\u2019s own folder, so it works from its own files. Picking a bot sets the agent and the workspace below.",
+          label: t("ruleForm.bot"),
+          hint: t("ruleForm.botHint"),
           children: /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
             "select",
             {
@@ -16830,14 +17518,14 @@
                 onChange(picked2 ? botPatch(picked2) : bot ? { workspaceId: "" } : {});
               },
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("option", { value: "", children: "No bot" }),
+                /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("option", { value: "", children: t("ruleForm.noBot") }),
                 bots.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("option", { value: entry.workspaceId, children: entry.name }, entry.workspaceId))
               ]
             }
           )
         }
       ) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(Field, { ...fieldOf("agent"), label: "Agent", hint: agentHint, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(Field, { ...fieldOf("agent"), label: t("ruleForm.agent"), hint: agentHint, children: [
         /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
           "input",
           {
@@ -16856,8 +17544,8 @@
         Field,
         {
           ...fieldOf("prompt"),
-          label: "Prompt",
-          hint: "What the agent should do. The card\u2019s title and description follow it.",
+          label: t("ruleForm.prompt"),
+          hint: t("ruleForm.promptHint"),
           extra: /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { className: promptLength > LIMITS.prompt ? "char-count is-over" : "char-count", children: [
             promptLength,
             "/",
@@ -16876,7 +17564,7 @@
         }
       ),
       /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("fieldset", { className: "form-choices", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("legend", { className: "form-label", children: "Runs in" }),
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("legend", { className: "form-label", children: t("ruleForm.runsIn") }),
         /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("label", { className: "choice", children: [
           /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
             "input",
@@ -16887,7 +17575,7 @@
               onChange: () => onChange({ mode: "existing" })
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { children: "An existing workspace, in a new terminal" })
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { children: t("ruleForm.existing") })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("label", { className: "choice", children: [
           /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
@@ -16899,23 +17587,23 @@
               onChange: () => onChange({ mode: "new" })
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { children: "A new workspace for each card" })
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { children: t("ruleForm.new") })
         ] })
       ] }),
       draft.mode === "existing" ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
         Field,
         {
           ...fieldOf("workspaceId"),
-          label: "Workspace",
-          hint: typed("workspaces", "workspaces", workspaceOptions),
+          label: t("ruleForm.workspace"),
+          hint: typed("workspaces", workspaceOptions),
           children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
             IdPicker,
             {
               ...fieldOf("workspaceId"),
-              hint: typed("workspaces", "workspaces", workspaceOptions),
+              hint: typed("workspaces", workspaceOptions),
               value: draft.workspaceId,
               options: workspaceOptions,
-              noun: "workspace",
+              kind: "workspace",
               onPick: (workspaceId2) => onChange({ workspaceId: workspaceId2 })
             }
           )
@@ -16925,17 +17613,17 @@
           Field,
           {
             ...fieldOf("projectId"),
-            label: "Project",
-            hint: typed("projects", "git projects", projectOptions),
+            label: t("ruleForm.project"),
+            hint: typed("projects", projectOptions),
             children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
               IdPicker,
               {
                 ...fieldOf("projectId"),
-                hint: typed("projects", "git projects", projectOptions),
+                hint: typed("projects", projectOptions),
                 value: projectOptions === void 0 ? draft.projectId : projectValue,
                 shown: draft.projectId,
                 options: projectOptions,
-                noun: "project",
+                kind: "project",
                 onPick: (value) => {
                   const project = projects.find(
                     (entry) => projectKey(entry.id, entry.hostId) === value
@@ -16948,30 +17636,22 @@
             )
           }
         ),
-        projectOptions === void 0 ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
-          Field,
+        projectOptions === void 0 ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Field, { ...fieldOf("hostId"), label: t("ruleForm.host"), hint: t("ruleForm.hostHint"), children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+          "input",
           {
-            ...fieldOf("hostId"),
-            label: "Host (optional)",
-            hint: "Where the project is, if Orca has more than one host.",
-            children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
-              "input",
-              {
-                ...aria(idOf("hostId"), problems.hostId, true),
-                className: "field",
-                value: draft.hostId,
-                spellCheck: false,
-                onChange: (event) => onChange({ hostId: event.target.value })
-              }
-            )
+            ...aria(idOf("hostId"), problems.hostId, true),
+            className: "field",
+            value: draft.hostId,
+            spellCheck: false,
+            onChange: (event) => onChange({ hostId: event.target.value })
           }
-        ) : null,
+        ) }) : null,
         /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
           Field,
           {
             ...fieldOf("nameTemplate"),
-            label: "Workspace name (optional)",
-            hint: "{title} becomes the card\u2019s title.",
+            label: t("ruleForm.template"),
+            hint: t("ruleForm.templateHint"),
             children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
               "input",
               {
@@ -16997,11 +17677,7 @@
             onChange: (event) => onChange({ enabled: event.target.checked })
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { children: [
-          "On: cards moved into ",
-          columnName2,
-          " start it"
-        ] })
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { children: t("ruleForm.on", { name: columnName2 }) })
       ] }) : null
     ] });
   }
@@ -17015,7 +17691,7 @@
   function RuleList({ column, actions, lists, onEdit }) {
     const [asking, setAsking] = (0, import_react12.useState)();
     if (column.rules.length === 0) {
-      return /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { className: "rules-empty", children: "No rules yet." });
+      return /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { className: "rules-empty", children: t("rules.none") });
     }
     return /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("ul", { className: "rule-list", children: column.rules.map((rule) => /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
       RuleRow,
@@ -17069,7 +17745,7 @@
           disabled: preview,
           "aria-label": rule.name,
           "aria-describedby": summaryId,
-          title: rule.enabled ? "On" : "Off",
+          title: rule.enabled ? t("rules.on") : t("rules.off"),
           onChange: (event) => void actions.act({ type: "rule.update", ruleId: rule.id, enabled: event.target.checked })
         }
       ),
@@ -17089,7 +17765,7 @@
             type: "button",
             className: "icon-button",
             "data-rule-edit": rule.id,
-            "aria-label": `Edit ${rule.name}`,
+            "aria-label": t("rules.editNamed", { name: rule.name }),
             disabled: preview,
             onClick: props.onEdit,
             children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(PencilIcon, {})
@@ -17101,7 +17777,7 @@
             type: "button",
             className: "icon-button is-danger",
             "data-rule-delete": rule.id,
-            "aria-label": `Delete ${rule.name}`,
+            "aria-label": t("rules.deleteNamed", { name: rule.name }),
             disabled: preview,
             onClick: () => props.onAsk(true),
             children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(TrashIcon, {})
@@ -17113,15 +17789,15 @@
         {
           className: "rule-confirm",
           role: "group",
-          "aria-label": `Delete ${rule.name}?`,
+          "aria-label": t("rules.deleteAsk", { name: rule.name }),
           onKeyDown: onConfirmKey,
           children: [
             /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("p", { children: [
-              "Delete this rule?",
-              queued > 0 ? ` Its ${queued === 1 ? "queued run is" : `${queued} queued runs are`} dropped.` : ""
+              t("rules.deleteThis"),
+              queued > 0 ? ` ${tn(queued, "rules.queuedOne", "rules.queuedMany")}` : ""
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { type: "button", className: "button", autoFocus: true, onClick: () => props.onAsk(false), children: "Cancel" }),
-            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { type: "button", className: "button is-danger", onClick: props.onDelete, children: "Delete" })
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { type: "button", className: "button", autoFocus: true, onClick: () => props.onAsk(false), children: t("common.cancel") }),
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { type: "button", className: "button is-danger", onClick: props.onDelete, children: t("common.delete") })
           ]
         }
       ) : null
@@ -17133,10 +17809,10 @@
 
   // src/panel/orca-bridge.ts
   var TIMEOUT_MS = 3e4;
-  var NOT_IN_ORCA = "The board runs only inside Orca.";
+  var frameLocale = () => globalThis.orca?.locale ?? navigator.language;
   function request(name, input) {
     const frame = globalThis.orca;
-    return frame ? frame.plugin.request(name, input, { timeoutMs: TIMEOUT_MS }) : Promise.reject(new Error(NOT_IN_ORCA));
+    return frame ? frame.plugin.request(name, input, { timeoutMs: TIMEOUT_MS }) : Promise.reject(new Error(t("bridge.notInOrca")));
   }
   function onBoardChanged(handler) {
     const subscription = globalThis.orca?.plugin.on("board.changed", handler);
@@ -17150,12 +17826,12 @@
   function errorText(error2) {
     switch (errorCode(error2)) {
       case "timeout":
-        return "The board did not answer in time.";
+        return t("bridge.timeout");
       case "unavailable":
-        return "The board could not start. Reopen the panel to try again.";
+        return t("bridge.unavailable");
     }
     const message = field(error2, "message");
-    return message !== void 0 && message.trim() !== "" ? message : "Something went wrong. Try again.";
+    return message !== void 0 && message.trim() !== "" ? message : t("bridge.generic");
   }
 
   // src/panel/use-pick-targets.ts
@@ -17177,8 +17853,7 @@
   // src/panel/rules-dialog.tsx
   var import_jsx_runtime14 = __toESM(require_jsx_runtime(), 1);
   var NEW = "";
-  var FULL = `A column holds at most ${LIMITS.rulesPerColumn} rules.`;
-  var STALE = "This rule was changed elsewhere, so your unsaved edit was dropped. The form shows the rule as it is now.";
+  var full = () => t("rules.full", { max: LIMITS.rulesPerColumn });
   function RulesDialog({
     columnId: columnId2,
     actions,
@@ -17196,7 +17871,7 @@
       return null;
     }
     const rule = column.rules.find((entry) => entry.id === editing);
-    const full = column.rules.length >= LIMITS.rulesPerColumn;
+    const isFull = column.rules.length >= LIMITS.rulesPerColumn;
     const status = /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("p", { className: "dialog-status", role: "status", children: message.text });
     const forget = (key2) => setDrafts((all) => Object.fromEntries(Object.entries(all).filter(([at]) => at !== key2)));
     function dropStale(key2) {
@@ -17206,7 +17881,7 @@
         return false;
       }
       forget(key2);
-      actions.tell(STALE);
+      actions.tell(t("rules.stale"));
       return true;
     }
     function open2(key2) {
@@ -17218,11 +17893,11 @@
       return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
         Dialog,
         {
-          title: `Rules of ${column.name}`,
-          description: `Each rule that is on starts its agent on every card moved into ${column.name}, one card at a time. A rule turned off starts nothing, and its queued runs are skipped.`,
+          title: t("column.rulesOf", { name: column.name }),
+          description: t("rules.intro", { name: column.name }),
           onClose,
           actions: /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(import_jsx_runtime14.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("button", { type: "button", className: "button", onClick: onClose, children: "Close" }),
+            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("button", { type: "button", className: "button", onClick: onClose, children: t("common.close") }),
             /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
               "button",
               {
@@ -17230,10 +17905,10 @@
                 className: "button is-primary",
                 "data-rules-add": "",
                 "data-autofocus": "",
-                "aria-disabled": full ? "true" : void 0,
-                title: full ? FULL : void 0,
-                onClick: () => full ? actions.tell(FULL) : open2(NEW),
-                children: "Add rule"
+                "aria-disabled": isFull ? "true" : void 0,
+                title: isFull ? full() : void 0,
+                onClick: () => isFull ? actions.tell(full()) : open2(NEW),
+                children: t("rules.add")
               },
               "add"
             )
@@ -17288,10 +17963,10 @@
     return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
       Dialog,
       {
-        title: rule ? `Edit ${rule.name}` : `New rule in ${column.name}`,
+        title: rule ? t("rules.edit", { name: rule.name }) : t("rules.newIn", { name: column.name }),
         onClose: () => leave(true),
         actions: /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(import_jsx_runtime14.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("button", { type: "button", className: "button", onClick: () => leave(false), children: "Cancel" }),
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("button", { type: "button", className: "button", onClick: () => leave(false), children: t("common.cancel") }),
           /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
             "button",
             {
@@ -17299,7 +17974,7 @@
               form: formId,
               className: "button is-primary",
               "aria-disabled": busy ? "true" : void 0,
-              children: rule ? "Save" : "Add rule"
+              children: rule ? t("common.save") : t("rules.add")
             },
             "save"
           )
@@ -17482,9 +18157,9 @@
     let refocus;
     const pointer = { x: 0, y: 0 };
     const grip = { x: 0, y: 0 };
-    const where = (current, columns = current.columns) => positionText(current.board, columns, current.cardId);
-    const titleOfDrag = (current) => titleOf(current.board, current.cardId);
-    const fromColumn = (current) => slotOf(current.home, current.cardId)?.columnId;
+    const where = (current2, columns = current2.columns) => positionText(current2.board, columns, current2.cardId);
+    const titleOfDrag = (current2) => titleOf(current2.board, current2.cardId);
+    const fromColumn = (current2) => slotOf(current2.home, current2.cardId)?.columnId;
     function set(next) {
       drag = next;
       host.show(next);
@@ -17509,10 +18184,10 @@
       }
     }
     function cancel(text2, focus = true) {
-      const current = drag;
-      if (current && !current.settling) {
-        host.say(text2 ?? DRAG_TEXT.cancelled(titleOfDrag(current), where(current, current.home)));
-        end(focus && current.keyboard);
+      const current2 = drag;
+      if (current2 && !current2.settling) {
+        host.say(text2 ?? DRAG_TEXT.cancelled(titleOfDrag(current2), where(current2, current2.home)));
+        end(focus && current2.keyboard);
       }
     }
     function pickUp(cardId2, keyboard, width) {
@@ -17542,36 +18217,36 @@
       }
     }
     function drop() {
-      const current = drag;
-      if (!current || current.settling) {
+      const current2 = drag;
+      if (!current2 || current2.settling) {
         return;
       }
-      let columns = current.columns;
-      if (!current.keyboard) {
-        const slot = pointerTarget(columns, current.cardId, pointer, rectsIn(main.current));
+      let columns = current2.columns;
+      if (!current2.keyboard) {
+        const slot = pointerTarget(columns, current2.cardId, pointer, rectsIn(main.current));
         if (!slot) {
           cancel();
           return;
         }
-        columns = placeAt(columns, current.cardId, slot);
+        columns = placeAt(columns, current2.cardId, slot);
       }
       const { board, send } = options;
-      const over = slotOf(columns, current.cardId)?.columnId;
-      if (vanished(columnsOf(board), current.cardId, fromColumn(current), over)) {
-        cancel(DRAG_TEXT.gone(titleOfDrag(current)));
+      const over = slotOf(columns, current2.cardId)?.columnId;
+      if (vanished(columnsOf(board), current2.cardId, fromColumn(current2), over)) {
+        cancel(DRAG_TEXT.gone(titleOfDrag(current2)));
         return;
       }
-      host.say(DRAG_TEXT.dropped(titleOfDrag(current), where(current, columns)));
-      const move = moveFor(board, columns, current.cardId);
+      host.say(DRAG_TEXT.dropped(titleOfDrag(current2), where(current2, columns)));
+      const move = moveFor(board, columns, current2.cardId);
       if (move) {
         void send(move.command, move.preview);
       }
-      if (move && !current.keyboard && !reducedMotion()) {
+      if (move && !current2.keyboard && !reducedMotion()) {
         stopListening();
-        set({ ...current, columns, settling: true });
+        set({ ...current2, columns, settling: true });
         return;
       }
-      end(current.keyboard);
+      end(current2.keyboard);
     }
     function begin(pointerId, cardId2, width) {
       const signal = listening?.signal;
@@ -17645,7 +18320,7 @@
           focusCard(main.current, next);
         }
       } else if (lock) {
-        host.say(lock === "read-only" ? DRAG_TEXT.readOnly : DRAG_TEXT.busy);
+        host.say(lock === "read-only" ? DRAG_TEXT.readOnly() : DRAG_TEXT.busy());
       } else if (pickUp(cardId2, true, 0)) {
         followKeys(cardId2, listen(), {
           key(key) {
@@ -17691,11 +18366,11 @@
       );
     }
     function boardChanged(board) {
-      const current = drag;
-      if (current && !current.settling) {
-        const over = slotOf(current.columns, current.cardId)?.columnId;
-        if (vanished(columnsOf(board), current.cardId, fromColumn(current), over)) {
-          cancel(DRAG_TEXT.gone(titleOfDrag(current)));
+      const current2 = drag;
+      if (current2 && !current2.settling) {
+        const over = slotOf(current2.columns, current2.cardId)?.columnId;
+        if (vanished(columnsOf(board), current2.cardId, fromColumn(current2), over)) {
+          cancel(DRAG_TEXT.gone(titleOfDrag(current2)));
         }
       }
     }
@@ -17792,7 +18467,7 @@
         all: columnsOf(board)
       };
     }, [board]);
-    const openRules = (columnId2) => props.actions.readOnly ? props.actions.tell(READ_ONLY_TEXT) : setRulesOf(columnId2);
+    const openRules = (columnId2) => props.actions.readOnly ? props.actions.tell(readOnlyText()) : setRulesOf(columnId2);
     const home = drag?.home ?? props.shown;
     const hidden = (columnId2) => (all.find((entry) => entry.id === columnId2)?.cardIds.length ?? 0) - (home.find((entry) => entry.id === columnId2)?.cardIds.length ?? 0);
     const describedBy = props.lock === "read-only" ? void 0 : instructionsId;
@@ -17819,7 +18494,7 @@
       {
         ref: mainRef,
         className: classes.join(" ").trim(),
-        "aria-label": "Board",
+        "aria-label": t("board.label"),
         inert: props.inert,
         onPointerDown: (event) => {
           pressed.current = { x: event.clientX, y: event.clientY, far: false };
@@ -17835,7 +18510,7 @@
         onFocus: handlers.onFocus,
         children: [
           /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "board-row", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "board-columns", role: "list", "aria-label": "Columns", children: board.columns.map((column, index) => {
+            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "board-columns", role: "list", "aria-label": t("board.columns"), children: board.columns.map((column, index) => {
               const ids = columns.find((entry) => entry.id === column.id)?.cardIds ?? [];
               const total = ids.length + hidden(column.id);
               return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
@@ -17871,7 +18546,7 @@
               children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(CardBody, { card: carried, chip: chipOf(carried.id) })
             }
           ) : null,
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { id: instructionsId, hidden: true, children: DRAG_TEXT.instructions }),
+          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { id: instructionsId, hidden: true, children: DRAG_TEXT.instructions() }),
           /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { className: "visually-hidden drag-live", "aria-live": "polite", "aria-atomic": "true", children: announcement }),
           dialog,
           rulesOf ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
@@ -18344,10 +19019,10 @@
     single.fill(-1, dictSize + dict2AtomCount, slotCount);
     const start = new Int32Array(slotCount);
     const length = new Int32Array(slotCount);
-    function decodeDelta(count2, off) {
+    function decodeDelta(count, off) {
       let previous = 0;
       let slot = off;
-      const end = off + count2;
+      const end = off + count;
       while (slot < end) {
         const code2 = BASE91_INVERSE[input.charCodeAt(pos++)];
         if (code2 < 89) {
@@ -18370,8 +19045,8 @@
     const references = new Int32Array(ngramCount * 2);
     let poolSize = 0;
     let ngramIndex = 0;
-    function readNgramReferences(count2, startSlot) {
-      for (let index = 0; index < count2; index++) {
+    function readNgramReferences(count, startSlot) {
+      for (let index = 0; index < count; index++) {
         const slot = startSlot + index;
         const a = readSlotCode();
         const b = readSlotCode();
@@ -18482,9 +19157,9 @@
     DecodingMode2[DecodingMode2["Strict"] = 1] = "Strict";
     DecodingMode2[DecodingMode2["Attribute"] = 2] = "Attribute";
   })(DecodingMode || (DecodingMode = {}));
-  function determineBranch(decodeTree, current, nodeIndex, char) {
-    const branchCount = (current & BinTrieFlags.BRANCH_LENGTH) >> 7;
-    const jumpOffset = current & BinTrieFlags.JUMP_TABLE;
+  function determineBranch(decodeTree, current2, nodeIndex, char) {
+    const branchCount = (current2 & BinTrieFlags.BRANCH_LENGTH) >> 7;
+    const jumpOffset = current2 & BinTrieFlags.JUMP_TABLE;
     if (jumpOffset) {
       if (branchCount === 0) {
         return char === jumpOffset ? nodeIndex : -1;
@@ -18597,15 +19272,15 @@
         }
         let bestNodeIndex = 0;
         let bestValueLength = 0;
-        let current = nodeIndex < 0 ? 0 : decodeTree[nodeIndex];
+        let current2 = nodeIndex < 0 ? 0 : decodeTree[nodeIndex];
         let index = entityStart + 1;
         trie: while (index < inputLength) {
           while (
             // Value-less, non-run node with a nonzero jump offset.
-            (current & (BinTrieFlags.VALUE_LENGTH | BinTrieFlags.FLAG13)) === 0 && (current & BinTrieFlags.JUMP_TABLE) !== 0
+            (current2 & (BinTrieFlags.VALUE_LENGTH | BinTrieFlags.FLAG13)) === 0 && (current2 & BinTrieFlags.JUMP_TABLE) !== 0
           ) {
-            const jumpOffset = current & BinTrieFlags.JUMP_TABLE;
-            const branchCount = (current & BinTrieFlags.BRANCH_LENGTH) >> 7;
+            const jumpOffset = current2 & BinTrieFlags.JUMP_TABLE;
+            const branchCount = (current2 & BinTrieFlags.BRANCH_LENGTH) >> 7;
             if (branchCount === 0) {
               if (input.charCodeAt(index) !== jumpOffset)
                 break trie;
@@ -18619,14 +19294,14 @@
                 break trie;
               nodeIndex = nodeIndex + branchCount + stored & 65535;
             }
-            current = decodeTree[nodeIndex];
+            current2 = decodeTree[nodeIndex];
             index += 1;
             if (index >= inputLength)
               break trie;
           }
-          if ((current & (BinTrieFlags.VALUE_LENGTH | BinTrieFlags.FLAG13)) === BinTrieFlags.FLAG13) {
-            const runLength = (current & BinTrieFlags.BRANCH_LENGTH) >> 7;
-            if (input.charCodeAt(index) !== (current & BinTrieFlags.JUMP_TABLE)) {
+          if ((current2 & (BinTrieFlags.VALUE_LENGTH | BinTrieFlags.FLAG13)) === BinTrieFlags.FLAG13) {
+            const runLength = (current2 & BinTrieFlags.BRANCH_LENGTH) >> 7;
+            if (input.charCodeAt(index) !== (current2 & BinTrieFlags.JUMP_TABLE)) {
               break;
             }
             index += 1;
@@ -18649,18 +19324,18 @@
               index += 1;
             }
             nodeIndex += 1 + (runLength >> 1);
-            current = decodeTree[nodeIndex];
+            current2 = decodeTree[nodeIndex];
             continue;
           }
-          const valueLength = current >>> 14;
+          const valueLength = current2 >>> 14;
           const char = input.charCodeAt(index);
           if (valueLength !== 0) {
             if (char === CharCodes.SEMI) {
               consumed = index - entityStart + 1;
-              value = valueLength === 1 ? String.fromCharCode(current & BinTrieFlags.VALUE_MASK) : readTrieValue(decodeTree, nodeIndex, valueLength);
+              value = valueLength === 1 ? String.fromCharCode(current2 & BinTrieFlags.VALUE_MASK) : readTrieValue(decodeTree, nodeIndex, valueLength);
               break;
             }
-            if (!isStrict && (current & BinTrieFlags.FLAG13) === 0) {
+            if (!isStrict && (current2 & BinTrieFlags.FLAG13) === 0) {
               consumed = index - entityStart;
               bestNodeIndex = nodeIndex;
               bestValueLength = valueLength;
@@ -18668,16 +19343,16 @@
             if (valueLength === 1)
               break;
           }
-          const next = determineBranch(decodeTree, current, nodeIndex + (valueLength || 1), char);
+          const next = determineBranch(decodeTree, current2, nodeIndex + (valueLength || 1), char);
           if (next < 0)
             break;
           nodeIndex = next;
-          current = decodeTree[nodeIndex];
+          current2 = decodeTree[nodeIndex];
           index += 1;
         }
         if (value === "") {
-          const finalVL = current >>> 14;
-          if (finalVL !== 0 && !isStrict && (current & BinTrieFlags.FLAG13) === 0) {
+          const finalVL = current2 >>> 14;
+          if (finalVL !== 0 && !isStrict && (current2 & BinTrieFlags.FLAG13) === 0) {
             consumed = index - entityStart;
             bestNodeIndex = nodeIndex;
             bestValueLength = finalVL;
@@ -19418,11 +20093,11 @@
           error("overflow");
         }
         i += digit * w;
-        const t = k <= bias ? tMin : k >= bias + tMax ? tMax : k - bias;
-        if (digit < t) {
+        const t2 = k <= bias ? tMin : k >= bias + tMax ? tMax : k - bias;
+        if (digit < t2) {
           break;
         }
-        const baseMinusT = base - t;
+        const baseMinusT = base - t2;
         if (w > floor(maxInt / baseMinusT)) {
           error("overflow");
         }
@@ -19476,14 +20151,14 @@
         if (currentValue === n) {
           let q = delta;
           for (let k = base; ; k += base) {
-            const t = k <= bias ? tMin : k >= bias + tMax ? tMax : k - bias;
-            if (q < t) {
+            const t2 = k <= bias ? tMin : k >= bias + tMax ? tMax : k - bias;
+            if (q < t2) {
               break;
             }
-            const qMinusT = q - t;
-            const baseMinusT = base - t;
+            const qMinusT = q - t2;
+            const baseMinusT = base - t2;
             output.push(
-              stringFromCharCode(digitToBasic(t + qMinusT % baseMinusT, 0))
+              stringFromCharCode(digitToBasic(t2 + qMinusT % baseMinusT, 0))
             );
             q = floor(qMinusT / baseMinusT);
           }
@@ -19864,27 +20539,27 @@
       return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
     }, _typeof(o);
   }
-  function toPrimitive(t, r) {
-    if ("object" != _typeof(t) || !t) return t;
-    var e = t[Symbol.toPrimitive];
+  function toPrimitive(t2, r) {
+    if ("object" != _typeof(t2) || !t2) return t2;
+    var e = t2[Symbol.toPrimitive];
     if (void 0 !== e) {
-      var i = e.call(t, r || "default");
+      var i = e.call(t2, r || "default");
       if ("object" != _typeof(i)) return i;
       throw new TypeError("@@toPrimitive must return a primitive value.");
     }
-    return ("string" === r ? String : Number)(t);
+    return ("string" === r ? String : Number)(t2);
   }
-  function toPropertyKey(t) {
-    var i = toPrimitive(t, "string");
+  function toPropertyKey(t2) {
+    var i = toPrimitive(t2, "string");
     return "symbol" == _typeof(i) ? i : i + "";
   }
-  function _defineProperty(e, r, t) {
+  function _defineProperty(e, r, t2) {
     return (r = toPropertyKey(r)) in e ? Object.defineProperty(e, r, {
-      value: t,
+      value: t2,
       enumerable: true,
       configurable: true,
       writable: true
-    }) : e[r] = t, e;
+    }) : e[r] = t2, e;
   }
   var Token = class {
     constructor(type, tag, nesting) {
@@ -20629,14 +21304,14 @@
       const max = text2.length;
       OUTER: while (pos < max) {
         QUOTE_RE.lastIndex = pos;
-        const t = QUOTE_RE.exec(text2);
-        if (!t) break;
+        const t2 = QUOTE_RE.exec(text2);
+        if (!t2) break;
         let canOpen = true;
         let canClose = true;
-        pos = t.index + 1;
-        const isSingle = t[0] === "'";
+        pos = t2.index + 1;
+        const isSingle = t2[0] === "'";
         let lastChar = 32;
-        if (t.index - 1 >= 0) lastChar = text2.charCodeAt(t.index - 1);
+        if (t2.index - 1 >= 0) lastChar = text2.charCodeAt(t2.index - 1);
         else for (j = i - 1; j >= 0; j--) {
           if (tokens[j].type === "softbreak" || tokens[j].type === "hardbreak") break;
           if (!tokens[j].content) continue;
@@ -20663,7 +21338,7 @@
         else if (isLastPunctChar) {
           if (!(isNextWhiteSpace || isNextPunctChar)) canClose = false;
         }
-        if (nextChar === 34 && t[0] === '"') {
+        if (nextChar === 34 && t2[0] === '"') {
           if (lastChar >= 48 && lastChar <= 57) canClose = canOpen = false;
         }
         if (canOpen && canClose) {
@@ -20671,7 +21346,7 @@
           canClose = isNextPunctChar;
         }
         if (!canOpen && !canClose) {
-          if (isSingle) addReplacement(replacements, i, t.index, APOSTROPHE);
+          if (isSingle) addReplacement(replacements, i, t2.index, APOSTROPHE);
           continue;
         }
         if (canClose) {
@@ -20687,7 +21362,7 @@
               openQuote = state.md.options.quotes[0];
               closeQuote = state.md.options.quotes[1];
             }
-            addReplacement(replacements, i, t.index, closeQuote);
+            addReplacement(replacements, i, t2.index, closeQuote);
             addReplacement(replacements, item.tokenIdx, item.contentPos, openQuote);
             truncateStack(stack, heads, j);
             continue OUTER;
@@ -20697,14 +21372,14 @@
           if (stack.length >= MAX_OPENERS) return;
           stack.push({
             tokenIdx: i,
-            contentPos: t.index,
+            contentPos: t2.index,
             isSingleQuote: isSingle,
             level: thisLevel,
             prevSameQuoteIdx: isSingle ? heads.single : heads.double
           });
           if (isSingle) heads.single = stack.length - 1;
           else heads.double = stack.length - 1;
-        } else if (canClose && isSingle) addReplacement(replacements, i, t.index, APOSTROPHE);
+        } else if (canClose && isSingle) addReplacement(replacements, i, t2.index, APOSTROPHE);
       }
     }
     Object.keys(replacements).forEach(function(tokenIdx) {
@@ -20903,15 +21578,15 @@
     let ch = str.charCodeAt(pos);
     let isEscaped = false;
     let lastPos = 0;
-    let current = "";
+    let current2 = "";
     while (pos < max) {
       if (ch === 124) {
         if (!isEscaped) {
-          result.push(current + str.substring(lastPos, pos));
-          current = "";
+          result.push(current2 + str.substring(lastPos, pos));
+          current2 = "";
           lastPos = pos + 1;
         } else {
-          current += str.substring(lastPos, pos - 1);
+          current2 += str.substring(lastPos, pos - 1);
           lastPos = pos;
         }
       }
@@ -20919,7 +21594,7 @@
       pos++;
       ch = str.charCodeAt(pos);
     }
-    result.push(current + str.substring(lastPos));
+    result.push(current2 + str.substring(lastPos));
     return result;
   }
   function table(state, startLine, endLine, silent) {
@@ -20944,14 +21619,14 @@
     let columns = lineText.split("|");
     const aligns = [];
     for (let i = 0; i < columns.length; i++) {
-      const t = columns[i].trim();
-      if (!t) {
+      const t2 = columns[i].trim();
+      if (!t2) {
         if (i === 0 || i === columns.length - 1) continue;
         else return false;
       }
-      if (!/^:?-+:?$/.test(t)) return false;
-      if (t.charCodeAt(t.length - 1) === 58) aligns.push(t.charCodeAt(0) === 58 ? "center" : "right");
-      else if (t.charCodeAt(0) === 58) aligns.push("left");
+      if (!/^:?-+:?$/.test(t2)) return false;
+      if (t2.charCodeAt(t2.length - 1) === 58) aligns.push(t2.charCodeAt(0) === 58 ? "center" : "right");
+      else if (t2.charCodeAt(0) === 58) aligns.push("left");
       else aligns.push("");
     }
     lineText = getLine(state, startLine).trim();
@@ -21949,7 +22624,7 @@
       }
       let pos = start;
       while (pos < max && this.src.charCodeAt(pos) === marker) pos++;
-      const count2 = pos - start;
+      const count = pos - start;
       let nextChar = pos < max ? this.src.charCodeAt(pos) : 32;
       if ((nextChar & 64512) === 55296) {
         const lowSurr = this.src.charCodeAt(pos + 1);
@@ -21964,7 +22639,7 @@
       return {
         can_open: left_flanking && (canSplitWord || !right_flanking || isLastPunctChar),
         can_close: right_flanking && (canSplitWord || !left_flanking || isNextPunctChar),
-        length: count2
+        length: count
       };
     }
   };
@@ -23291,7 +23966,7 @@
     }, [cardId2, saver, attempt]);
     const retry = (0, import_react17.useCallback)(() => {
       setLoad(LOADING);
-      setAttempt((count2) => count2 + 1);
+      setAttempt((count) => count + 1);
     }, []);
     return { load, retry };
   }
@@ -23299,19 +23974,13 @@
   // src/panel/description-editor.tsx
   var import_jsx_runtime16 = __toESM(require_jsx_runtime(), 1);
   var COUNT_FROM = LIMITS.description * 0.9;
-  var STATUS_TEXT = {
-    idle: "",
-    dirty: "",
-    saving: "Saving\u2026",
-    saved: "Saved",
-    failed: "Could not save"
-  };
+  var statusText = (status) => status === "saving" || status === "saved" || status === "failed" ? t(`desc.${status}`) : "";
   function DescriptionEditor({ cardId: cardId2, savers, readOnly }) {
     const headingId = (0, import_react18.useId)();
     const [saver] = (0, import_react18.useState)(() => savers.open(cardId2));
     (0, import_react18.useEffect)(() => saver.claim(), [saver]);
     const { load, retry } = useDescription(cardId2, saver);
-    const heading2 = /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("h3", { id: headingId, className: "drawer-heading", children: "Description" });
+    const heading2 = /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("h3", { id: headingId, className: "drawer-heading", children: t("desc.heading") });
     if (load.phase === "ready") {
       return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
         DescriptionPane,
@@ -23326,12 +23995,9 @@
     }
     return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("section", { className: "drawer-section", "aria-labelledby": headingId, children: [
       heading2,
-      load.phase === "loading" ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("p", { className: "description-loading", role: "status", "aria-busy": "true", children: "Loading the description\u2026" }) : /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "description-failed", role: "alert", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("p", { children: [
-          "The description could not be loaded. ",
-          load.message
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { type: "button", className: "button is-small", onClick: retry, children: "Try again" })
+      load.phase === "loading" ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("p", { className: "description-loading", role: "status", "aria-busy": "true", children: t("desc.loading") }) : /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "description-failed", role: "alert", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("p", { children: t("desc.loadFailed", { reason: load.message }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { type: "button", className: "button is-small", onClick: retry, children: t("common.tryAgain") })
       ] })
     ] });
   }
@@ -23364,16 +24030,16 @@
     return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("section", { className: "drawer-section", "aria-labelledby": props.headingId, children: [
       /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "description-bar", children: [
         props.heading,
-        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("p", { className: `save-state is-${status}`, role: "status", children: STATUS_TEXT[status] }),
-        status === "failed" ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { type: "button", className: "button is-small", onClick: () => void saver.retry(), children: "Retry" }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: "segmented", role: "group", "aria-label": "Description view", children: ["write", "preview"].map((each) => /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("p", { className: `save-state is-${status}`, role: "status", children: statusText(status) }),
+        status === "failed" ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { type: "button", className: "button is-small", onClick: () => void saver.retry(), children: t("common.retry") }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: "segmented", role: "group", "aria-label": t("desc.view"), children: ["write", "preview"].map((each) => /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
           "button",
           {
             type: "button",
             className: "segment",
             "aria-pressed": mode === each,
             onClick: () => show(each),
-            children: each === "write" ? "Write" : "Preview"
+            children: each === "write" ? t("desc.write") : t("desc.preview")
           },
           each
         )) })
@@ -23388,19 +24054,19 @@
           "aria-labelledby": props.headingId,
           "aria-invalid": over || void 0,
           "aria-describedby": text2.length >= COUNT_FROM ? countId : void 0,
-          placeholder: readOnly ? void 0 : "Notes, steps, links. Markdown works.",
+          placeholder: readOnly ? void 0 : t("desc.placeholder"),
           onChange: (event) => {
             setText(event.target.value);
             saver.edit(event.target.value);
           },
           onBlur: () => void saver.flush()
         }
-      ) : text2.trim() === "" ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("p", { className: "markdown-empty", children: "Nothing written yet." }) : /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
+      ) : text2.trim() === "" ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("p", { className: "markdown-empty", children: t("desc.empty") }) : /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
         "article",
         {
           className: "markdown",
           tabIndex: 0,
-          "aria-label": "Description preview",
+          "aria-label": t("desc.previewLabel"),
           dangerouslySetInnerHTML: { __html: html }
         }
       ),
@@ -23415,7 +24081,7 @@
   // src/panel/run-history.tsx
   var import_react19 = __toESM(require_react(), 1);
   var import_jsx_runtime17 = __toESM(require_jsx_runtime(), 1);
-  var WHEN = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
+  var whenText = (time) => new Intl.DateTimeFormat(dateLocale(), { dateStyle: "medium", timeStyle: "short" }).format(time);
   function focusAfter(root2, runId) {
     focusSoon(() => {
       const rows = [...root2?.querySelectorAll(".run-row") ?? []];
@@ -23432,13 +24098,13 @@
   }) {
     const rows = historyOf(actions.board, cardId2);
     if (rows.length === 0) {
-      return /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("p", { className: "runs-empty", children: "No runs yet." });
+      return /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("p", { className: "runs-empty", children: t("runs.none") });
     }
     const act = (row, command) => {
       void actions.act(command);
       focusAfter(root2.current, row.run.id);
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("ul", { className: "run-list", "aria-label": "Runs", children: rows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(RunRow, { row, actions, act }, row.run.id)) });
+    return /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("ul", { className: "run-list", "aria-label": t("drawer.runs"), children: rows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(RunRow, { row, actions, act }, row.run.id)) });
   }
   function RunRow(props) {
     const { row, actions, act } = props;
@@ -23451,15 +24117,15 @@
         /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("p", { id: headId, className: "run-head", children: [
           /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "run-rule", dir: "auto", children: row.rule }),
           " ",
-          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: `run-state is-${run.state}`, children: RUN_LABEL[run.state] })
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: `run-state is-${run.state}`, children: runLabel(run.state) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("p", { className: "run-note", dir: "auto", children: run.message ?? RUN_HELP[run.state] }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("p", { className: "run-note", dir: "auto", children: run.message ?? runHelp(run.state) }),
         /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("p", { className: "run-when", children: [
           row.column,
-          run.attempt > 0 ? ` \xB7 retry ${run.attempt}` : "",
+          run.attempt > 0 ? ` \xB7 ${t("runs.retryN", { n: run.attempt })}` : "",
           " \xB7",
           " ",
-          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("time", { dateTime: new Date(run.updatedAt).toISOString(), children: WHEN.format(run.updatedAt) })
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("time", { dateTime: new Date(run.updatedAt).toISOString(), children: whenText(run.updatedAt) })
         ] })
       ] }),
       !actions.readOnly && (retry || dismiss) ? /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "run-buttons", children: [
@@ -23472,7 +24138,7 @@
             "aria-disabled": retry.off ? "true" : void 0,
             title: retry.off,
             onClick: () => retry.off ? actions.tell(retry.off) : act(row, { type: "run.retry", runId: run.id }),
-            children: "Retry"
+            children: t("common.retry")
           }
         ) : null,
         dismiss ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
@@ -23483,7 +24149,7 @@
             "aria-describedby": `${headId} ${dismissId}`,
             title: dismiss,
             onClick: () => act(row, { type: "run.dismiss", runId: run.id }),
-            children: "Dismiss"
+            children: t("common.dismiss")
           }
         ) : null,
         /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { id: dismissId, hidden: true, children: dismiss })
@@ -23512,7 +24178,7 @@
     }
     const columns = actions.board.columns.map((column) => ({
       label: column.name,
-      off: column.id === card.columnId ? "The card is in this column." : void 0,
+      off: column.id === card.columnId ? t("drawer.inThisColumn") : void 0,
       onSelect() {
         const toIndex = actions.board.cards.filter(
           (each) => each.columnId === column.id && each.id !== card.id
@@ -23533,14 +24199,14 @@
         onKeyDown,
         children: [
           /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("header", { className: "drawer-header", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: "drawer-label", "aria-hidden": "true", children: "Column" }),
+            /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: "drawer-label", "aria-hidden": "true", children: t("drawer.column") }),
             /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(
               Menu,
               {
-                label: `Column: ${columnName2 ?? ""}`,
+                label: t("drawer.columnMenu", { name: columnName2 ?? "" }),
                 className: "button is-small drawer-column",
                 items: columns,
-                locked: actions.readOnly ? { reason: READ_ONLY_TEXT, tell: actions.tell } : void 0,
+                locked: actions.readOnly ? { reason: readOnlyText(), tell: actions.tell } : void 0,
                 children: [
                   /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: "drawer-column-name", children: columnName2 }),
                   /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(ChevronDownIcon, {})
@@ -23552,8 +24218,8 @@
               {
                 type: "button",
                 className: "icon-button drawer-close",
-                "aria-label": "Close card",
-                title: "Close (Escape)",
+                "aria-label": t("drawer.close"),
+                title: t("drawer.closeTitle"),
                 onClick: onClose,
                 children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(CloseIcon, {})
               }
@@ -23567,7 +24233,7 @@
             ] }) : null,
             /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(DescriptionEditor, { cardId: card.id, savers, readOnly: actions.readOnly }),
             /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("section", { ref: runs, className: "drawer-section", tabIndex: -1, "aria-labelledby": runsId, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("h3", { id: runsId, className: "drawer-heading", children: "Runs" }),
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("h3", { id: runsId, className: "drawer-heading", children: t("drawer.runs") }),
               /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(RunHistory, { cardId: card.id, actions, root: runs })
             ] })
           ] }, card.id)
@@ -23575,7 +24241,7 @@
       }
     );
   }
-  var TITLE_LIMIT = { what: "The card title", max: LIMITS.title };
+  var TITLE_LIMIT = { tooLong: "limit.cardTitle", max: LIMITS.title };
   function TitleField({ card, actions }) {
     const [draft, setDraft] = (0, import_react20.useState)();
     const [invalid, setInvalid] = (0, import_react20.useState)(false);
@@ -23608,7 +24274,7 @@
           value: shown,
           readOnly: actions.readOnly,
           dir: "auto",
-          "aria-label": "Card title",
+          "aria-label": t("card.titleLabel"),
           "aria-invalid": invalid || void 0,
           "aria-describedby": measure(shown, LIMITS.title).near ? countId : void 0,
           onChange: (event) => {
@@ -23788,7 +24454,7 @@
   var seq = 0;
   async function sendDescription(cardId2, text2) {
     if (text2.length > LIMITS.description) {
-      throw new Error(tooLongText("The description", LIMITS.description));
+      throw new Error(tooLongText("limit.description", LIMITS.description));
     }
     seq += 1;
     const reply = await request("board.description.set", { cardId: cardId2, text: text2, session, seq });
@@ -23796,14 +24462,14 @@
       throw new Error(reply.error);
     }
   }
-  var notSavedText = (error2) => `The description was not saved. ${errorText(error2)}`;
+  var notSavedText = (error2) => t("desc.notSaved", { reason: errorText(error2) });
 
   // src/panel/import-dialog.tsx
   var import_react21 = __toESM(require_react(), 1);
   var import_jsx_runtime19 = __toESM(require_jsx_runtime(), 1);
   function importedText(done) {
-    const added = `Added ${done.added} ${done.added === 1 ? "card" : "cards"}.`;
-    const skipped = done.skipped > 0 ? ` ${done.skipped} already on the board.` : "";
+    const added = tn(done.added, "import.addedOne", "import.addedMany");
+    const skipped = done.skipped > 0 ? ` ${t("import.skipped", { n: done.skipped })}` : "";
     return `${added}${skipped}${done.notice ? ` ${done.notice}` : ""}`;
   }
   function ImportDialog({ actions, onClose }) {
@@ -23857,11 +24523,11 @@
     return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(
       Dialog,
       {
-        title: "Import GitLab issues",
-        description: "Finds open issues with the GitLab CLI (glab). The cards you pick are added at the foot of a column and start none of its rules: move a card to start them.",
+        title: t("import.title"),
+        description: t("import.description"),
         onClose,
         actions: /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(import_jsx_runtime19.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("button", { type: "button", className: "button", onClick: onClose, children: "Close" }),
+          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("button", { type: "button", className: "button", onClick: onClose, children: t("common.close") }),
           /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
             "button",
             {
@@ -23869,7 +24535,7 @@
               className: "button is-primary",
               "aria-disabled": picked.size === 0 || busy !== void 0 ? "true" : void 0,
               onClick: () => picked.size > 0 && busy === void 0 && void add(),
-              children: picked.size > 0 ? `Import ${picked.size}` : "Import"
+              children: picked.size > 0 ? t("import.importN", { n: picked.size }) : t("import.import")
             },
             "import"
           )
@@ -23890,7 +24556,7 @@
               },
               children: [
                 /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: "form-field", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("label", { className: "form-label", htmlFor: `${formId}-host`, children: "GitLab host (optional)" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("label", { className: "form-label", htmlFor: `${formId}-host`, children: t("import.host") }),
                   /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
                     "input",
                     {
@@ -23905,7 +24571,7 @@
                   )
                 ] }),
                 /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: "form-field", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("label", { className: "form-label", htmlFor: `${formId}-query`, children: "Search, or paste an issue address" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("label", { className: "form-label", htmlFor: `${formId}-query`, children: t("import.query") }),
                   /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
                     "input",
                     {
@@ -23928,15 +24594,15 @@
                       onChange: (event) => setMine(event.target.checked)
                     }
                   ),
-                  /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { children: "Only issues assigned to me" })
+                  /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { children: t("import.mine") })
                 ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("button", { type: "submit", className: "button", "aria-disabled": busy ? "true" : void 0, children: busy === "search" ? "Searching\u2026" : "Search" }) })
+                /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("button", { type: "submit", className: "button", "aria-disabled": busy ? "true" : void 0, children: busy === "search" ? t("import.searching") : t("import.search") }) })
               ]
             }
           ),
           /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("p", { className: "form-problem", role: "alert", children: problem2 }),
           found ? /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: "import-results", children: [
-            found.items.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("p", { className: "form-hint", children: "No open issues found." }) : /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("ul", { className: "import-list", "aria-label": "Issues found", children: found.items.map((item) => {
+            found.items.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("p", { className: "form-hint", children: t("import.none") }) : /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("ul", { className: "import-list", "aria-label": t("import.found"), children: found.items.map((item) => {
               const already = onBoard.has(item.url);
               return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("li", { className: "import-row", children: /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("label", { className: "choice", children: [
                 /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
@@ -23950,15 +24616,17 @@
                 ),
                 /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("span", { className: "import-text", children: [
                   /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: "import-title", dir: "auto", children: item.title }),
-                  /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: "import-meta", dir: "auto", children: [item.ref, ...item.labels, ...already ? ["On the board"] : []].join(
-                    " \xB7 "
-                  ) })
+                  /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: "import-meta", dir: "auto", children: [
+                    item.ref,
+                    ...item.labels,
+                    ...already ? [t("import.onBoard")] : []
+                  ].join(" \xB7 ") })
                 ] })
               ] }) }, item.url);
             }) }),
-            found.truncated ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("p", { className: "form-hint", children: "Only the first 20 are shown. Narrow the search to see others." }) : null,
+            found.truncated ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("p", { className: "form-hint", children: t("import.truncated") }) : null,
             /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: "form-field", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("label", { className: "form-label", htmlFor: `${formId}-column`, children: "Add to column" }),
+              /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("label", { className: "form-label", htmlFor: `${formId}-column`, children: t("import.column") }),
               /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
                 "select",
                 {
@@ -23993,7 +24661,7 @@
             {
               type: "button",
               className: "icon-button notice-dismiss",
-              "aria-label": props.tone === "error" ? "Dismiss error" : "Dismiss notice",
+              "aria-label": props.tone === "error" ? t("notice.dismissError") : t("notice.dismiss"),
               onClick: props.onDismiss,
               children: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(CloseIcon, {})
             }
@@ -24014,10 +24682,10 @@
     if (!readOnly && open2.length === 0 && error2 === void 0) {
       return null;
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("section", { className: "notices", "aria-label": "Notices", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("section", { className: "notices", "aria-label": t("notice.label"), children: [
       error2 === void 0 ? null : /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(Notice, { tone: "error", icon: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(AlertIcon, {}), onDismiss: onDismissError, children: error2 }),
       readOnly ? /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)(Notice, { tone: "info", icon: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(LockIcon, {}), children: [
-        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("p", { className: "notice-title", children: "Read-only: changes are turned off." }),
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("p", { className: "notice-title", children: t("notice.readOnly") }),
         notices.map((notice) => /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("p", { children: notice }, notice))
       ] }) : null,
       open2.map((notice) => /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(
@@ -24040,8 +24708,8 @@
   var import_jsx_runtime21 = __toESM(require_jsx_runtime(), 1);
   var SKELETON_COLUMNS = [3, 2, 1];
   function LoadingState() {
-    return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("main", { className: "board loading", "aria-label": "Board", "aria-busy": "true", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "visually-hidden", role: "status", children: "Loading the board\u2026" }),
+    return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("main", { className: "board loading", "aria-label": t("board.label"), "aria-busy": "true", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "visually-hidden", role: "status", children: t("state.loading") }),
       /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "board-columns", "aria-hidden": "true", children: SKELETON_COLUMNS.map((cards, column) => /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "column skeleton-column", children: [
         /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "skeleton-header", children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "skeleton-bar" }) }),
         /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "card-list", children: Array.from({ length: cards }, (_, card) => /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "skeleton-card" }, card)) })
@@ -24049,19 +24717,19 @@
     ] });
   }
   function ErrorState({ message, onRetry }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("main", { className: "board-error", "aria-label": "Board", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("main", { className: "board-error", "aria-label": t("board.label"), children: [
       /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "board-error-body", role: "alert", children: [
         /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "board-error-icon", children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(AlertIcon, {}) }),
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("h1", { className: "board-error-title", children: "The board could not be loaded" }),
+        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("h1", { className: "board-error-title", children: t("state.loadFailed") }),
         /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "board-error-message", children: message })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("button", { type: "button", className: "button", onClick: onRetry, children: "Try again" })
+      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("button", { type: "button", className: "button", onClick: onRetry, children: t("common.tryAgain") })
     ] });
   }
   function NewerVersionState({ notices }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("main", { className: "board-error", "aria-label": "Board", children: /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "board-error-body", role: "status", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("main", { className: "board-error", "aria-label": t("board.label"), children: /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "board-error-body", role: "status", children: [
       /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "board-error-icon is-info", children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(LockIcon, {}) }),
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("h1", { className: "board-error-title", children: "Update the plugin to open this board" }),
+      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("h1", { className: "board-error-title", children: t("state.newerVersion") }),
       notices.map((notice) => /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "board-error-message", children: notice }, notice))
     ] }) });
   }
@@ -24088,11 +24756,11 @@
     }));
   }
   function matchText(shown) {
-    const count2 = shown.reduce((sum, column) => sum + column.cardIds.length, 0);
-    if (count2 === 0) {
-      return "No cards match.";
+    const count = shown.reduce((sum, column) => sum + column.cardIds.length, 0);
+    if (count === 0) {
+      return t("search.matchNone");
     }
-    return count2 === 1 ? "1 card matches." : `${count2} cards match.`;
+    return tn(count, "search.matchOne", "search.matchMany");
   }
 
   // src/panel/search-bar.tsx
@@ -24132,8 +24800,8 @@
               type: "search",
               className: "search-field",
               value: query,
-              placeholder: "Search cards",
-              "aria-label": "Search cards",
+              placeholder: t("search.placeholder"),
+              "aria-label": t("search.placeholder"),
               "aria-keyshortcuts": "Control+F Meta+F",
               spellCheck: false,
               onChange: (event) => onQuery(event.target.value),
@@ -24150,7 +24818,7 @@
             {
               type: "button",
               className: "icon-button search-clear",
-              "aria-label": "Clear search",
+              "aria-label": t("search.clear"),
               onClick: () => {
                 onQuery("");
                 inputRef.current?.focus();
@@ -24164,14 +24832,15 @@
           {
             type: "button",
             className: "button is-small",
-            "aria-label": "Import issues",
+            "aria-label": t("search.import"),
             onClick: onImport,
-            children: "Import issues"
+            children: t("search.import")
           }
         ) : null
       ] }),
       nothing ? /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("p", { className: "search-nothing", dir: "auto", children: [
-        "No cards match ",
+        t("search.nothing"),
+        " ",
         /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("span", { className: "search-term", children: [
           "\u201C",
           query.trim(),
@@ -24230,7 +24899,7 @@
       "section",
       {
         className: top ? "toast-region is-top" : "toast-region",
-        "aria-label": "Messages",
+        "aria-label": t("toast.label"),
         "aria-live": "polite",
         "aria-relevant": "additions text",
         children: shown ? /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)(
@@ -24254,7 +24923,7 @@
                 {
                   type: "button",
                   className: "icon-button toast-dismiss",
-                  "aria-label": "Dismiss message",
+                  "aria-label": t("toast.dismiss"),
                   onClick: () => dispatch2({ type: "dismissed", id: shown.id }),
                   children: /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(CloseIcon, {})
                 }
@@ -24297,7 +24966,7 @@
         return taken ? { ...model, status: "ready", data, epoch, readOnly, newerVersion, notices, error: error2 } : { ...model, status: "ready" };
       }
       case "load-failed":
-        return model.data === void 0 ? { ...model, status: "failed", error: action.error } : { ...model, error: `The board could not be reloaded. ${action.error}` };
+        return model.data === void 0 ? { ...model, status: "failed", error: action.error } : { ...model, error: t("board.reloadFailed", { reason: action.error }) };
       case "retried":
         return { ...model, status: "loading", error: void 0 };
       case "sent":
@@ -24351,7 +25020,7 @@
   }
 
   // src/panel/use-board.ts
-  var failedText = (error2) => errorCode(error2) === "timeout" ? `${errorText(error2)} The change may have been made; the board was reloaded.` : errorText(error2);
+  var failedText = (error2) => errorCode(error2) === "timeout" ? `${errorText(error2)} ${t("board.timedOut")}` : errorText(error2);
   function useBoard() {
     const [model, dispatch2] = (0, import_react25.useReducer)(reduceBoard, initialModel);
     const held = (0, import_react25.useRef)({ revision: void 0, epoch: void 0, readOnly: false });
@@ -24361,7 +25030,10 @@
     const reload = (0, import_react25.useMemo)(
       () => singleFlight(async () => {
         try {
-          dispatch2({ type: "loaded", reply: await request("board.load", void 0) });
+          dispatch2({
+            type: "loaded",
+            reply: await request("board.load", { locale: frameLocale() })
+          });
         } catch (error2) {
           dispatch2({ type: "load-failed", error: errorText(error2) });
         }
@@ -24589,8 +25261,16 @@
     ] });
   }
 
+  // src/panel/language.ts
+  function startLanguage() {
+    const lang = resolveLang(frameLocale());
+    setLang(lang);
+    document.documentElement.lang = lang;
+  }
+
   // src/panel/main.tsx
   var import_jsx_runtime25 = __toESM(require_jsx_runtime(), 1);
+  startLanguage();
   var root = document.getElementById("root");
   if (root) {
     (0, import_client.createRoot)(root).render(

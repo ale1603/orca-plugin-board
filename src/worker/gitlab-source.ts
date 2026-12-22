@@ -1,4 +1,5 @@
 import { isRecord } from '../shared/fields'
+import { t } from '../shared/i18n'
 import {
   cleanLine,
   hitOf,
@@ -13,7 +14,7 @@ import {
   type GitlabItem
 } from '../shared/gitlab'
 import { errorText } from './error-text'
-import { UNEXPECTED } from './notices'
+import { unexpected } from './notices'
 import { failure, type Failure, type StoragePort } from './storage-port'
 import type { SystemPort } from './system-port'
 
@@ -59,10 +60,10 @@ export class GitlabSource {
     // An address brings its own host.
     const host = target?.host ?? input.host.trim()
     if (host !== '' && !isHostName(host)) {
-      return failure('The GitLab host is not a valid host name.')
+      return failure(t('gitlab.badHost'))
     }
     if (target === undefined && query === '' && !input.mine) {
-      return failure('Type a search, paste an issue address, or choose Assigned to me.')
+      return failure(t('gitlab.needSearch'))
     }
     const endpoint = target ? issueEndpoint(target) : searchEndpoint(query, input.mine)
     let items: GitlabItem[]
@@ -75,10 +76,10 @@ export class GitlabSource {
       items = parseIssues(answer)
     } catch (error) {
       if (error instanceof SyntaxError) {
-        return failure('GitLab answered with something that is not JSON.')
+        return failure(t('gitlab.notJson'))
       }
       this.#log(`The GitLab search failed: ${errorText(error)}`)
-      return failure(error instanceof Error ? error.message : UNEXPECTED)
+      return failure(error instanceof Error ? error.message : unexpected())
     }
     this.#found.clear()
     for (const item of items) {

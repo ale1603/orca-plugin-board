@@ -7,6 +7,7 @@ import {
   useSyncExternalStore,
   type ReactNode
 } from 'react'
+import { t } from '../shared/i18n'
 import { LIMITS } from '../shared/limits'
 import type { DescriptionSaver, DescriptionSavers, SaveStatus } from './description-saver'
 import { renderMarkdown } from './markdown'
@@ -18,13 +19,8 @@ type Mode = 'write' | 'preview'
 const COUNT_FROM = LIMITS.description * 0.9
 
 // What the polite status line says; typing alone says nothing.
-const STATUS_TEXT: Record<SaveStatus, string> = {
-  idle: '',
-  dirty: '',
-  saving: 'Saving…',
-  saved: 'Saved',
-  failed: 'Could not save'
-}
+const statusText = (status: SaveStatus): string =>
+  status === 'saving' || status === 'saved' || status === 'failed' ? t(`desc.${status}`) : ''
 
 type Props = { cardId: string; savers: DescriptionSavers; readOnly: boolean }
 
@@ -39,7 +35,7 @@ export function DescriptionEditor({ cardId, savers, readOnly }: Props) {
   const { load, retry } = useDescription(cardId, saver)
   const heading = (
     <h3 id={headingId} className="drawer-heading">
-      Description
+      {t('desc.heading')}
     </h3>
   )
   if (load.phase === 'ready') {
@@ -58,13 +54,13 @@ export function DescriptionEditor({ cardId, savers, readOnly }: Props) {
       {heading}
       {load.phase === 'loading' ? (
         <p className="description-loading" role="status" aria-busy="true">
-          Loading the description…
+          {t('desc.loading')}
         </p>
       ) : (
         <div className="description-failed" role="alert">
-          <p>The description could not be loaded. {load.message}</p>
+          <p>{t('desc.loadFailed', { reason: load.message })}</p>
           <button type="button" className="button is-small" onClick={retry}>
-            Try again
+            {t('common.tryAgain')}
           </button>
         </div>
       )}
@@ -116,14 +112,14 @@ function DescriptionPane(props: {
       <div className="description-bar">
         {props.heading}
         <p className={`save-state is-${status}`} role="status">
-          {STATUS_TEXT[status]}
+          {statusText(status)}
         </p>
         {status === 'failed' ? (
           <button type="button" className="button is-small" onClick={() => void saver.retry()}>
-            Retry
+            {t('common.retry')}
           </button>
         ) : null}
-        <div className="segmented" role="group" aria-label="Description view">
+        <div className="segmented" role="group" aria-label={t('desc.view')}>
           {(['write', 'preview'] as const).map((each) => (
             <button
               key={each}
@@ -132,7 +128,7 @@ function DescriptionPane(props: {
               aria-pressed={mode === each}
               onClick={() => show(each)}
             >
-              {each === 'write' ? 'Write' : 'Preview'}
+              {each === 'write' ? t('desc.write') : t('desc.preview')}
             </button>
           ))}
         </div>
@@ -146,7 +142,7 @@ function DescriptionPane(props: {
           aria-labelledby={props.headingId}
           aria-invalid={over || undefined}
           aria-describedby={text.length >= COUNT_FROM ? countId : undefined}
-          placeholder={readOnly ? undefined : 'Notes, steps, links. Markdown works.'}
+          placeholder={readOnly ? undefined : t('desc.placeholder')}
           onChange={(event) => {
             setText(event.target.value)
             saver.edit(event.target.value)
@@ -154,12 +150,12 @@ function DescriptionPane(props: {
           onBlur={() => void saver.flush()}
         />
       ) : text.trim() === '' ? (
-        <p className="markdown-empty">Nothing written yet.</p>
+        <p className="markdown-empty">{t('desc.empty')}</p>
       ) : (
         <article
           className="markdown"
           tabIndex={0}
-          aria-label="Description preview"
+          aria-label={t('desc.previewLabel')}
           // Built by renderMarkdown: raw HTML is escaped; links and images are inert text.
           dangerouslySetInnerHTML={{ __html: html }}
         />

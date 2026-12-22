@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react'
+import type { MessageKey } from '../shared/i18n'
 import { editOutcome, measure, type EditEnd } from './text-entry'
 
 // The characters typed against the limit, shown only near it.
@@ -15,7 +16,7 @@ type Props = {
   initial: string
   label: string
   placeholder?: string
-  limit: { what: string; max: number }
+  limit: { tooLong: MessageKey; max: number }
   // A card title wraps as it does on the card; a name is one line.
   multiline?: boolean
   className: string
