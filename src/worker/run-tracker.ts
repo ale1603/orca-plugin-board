@@ -11,6 +11,12 @@ const BUFFER_TTL_MS = 60_000
 // No outcome means Orca does not know how the turn ended; it never implies success.
 const outcomeUnknown = (): string => t('run.outcomeUnknown')
 
+// A freshly launched agent sits idle at its prompt until the launch prompt is submitted, and Orca
+// reports that as `done` with no outcome (seen on a real launch: done at +3 s, working at +5 s).
+// A `done` without an outcome in this window is not the end of the run: a real end carries one.
+const STARTUP_MS = 30_000
+const startingUp = (run: Run, at: number): boolean => at - run.createdAt < STARTUP_MS
+
 // What Orca lists now, read at startup (`readSnapshot`).
 export type HostSnapshot = {
   // null when the list is unavailable or incomplete: a missing workspace then proves nothing.
@@ -93,7 +99,7 @@ function listedState(run: Run, snapshot: HostSnapshot, now: () => number): Run {
   }
   const seen = reported(run)
   if (listed === 'done') {
-    return withState(seen, 'unknown', now(), outcomeUnknown())
+    return startingUp(seen, now()) ? seen : withState(seen, 'unknown', now(), outcomeUnknown())
   }
   const state = mapAgentStatus({ state: listed })
   return state === seen.state ? seen : withState(seen, state, now())
@@ -118,6 +124,9 @@ export function createRunTracker(now: () => number = Date.now): RunTracker {
       }
       lastSeen.set(run.id, event.receivedAt)
       const { state, message } = stateOf(event)
+      if (state === 'unknown' && startingUp(seen, now())) {
+        return seen
+      }
       return state === seen.state && message === seen.message
         ? seen
         : withState(seen, state, now(), message)

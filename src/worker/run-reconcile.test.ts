@@ -6,7 +6,7 @@ import { HostError } from './host-port'
 import { createRunTracker, type HostSnapshot } from './run-tracker'
 import { readSnapshot } from './snapshot'
 
-const tracker = createRunTracker(() => 9_000)
+const tracker = createRunTracker(() => 90_000)
 const GONE = 'The terminal or workspace of this run no longer exists.'
 const TIMEOUT = 1_000
 
@@ -28,7 +28,7 @@ const snapshot = (
 describe('reconcile at startup', () => {
   it('a run that was launching becomes unknown, with a message that says to check and retry', () => {
     const [after] = tracker.reconcile([run({ state: 'launching' })], snapshot(null))
-    expect(after).toMatchObject({ state: 'unknown', updatedAt: 9_000 })
+    expect(after).toMatchObject({ state: 'unknown', updatedAt: 90_000 })
     expect(after?.message).toContain('may or may not have started')
     expect(after?.message).toContain('Retry')
   })
@@ -193,6 +193,11 @@ describe('reconcile and the state Orca lists for a terminal', () => {
       state: 'unknown',
       message: 'The agent finished, but Orca did not say whether it succeeded.'
     })
+  })
+
+  it('leaves a run alone when the agent is listed as done in the seconds after its launch', () => {
+    const fresh = [{ ...inExisting(), createdAt: 90_000 - 3_000 }]
+    expect(tracker.reconcile(fresh, listed('done'))).toBe(fresh)
   })
 
   it('turns a run into needs-you when its agent waits for the person, and back when it works again', () => {

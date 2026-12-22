@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: a run no longer ends as "finished, outcome unknown" when Orca reports the new agent as
+  `done` with no outcome in its first 30 seconds. A fresh agent sits idle at its prompt until the
+  launch prompt goes in (seen in a real Orca: `done` at 3 s, `working` at 5 s). A real end carries
+  an outcome and still ends the run at once.
+
 ## 0.1.0 (2026-12-22)
 
 First release. Installed in a real Orca, where the panel and its language were checked; the rest of

@@ -31,12 +31,13 @@ const rule = (id: string, name: string): Rule => ({
 })
 
 // Seven cards in Todo and one rule in each of Doing, Review and Done, so runs of three rules can
-// be in flight at once.
+// be in flight at once. Card 3 is already in Review with a run that ended with no outcome: Orca
+// ignores that kind of end in the first seconds after a launch, so a test cannot make one.
 function runBoard(storage: FakeStorage): void {
   const cards: Card[] = TITLES.map((title, n) => ({
     id: `card-${n + 1}`,
     title,
-    columnId: 'col-todo',
+    columnId: n === 2 ? 'col-review' : 'col-todo',
     moveSeq: 1,
     createdAt: T,
     updatedAt: T
@@ -51,7 +52,21 @@ function runBoard(storage: FakeStorage): void {
       { id: 'col-done', name: 'Done', rules: [rule('rule-close', 'Close out')] }
     ],
     cards,
-    runs: []
+    runs: [
+      {
+        id: 'run-unknown',
+        key: 'card-3:1:rule-review:0',
+        cardId: 'card-3',
+        columnId: 'col-review',
+        ruleId: 'rule-review',
+        moveSeq: 1,
+        attempt: 0,
+        state: 'unknown',
+        message: 'The agent finished, but Orca did not say whether it succeeded.',
+        createdAt: T,
+        updatedAt: T
+      }
+    ]
   } satisfies BoardData)
 }
 
@@ -166,10 +181,7 @@ export const runChipsFixture: Fixture = {
         /^Start work: Failed\. /
       )
     })
-    await moveCard(scenario, c ?? '', 'col-review')
-    await chipShows(scenario, title(c), 'Running')
-    report(scenario, c ?? '', 'done')
-    await check('an end Orca gives no outcome for shows Unknown', () =>
+    await check('an end Orca gave no outcome for shows Unknown', () =>
       chipShows(scenario, title(c), 'Unknown')
     )
 
@@ -180,6 +192,11 @@ export const runChipsFixture: Fixture = {
     await moveCard(scenario, f ?? '', 'col-review')
     // e must reach Orca before the hold, or the hold would catch its launch instead of g's.
     await chipShows(scenario, title(e), 'Running')
+    report(scenario, e ?? '', 'done')
+    await check('a done with no outcome right after a launch leaves the run Running', async () => {
+      await page.waitForTimeout(500)
+      await chipShows(scenario, title(e), 'Running')
+    })
     const held = scenario.host.holdNext('agentLaunch')
     await moveCard(scenario, g ?? '', 'col-doing')
     await check('every state has its own chip, side by side', async () => {

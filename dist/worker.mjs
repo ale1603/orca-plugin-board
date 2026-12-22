@@ -2829,6 +2829,8 @@ async function launchQueued(getData, deps) {
 var BUFFER_MAX = 50;
 var BUFFER_TTL_MS = 6e4;
 var outcomeUnknown = () => t("run.outcomeUnknown");
+var STARTUP_MS = 3e4;
+var startingUp = (run, at2) => at2 - run.createdAt < STARTUP_MS;
 var update = (runs, change) => {
   const next = runs.map(change);
   return next.some((run, index) => run !== runs[index]) ? next : runs;
@@ -2861,7 +2863,7 @@ function listedState(run, snapshot, now) {
   }
   const seen = reported(run);
   if (listed === "done") {
-    return withState(seen, "unknown", now(), outcomeUnknown());
+    return startingUp(seen, now()) ? seen : withState(seen, "unknown", now(), outcomeUnknown());
   }
   const state = mapAgentStatus({ state: listed });
   return state === seen.state ? seen : withState(seen, state, now());
@@ -2882,6 +2884,9 @@ function createRunTracker(now = Date.now) {
       }
       lastSeen.set(run.id, event.receivedAt);
       const { state, message } = stateOf(event);
+      if (state === "unknown" && startingUp(seen, now())) {
+        return seen;
+      }
       return state === seen.state && message === seen.message ? seen : withState(seen, state, now(), message);
     });
     for (const id of [...lastSeen.keys()]) {

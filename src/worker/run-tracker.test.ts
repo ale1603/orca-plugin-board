@@ -6,7 +6,7 @@ import { createRunTracker } from './run-tracker'
 
 // A clock that moves on every read, so an untouched run is told apart from a rewritten one.
 function tracker() {
-  let time = 1_000
+  let time = 1_000_000
   return createRunTracker(() => (time += 10))
 }
 
@@ -67,6 +67,34 @@ describe('an agent that works, waits for the person and finishes', () => {
       expect(after).toMatchObject({ state: 'unknown' })
       expect(after?.message).toContain('did not say whether it succeeded')
     }
+  })
+
+  it('ignores a done with no outcome in the first seconds: the agent is idle at its prompt', () => {
+    const t = tracker()
+    const fresh = inExisting('running', { createdAt: 1_000_000 - 3_000 })
+    let runs = t.onAgentStatus(
+      [fresh],
+      statusEvent({ state: 'done', receivedAt: 10, terminalId: 'term-1' })
+    )
+    expect(runs[0]).toMatchObject({ state: 'running' })
+    runs = t.onAgentStatus(
+      runs,
+      statusEvent({ state: 'working', receivedAt: 20, terminalId: 'term-1' })
+    )
+    expect(runs[0]).toMatchObject({ state: 'running' })
+    runs = t.onAgentStatus(
+      runs,
+      statusEvent({ state: 'done', outcome: 'success', receivedAt: 30, terminalId: 'term-1' })
+    )
+    expect(runs[0]).toMatchObject({ state: 'done' })
+  })
+
+  it('still ends at once a run that finishes with an outcome in the first seconds', () => {
+    const [after] = tracker().onAgentStatus(
+      [inExisting('running', { createdAt: 1_000_000 - 3_000 })],
+      statusEvent({ state: 'done', outcome: 'success', receivedAt: 10, terminalId: 'term-1' })
+    )
+    expect(after).toMatchObject({ state: 'done' })
   })
 
   it('a finished main agent ends the run although a sub-agent still works', () => {
